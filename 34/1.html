@@ -1,0 +1,2176 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>İstanbul'un 8500 Yıllık Katmanlı Tarihi — Zaman Kazısı</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&family=Playfair+Display:wght@700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+<style>
+:root{
+  --bg-deep:#120f0d;
+  --bg-earth:#1e1814;
+  --panel:#261f1a;
+  --panel-light:#332a23;
+  --parchment:#f7edd9;
+  --parchment-2:#ead7b7;
+  --ink:#231b15;
+  --text:#f7f0e4;
+  --muted:#c9b8a3;
+  --gold:#e8b949;
+  --gold-glow:#ffda75;
+  --terra:#d4633a;
+  --terra-dark:#9e4020;
+  --teal:#2ea396;
+  --teal-dark:#1b6d64;
+  --ok:#3ec98c;
+  --err:#e85d5d;
+  --radius:22px;
+  --shadow:0 18px 48px rgba(0,0,0,.45);
+  --font-body:'Nunito', system-ui, -apple-system, sans-serif;
+  --font-display:'Playfair Display', Georgia, serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{min-height:100%;background:var(--bg-deep);color:var(--text);font-family:var(--font-body);overflow-x:hidden}
+button,input{font-family:inherit}
+button{cursor:pointer;border:none;background:none;color:inherit}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--gold-glow);outline-offset:3px}
+
+/* 3D Arka Plan Katmanı — Tıklamayı ASLA engellemez */
+#three-bg{
+  position:fixed;inset:0;width:100%;height:100%;z-index:0;
+  pointer-events:none;
+  background:radial-gradient(circle at 20% 15%, rgba(212,99,58,.22), transparent 45%),
+             radial-gradient(circle at 80% 80%, rgba(46,163,150,.18), transparent 50%),
+             linear-gradient(180deg,#120f0d 0%,#1f1813 50%,#14100d 100%);
+}
+.ambient-grain{
+  position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.05;
+  background-image:radial-gradient(#fff 1px,transparent 1px);
+  background-size:22px 22px;
+}
+
+/* Sabit Sol Üst Logo */
+.fixed-logo-wrap{
+  position:fixed;top:12px;left:14px;z-index:120;
+  pointer-events:none;display:flex;align-items:center;
+}
+.fixed-logo{
+  height:52px;width:auto;max-width:140px;object-fit:contain;
+  filter:drop-shadow(0 4px 12px rgba(0,0,0,.55));
+  pointer-events:auto;
+}
+
+/* Üst Kontrol Barı */
+.topbar{
+  position:sticky;top:0;z-index:90;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:12px 20px 12px 156px;
+  background:linear-gradient(180deg,rgba(18,15,13,.94),rgba(18,15,13,.76));
+  backdrop-filter:blur(10px);
+  border-bottom:1px solid rgba(232,185,73,.22);
+}
+.stage-pills{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sp-pill{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:6px 12px;border-radius:999px;font-size:13px;font-weight:800;
+  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);
+  color:var(--muted);transition:.25s;
+}
+.sp-pill.active{background:linear-gradient(135deg,var(--gold),#cf9524);color:#1d1407;border-color:var(--gold-glow);box-shadow:0 0 18px rgba(232,185,73,.4)}
+.sp-pill.done{background:rgba(62,201,140,.2);color:#9ef5ca;border-color:rgba(62,201,140,.5)}
+.top-actions{display:flex;align-items:center;gap:10px}
+.icon-btn{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:8px 14px;border-radius:999px;font-size:13px;font-weight:800;
+  background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);
+  color:var(--text);transition:.2s;
+}
+.icon-btn:hover{background:rgba(232,185,73,.22);border-color:var(--gold)}
+.icon-btn.muted{background:rgba(232,93,93,.22);border-color:var(--err);color:#ffbaba}
+
+/* Seslendirme Butonu (Her metnin yanında) */
+.tts-btn{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:38px;height:38px;min-width:38px;border-radius:50%;
+  background:linear-gradient(135deg,var(--gold),#d29622);
+  color:#1e1406;font-size:18px;font-weight:900;
+  box-shadow:0 4px 14px rgba(232,185,73,.35);
+  transition:transform .16s,box-shadow .2s;
+  vertical-align:middle;
+}
+.tts-btn:hover{transform:scale(1.1);box-shadow:0 0 18px rgba(255,218,117,.65)}
+.tts-btn:active{transform:scale(.94)}
+.tts-btn.speaking{animation:ttsPulse .7s infinite alternate;background:linear-gradient(135deg,var(--teal),#48d4c5);color:#042420}
+.tts-btn.sm{width:30px;height:30px;min-width:30px;font-size:14px}
+@keyframes ttsPulse{from{transform:scale(1);box-shadow:0 0 0 0 rgba(46,163,150,.6)}to{transform:scale(1.12);box-shadow:0 0 0 10px rgba(46,163,150,0)}}
+
+/* Ana İçerik Alanı */
+.app-shell{
+  position:relative;z-index:10;
+  max-width:1180px;margin:0 auto;padding:24px 18px 46px;
+  min-height:calc(100vh - 68px);
+  display:flex;flex-direction:column;
+}
+.screen{display:none;animation:screenIn .45s cubic-bezier(.2,.8,.2,1)}
+.screen.active{display:block}
+@keyframes screenIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+
+/* Giriş Ekranı */
+.hero-card{
+  position:relative;overflow:hidden;
+  background:linear-gradient(145deg,rgba(42,33,27,.88),rgba(23,18,15,.92));
+  border:1.5px solid rgba(232,185,73,.35);
+  border-radius:30px;padding:clamp(24px,4vw,46px);
+  box-shadow:var(--shadow);
+  display:grid;grid-template-columns:1.15fr .85fr;gap:28px;align-items:center;
+}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(212,99,58,.2);border:1px solid rgba(212,99,58,.55);
+  color:#ffbe9f;padding:6px 14px;border-radius:999px;font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;
+}
+.hero-title{
+  font-family:var(--font-display);font-size:clamp(32px,4.5vw,56px);
+  line-height:1.1;margin:14px 0;color:var(--parchment);
+  text-shadow:0 4px 20px rgba(0,0,0,.5);
+}
+.hero-title span{color:var(--gold)}
+.hero-desc-row{display:flex;align-items:flex-start;gap:12px;margin-bottom:22px}
+.hero-desc{font-size:17px;line-height:1.6;color:#e7dac5}
+.hero-badges{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:24px}
+.hero-badge{
+  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);
+  padding:8px 13px;border-radius:14px;font-size:13px;font-weight:700;color:var(--parchment-2);
+}
+.btn-main{
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  padding:15px 30px;border-radius:999px;font-size:18px;font-weight:900;
+  background:linear-gradient(135deg,var(--gold),#d48c20);color:#201405;
+  box-shadow:0 10px 28px rgba(232,185,73,.38),inset 0 2px 0 rgba(255,255,255,.45);
+  transition:.2s;text-decoration:none;
+}
+.btn-main:hover{transform:translateY(-3px) scale(1.02);box-shadow:0 14px 34px rgba(232,185,73,.55)}
+.btn-main:active{transform:translateY(0)}
+.btn-teal{
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  padding:13px 26px;border-radius:999px;font-size:16px;font-weight:800;
+  background:linear-gradient(135deg,var(--teal),var(--teal-dark));color:#fff;
+  box-shadow:0 8px 22px rgba(46,163,150,.35);transition:.2s;text-decoration:none;
+}
+.btn-teal:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.btn-ghost{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:11px 20px;border-radius:999px;font-size:15px;font-weight:800;
+  background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.22);color:var(--text);transition:.2s;
+}
+.btn-ghost:hover{background:rgba(255,255,255,.16)}
+
+/* Giriş 3D Önizleme & Gerçek Fotoğraf Çerçevesi */
+.hero-visual{
+  position:relative;border-radius:24px;overflow:hidden;
+  border:2px solid rgba(232,185,73,.4);background:#1b1511;
+  aspect-ratio:4/3;box-shadow:0 16px 36px rgba(0,0,0,.5);
+}
+.hero-visual img{width:100%;height:100%;object-fit:cover;display:block}
+.photo-fallback{
+  width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:20px;text-align:center;
+  background:radial-gradient(circle at 50% 35%, #463222, #1f1712 80%);
+  color:var(--parchment);
+}
+.photo-fallback svg{width:110px;height:110px;margin-bottom:8px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.4))}
+.photo-caption{
+  position:absolute;left:12px;right:12px;bottom:12px;
+  background:rgba(18,15,13,.82);backdrop-filter:blur(6px);
+  border:1px solid rgba(232,185,73,.35);border-radius:14px;
+  padding:8px 12px;font-size:13px;font-weight:700;color:var(--parchment);
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+}
+
+/* Öğrenci Onurlandırma Bannerı */
+.student-banner{
+  margin-top:24px;
+  display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;
+  padding:15px 24px;border-radius:20px;text-decoration:none;
+  background:linear-gradient(90deg,rgba(212,99,58,.22),rgba(232,185,73,.25),rgba(46,163,150,.22));
+  background-size:200% 100%;
+  border:1.5px solid rgba(232,185,73,.55);
+  color:var(--parchment);font-weight:800;font-size:16px;
+  box-shadow:0 10px 26px rgba(0,0,0,.3);
+  animation:bannerShimmer 6s ease infinite;
+  transition:transform .2s,box-shadow .2s;
+}
+.student-banner:hover{transform:translateY(-3px);box-shadow:0 14px 32px rgba(232,185,73,.35);border-color:var(--gold-glow)}
+.student-banner .sb-badge{
+  background:var(--gold);color:#1f1404;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:900;letter-spacing:.05em;
+}
+@keyframes bannerShimmer{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+
+/* Aşama Kartı Ortak Başlık */
+.stage-card{
+  background:linear-gradient(155deg,rgba(38,31,26,.94),rgba(24,19,16,.96));
+  border:1.5px solid rgba(232,185,73,.3);border-radius:28px;
+  padding:clamp(18px,3vw,32px);box-shadow:var(--shadow);
+}
+.stage-head{
+  display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  padding-bottom:18px;margin-bottom:20px;border-bottom:1px solid rgba(255,255,255,.1);
+}
+.stage-tag{
+  display:inline-block;padding:5px 12px;border-radius:999px;font-size:12px;font-weight:900;
+  background:rgba(46,163,150,.22);color:#8df0e5;border:1px solid rgba(46,163,150,.5);margin-bottom:8px;
+}
+.stage-head h2{font-family:var(--font-display);font-size:clamp(24px,3.2vw,34px);color:var(--parchment);line-height:1.2}
+.instruction-box{
+  display:flex;align-items:center;gap:12px;margin-top:10px;
+  background:rgba(247,237,217,.08);border-left:4px solid var(--gold);
+  padding:12px 16px;border-radius:0 14px 14px 0;font-size:15.5px;line-height:1.5;color:#f3e7d3;
+}
+.feedback-bar{
+  margin-top:16px;padding:13px 18px;border-radius:16px;font-weight:800;font-size:15px;
+  display:none;align-items:center;justify-content:space-between;gap:12px;
+  animation:popIn .3s ease;
+}
+.feedback-bar.show{display:flex}
+.feedback-bar.ok{background:rgba(62,201,140,.18);border:1.5px solid var(--ok);color:#b7ffde}
+.feedback-bar.err{background:rgba(232,93,93,.18);border:1.5px solid var(--err);color:#ffd0d0}
+.feedback-bar.info{background:rgba(232,185,73,.16);border:1.5px solid var(--gold);color:#ffe7a8}
+@keyframes popIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+
+/* ==================== AŞAMA 1: FIRÇA KAZISI ==================== */
+.dig-layout{display:grid;grid-template-columns:1.05fr .95fr;gap:22px;align-items:start}
+.dig-stage-box{
+  position:relative;border-radius:22px;overflow:hidden;
+  border:3px solid rgba(232,185,73,.45);background:#1b1511;
+  aspect-ratio:4/3;user-select:none;touch-action:none;
+}
+.dig-photo-layer{position:absolute;inset:0;width:100%;height:100%}
+.dig-photo-layer img{width:100%;height:100%;object-fit:cover;display:block}
+#digCanvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;z-index:4;transition:opacity .6s ease}
+.dig-progress-wrap{
+  margin-top:12px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+}
+.dig-bar-track{flex:1;height:14px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden;min-width:160px}
+.dig-bar-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--terra),var(--gold));transition:width .2s}
+.dig-info-panel{
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);
+  border-radius:22px;padding:20px;display:flex;flex-direction:column;gap:14px;
+}
+.artifact-tabs{display:flex;gap:8px;flex-wrap:wrap}
+.art-tab{
+  padding:8px 14px;border-radius:12px;font-size:13px;font-weight:800;
+  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);color:var(--muted);
+}
+.art-tab.active{background:var(--terra);color:#fff;border-color:#ff9b75}
+.art-tab.solved{background:rgba(62,201,140,.24);color:#9ef5ca;border-color:var(--ok)}
+.grammar-lock{
+  background:rgba(232,185,73,.1);border:1.5px dashed rgba(232,185,73,.45);
+  border-radius:18px;padding:16px;transition:.3s;
+}
+.grammar-lock.locked{opacity:.55;filter:grayscale(.4)}
+.sentence-blank{
+  font-size:19px;font-weight:800;color:var(--parchment);line-height:1.5;margin:10px 0 14px;
+}
+.blank-slot{
+  display:inline-block;min-width:56px;padding:2px 10px;border-radius:10px;text-align:center;
+  background:rgba(232,185,73,.22);border:2px solid var(--gold);color:var(--gold-glow);
+}
+.suffix-tiles{display:flex;gap:10px;flex-wrap:wrap}
+.suffix-tile{
+  padding:10px 18px;border-radius:14px;font-size:17px;font-weight:900;
+  background:var(--parchment);color:var(--ink);
+  box-shadow:0 5px 0 #b79c73;transition:.15s;
+}
+.suffix-tile:hover{transform:translateY(-2px);background:#fff}
+.suffix-tile:active{transform:translateY(2px);box-shadow:0 2px 0 #b79c73}
+
+/* ==================== AŞAMA 2: VİDEO & NEDEN-SONUÇ KABLOLARI ==================== */
+.cinema-grid{display:grid;grid-template-columns:1fr 1.15fr;gap:22px;align-items:start}
+.video-frame{
+  position:relative;border-radius:20px;overflow:hidden;
+  border:2px solid rgba(232,185,73,.4);background:#0d0b0a;
+  aspect-ratio:16/9;box-shadow:0 14px 30px rgba(0,0,0,.45);
+}
+.video-frame video{width:100%;height:100%;object-fit:cover;display:block}
+.video-fallback{
+  position:absolute;inset:0;display:none;flex-direction:column;justify-content:space-between;
+  padding:18px;background:linear-gradient(135deg,#2a1f19,#152828);
+}
+.video-fallback.active{display:flex}
+.reel-visual{
+  flex:1;display:flex;align-items:center;justify-content:center;gap:14px;
+  border-radius:14px;background:rgba(0,0,0,.3);padding:14px;margin:10px 0;text-align:left;
+}
+.reel-controls{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cable-board{
+  position:relative;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.14);
+  border-radius:22px;padding:18px;
+}
+.cable-cols{position:relative;display:grid;grid-template-columns:1fr 64px 1fr;gap:8px;align-items:stretch;z-index:2}
+.cable-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.node-col{display:flex;flex-direction:column;gap:12px}
+.cable-node{
+  position:relative;padding:12px 14px;border-radius:16px;text-align:left;
+  background:rgba(38,31,26,.95);border:2px solid rgba(255,255,255,.16);
+  color:var(--parchment);font-size:14px;font-weight:700;line-height:1.4;
+  transition:.2s;display:flex;align-items:center;justify-content:space-between;gap:8px;
+}
+.cable-node:hover{border-color:var(--gold);transform:translateY(-2px)}
+.cable-node.selected{border-color:var(--gold-glow);background:rgba(232,185,73,.2);box-shadow:0 0 18px rgba(232,185,73,.35)}
+.cable-node.matched{border-color:var(--ok);background:rgba(62,201,140,.18);color:#ccffe7}
+.connector-pill{
+  align-self:center;justify-self:center;
+  background:var(--terra);color:#fff;padding:5px 8px;border-radius:10px;
+  font-size:11px;font-weight:900;text-align:center;box-shadow:0 4px 10px rgba(0,0,0,.3);
+}
+
+/* ==================== AŞAMA 3: 3D ÇÖMLEK & KIRIK TABLET ==================== */
+.workshop-grid{display:grid;grid-template-columns:.85fr 1.15fr;gap:22px;align-items:start}
+.three-artifact-box{
+  position:relative;border-radius:22px;overflow:hidden;
+  border:2px solid rgba(232,185,73,.4);background:radial-gradient(circle at 50% 45%,#35261c,#140f0c);
+  aspect-ratio:1/1;
+}
+#three-artifact{width:100%;height:100%;display:block;cursor:grab}
+#three-artifact:active{cursor:grabbing}
+.artifact-photo-reveal{
+  margin-top:12px;border-radius:16px;overflow:hidden;border:1.5px solid rgba(232,185,73,.35);
+  background:#1c1612;height:140px;position:relative;
+}
+.artifact-photo-reveal img{width:100%;height:100%;object-fit:cover;display:block}
+.shards-area{display:flex;flex-direction:column;gap:16px}
+.shard-rotate-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.shard-card{
+  background:linear-gradient(145deg,#9f4e2e,#6e3119);
+  border:2px solid #e5a373;border-radius:18px;padding:16px;
+  min-height:108px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+  text-align:center;color:#fff7ea;font-weight:900;font-size:17px;
+  box-shadow:inset 0 0 18px rgba(0,0,0,.35),0 8px 20px rgba(0,0,0,.35);
+  transition:transform .35s cubic-bezier(.3,1.4,.4,1),border-color .25s,box-shadow .25s;
+}
+.shard-card.aligned{
+  border-color:var(--ok);background:linear-gradient(145deg,#257c6c,#184e44);
+  box-shadow:0 0 20px rgba(62,201,140,.35);
+}
+.shard-card.used{opacity:.35;pointer-events:none}
+.sentence-slots{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:10px;
+  background:rgba(0,0,0,.28);padding:14px;border-radius:18px;border:1.5px dashed rgba(232,185,73,.4);
+}
+.s-slot{
+  min-height:66px;border-radius:14px;padding:8px;
+  background:rgba(255,255,255,.06);border:2px solid rgba(255,255,255,.16);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-size:14px;font-weight:800;color:var(--gold-glow);text-align:center;
+}
+.s-slot.filled{background:var(--parchment);color:var(--ink);border-color:var(--gold)}
+
+/* ==================== AŞAMA 4: ZAMAN ASANSÖRÜ (KRONOLOJİ) ==================== */
+.elevator-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:22px;align-items:start}
+.shaft-tower{
+  display:flex;flex-direction:column;gap:12px;
+  background:linear-gradient(180deg,#233a44 0%,#3c2d23 35%,#4a3121 70%,#2a1b14 100%);
+  padding:18px;border-radius:22px;border:2px solid rgba(232,185,73,.4);
+}
+.strata-slot{
+  display:grid;grid-template-columns:110px 1fr;gap:12px;align-items:center;
+  min-height:86px;padding:10px 14px;border-radius:16px;
+  background:rgba(0,0,0,.35);border:2px dashed rgba(232,185,73,.45);
+  transition:.25s;
+}
+.strata-slot.highlight{border-color:var(--gold-glow);background:rgba(232,185,73,.2);transform:scale(1.01)}
+.strata-slot.filled{border-style:solid;border-color:var(--ok);background:rgba(62,201,140,.14)}
+.depth-label{font-size:12px;font-weight:900;color:var(--gold);text-transform:uppercase;line-height:1.3}
+.era-pool{display:flex;flex-direction:column;gap:12px}
+.era-card{
+  display:flex;align-items:center;gap:12px;padding:10px;border-radius:18px;
+  background:var(--panel-light);border:2px solid rgba(255,255,255,.16);
+  cursor:grab;transition:.2s;touch-action:none;
+}
+.era-card:hover{border-color:var(--gold);transform:translateX(-4px)}
+.era-card.selected{border-color:var(--gold-glow);box-shadow:0 0 18px rgba(232,185,73,.45);background:#413328}
+.era-card.placed{display:none}
+.era-thumb{width:68px;height:68px;border-radius:12px;overflow:hidden;flex-shrink:0;background:#1b1511;border:1px solid rgba(255,255,255,.2)}
+.era-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.hal-eki-popup{
+  margin-top:14px;padding:16px;border-radius:18px;
+  background:rgba(46,163,150,.15);border:1.5px solid var(--teal);
+  display:none;
+}
+.hal-eki-popup.show{display:block;animation:popIn .3s ease}
+
+/* ==================== AŞAMA 5: BÜYÜTEÇLİ KÜRATÖR ==================== */
+.curator-wrap{display:grid;grid-template-columns:.85fr 1.15fr;gap:22px;align-items:start}
+.gallery-frame{
+  border-radius:22px;overflow:hidden;border:4px solid #8a6432;
+  box-shadow:0 16px 34px rgba(0,0,0,.55);background:#1a1410;
+}
+.gallery-frame img{width:100%;height:260px;object-fit:cover;display:block}
+.plaque-board{
+  position:relative;overflow:hidden;
+  background:linear-gradient(145deg,#f8efdd,#e8d5b3);
+  color:var(--ink);border-radius:22px;padding:24px;
+  border:4px solid #a97c3b;box-shadow:inset 0 0 24px rgba(105,66,24,.18),0 14px 32px rgba(0,0,0,.4);
+}
+.plaque-text{font-size:19px;line-height:1.95;font-weight:700;position:relative;z-index:2}
+.bug-word{
+  display:inline-block;padding:1px 7px;border-radius:8px;cursor:pointer;
+  background:rgba(212,99,58,.18);border-bottom:3px wavy var(--terra);
+  color:#8f2b0d;font-weight:900;transition:.2s;
+}
+.bug-word:hover{background:rgba(212,99,58,.34);transform:scale(1.06)}
+.bug-word.fixed{
+  background:rgba(46,163,150,.22);border-bottom:3px solid var(--teal-dark);
+  color:#0c544b;cursor:default;
+}
+.lens-ring{
+  position:absolute;width:110px;height:110px;border-radius:50%;
+  border:4px solid var(--gold);box-shadow:0 0 0 3px rgba(0,0,0,.25),inset 0 0 20px rgba(255,245,200,.45);
+  pointer-events:none;z-index:5;transform:translate(-50%,-50%);
+  display:none;background:radial-gradient(circle,rgba(255,255,255,.18),transparent 70%);
+}
+.fix-modal{
+  margin-top:16px;padding:16px;border-radius:16px;
+  background:#231b15;color:var(--text);border:2px solid var(--gold);
+  display:none;
+}
+.fix-modal.show{display:block;animation:popIn .25s ease}
+
+/* ==================== FİNAL & SERTİFİKA ==================== */
+.final-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:center}
+.cert-canvas-wrap{
+  background:#1c1510;padding:12px;border-radius:20px;border:2px solid var(--gold);
+  box-shadow:0 16px 38px rgba(0,0,0,.5);
+}
+#certCanvas{width:100%;height:auto;border-radius:12px;display:block}
+.cert-form{display:flex;flex-direction:column;gap:14px}
+.name-input{
+  width:100%;padding:14px 18px;border-radius:16px;font-size:18px;font-weight:800;
+  background:var(--parchment);color:var(--ink);border:2px solid var(--gold);
+}
+.map-return-box{
+  margin-top:20px;padding:18px;border-radius:20px;
+  background:rgba(46,163,150,.15);border:1.5px solid var(--teal);
+  display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+}
+
+/* Konfeti Katmanı */
+#confetti-layer{position:fixed;inset:0;pointer-events:none;z-index:200;overflow:hidden}
+.cf-piece{position:absolute;top:-20px;width:11px;height:16px;border-radius:3px;animation:cfFall var(--d) linear forwards}
+@keyframes cfFall{to{transform:translate(var(--x),105vh) rotate(var(--r));opacity:.8}}
+
+/* Responsive */
+@media(max-width:920px){
+  .topbar{padding:10px 14px 10px 92px}
+  .fixed-logo{height:40px}
+  .hero-card,.dig-layout,.cinema-grid,.workshop-grid,.elevator-grid,.curator-wrap,.final-grid{grid-template-columns:1fr}
+  .sentence-slots{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:560px){
+  .stage-pills{display:none}
+  .cable-cols{grid-template-columns:1fr;gap:14px}
+  .connector-pill{display:none}
+  .cable-svg{display:none}
+  .shard-rotate-grid{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+
+<canvas id="three-bg" aria-hidden="true"></canvas>
+<div class="ambient-grain" aria-hidden="true"></div>
+<div id="confetti-layer" aria-hidden="true"></div>
+
+<!-- Sabit Sol Üst Logo -->
+<div class="fixed-logo-wrap">
+  <img src="orjinal.svg" alt="Ülkem Yanımda Logo" class="fixed-logo" onerror="this.style.display='none'">
+</div>
+
+<!-- Üst İlerleme ve Ses Çubuğu -->
+<header class="topbar">
+  <div class="stage-pills" id="stagePills" aria-label="Oyun Aşamaları">
+    <span class="sp-pill" data-st="1">1. Kazı</span>
+    <span class="sp-pill" data-st="2">2. Zaman Sineması</span>
+    <span class="sp-pill" data-st="3">3. 3D Çömlek</span>
+    <span class="sp-pill" data-st="4">4. Zaman Asansörü</span>
+    <span class="sp-pill" data-st="5">5. Küratör</span>
+  </div>
+  <div class="top-actions">
+    <button class="icon-btn" id="muteBtn" aria-label="Sesi Aç veya Kapat">🔊 Ses Açık</button>
+    <button class="icon-btn" id="homeBtn" title="Giriş Ekranı">🏠 Giriş</button>
+  </div>
+</header>
+
+<main class="app-shell">
+
+  <!-- ==================== GİRİŞ EKRANI ==================== -->
+  <section class="screen active" id="screen-intro">
+    <div class="hero-card">
+      <div>
+        <span class="eyebrow">⏳ Ülkem Yanımda · İstanbul Zaman Laboratuvarı</span>
+        <h1 class="hero-title">İstanbul'un <span>8500 Yıllık</span> Katmanlı Tarihi</h1>
+        <div class="hero-desc-row">
+          <button class="tts-btn" data-audio="giris_hosgeldin" data-text="Hoş geldin genç arkeolog! Yenikapı kazılarıyla yerleşim tarihi sekiz bin beş yüz yıl geriye uzanan İstanbul'un toprak altındaki katmanlarını keşfetmeye hazır mısın? Beş farklı görevde hem tarihi ortaya çıkaracak hem de Türkçenin kurallarını ustalıkla kullanacaksın." aria-label="Giriş metnini dinle">🔊</button>
+          <p class="hero-desc">
+            Yenikapı kazılarıyla yerleşim tarihi <strong>8.500 yıl</strong> geriye uzanan bu metropol; Roma, Doğu Roma ve Osmanlı'ya başkentlik yapmıştır. <strong>1453 fethi</strong> tarihi bir başlangıç değil, kentin çok katmanlı küresel yapısının en önemli dönüm noktalarından biridir.
+          </p>
+        </div>
+        <div class="hero-badges">
+          <span class="hero-badge">🖌️ Toprak Kazıma</span>
+          <span class="hero-badge">🎬 Müze Sineması</span>
+          <span class="hero-badge">🏺 3D Çömlek Onarımı</span>
+          <span class="hero-badge">🛗 Zaman Asansörü</span>
+          <span class="hero-badge">🔎 Büyüteçli Küratör</span>
+        </div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+          <button class="btn-main" id="startGameBtn">⛏️ Kazıya Başla</button>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <img src="gorseller/1/tarihi-yarimada.jpg" alt="İstanbul Tarihi Yarımada" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+        <div class="photo-fallback" style="display:none">
+          <svg viewBox="0 0 140 140" fill="none">
+            <circle cx="70" cy="70" r="62" stroke="#e8b949" stroke-width="3" stroke-dasharray="6 5"/>
+            <path d="M22 96 H118 L112 72 Q70 36 28 72 Z" fill="#d4633a" opacity=".85"/>
+            <path d="M48 72 Q70 34 92 72" fill="#e8b949"/>
+            <rect x="34" y="42" width="6" height="54" rx="3" fill="#f7edd9"/>
+            <rect x="100" y="42" width="6" height="54" rx="3" fill="#f7edd9"/>
+            <path d="M18 106 Q70 118 122 106" stroke="#2ea396" stroke-width="5" stroke-linecap="round"/>
+          </svg>
+          <strong>İstanbul · 8500 Yıllık Miras</strong>
+          <small style="color:var(--muted);margin-top:4px">Gerçek fotoğraf eklendiğinde burada görünür</small>
+        </div>
+        <div class="photo-caption">
+          <span>📍 Tarihi Yarımada ve Yenikapı Katmanları</span>
+          <button class="tts-btn sm" data-audio="kapak_bilgi" data-text="İstanbul, sekiz bin beş yüz yıldır kesintisiz yerleşim gören, üç büyük imparatorluğa başkentlik yapmış eşsiz bir tarih hazinesidir." aria-label="Bilgiyi dinle">🔊</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Öğrenci Onurlandırma Bannerı -->
+    <a class="student-banner" href="https://drive.google.com/file/d/1NofQivsWuDMqybIIY7tYr9WnP9o8Gy-3/view?usp=drive_link" target="_blank" rel="noopener noreferrer">
+      <span class="sb-badge">⭐ ÖĞRENCİ ÇALIŞMASI</span>
+      <span>Esra Uygur'un çalışmasının tamamına ulaşmak için tıklayınız.</span>
+      <span aria-hidden="true">↗</span>
+    </a>
+  </section>
+
+  <!-- ==================== AŞAMA 1: FIRÇA KAZISI + GEÇMİŞ ZAMAN EKİ ==================== -->
+  <section class="screen" id="screen-1">
+    <div class="stage-card">
+      <div class="stage-head">
+        <div>
+          <span class="stage-tag">AŞAMA 1 / 5 · ARKEOLOJİK KAZI & GEÇMİŞ ZAMAN (-dı / -di / -du / -dü)</span>
+          <h2>Fırça ile Toprak Katmanlarını Kazı!</h2>
+          <div class="instruction-box">
+            <button class="tts-btn" data-audio="asama1_yonerge" data-text="Birinci görev! Parmağınla ya da fareyle toprağı fırçalayarak altındaki gerçek tarih fotoğrafını ortaya çıkar. Sonra cümledeki boşluğa doğru geçmiş zaman ekini yerleştir!" aria-label="Yönergeyi dinle">🔊</button>
+            <span>Toprağı fırçalayarak <strong>3 gerçek tarih buluntusunu</strong> ortaya çıkar. Fotoğraf açılınca cümledeki fiile doğru <strong>geçmiş zaman ekini (-dı, -di, -du)</strong> tak!</span>
+          </div>
+        </div>
+        <div class="artifact-tabs" id="digTabs"></div>
+      </div>
+
+      <div class="dig-layout">
+        <div>
+          <div class="dig-stage-box" id="digBox">
+            <div class="dig-photo-layer" id="digPhotoLayer"></div>
+            <canvas id="digCanvas" width="640" height="480" aria-label="Toprak kazı alanı"></canvas>
+          </div>
+          <div class="dig-progress-wrap">
+            <div class="dig-bar-track"><div class="dig-bar-fill" id="digBarFill"></div></div>
+            <span id="digPct" style="font-weight:900;color:var(--gold);min-width:64px">0%</span>
+            <button class="btn-ghost" id="autoBrushBtn" style="padding:7px 14px;font-size:13px">🖌️ Fırçayla Temizle</button>
+          </div>
+        </div>
+
+        <div class="dig-info-panel">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+            <h3 id="digTitle" style="font-family:var(--font-display);font-size:22px;color:var(--gold-glow)">Buluntu 1</h3>
+            <button class="tts-btn sm" id="digFactTts" aria-label="Buluntu bilgisini dinle">🔊</button>
+          </div>
+          <p id="digFact" style="color:#e7d9c3;line-height:1.6;font-size:15px"></p>
+
+          <div class="grammar-lock locked" id="grammarLock1">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+              <strong style="color:var(--gold);font-size:14px">🔐 Dil Bilgisi Kilidi: Geçmiş Zaman Eki</strong>
+              <button class="tts-btn sm" id="digSentenceTts" aria-label="Cümleyi dinle">🔊</button>
+            </div>
+            <p class="sentence-blank" id="digSentence"></p>
+            <div class="suffix-tiles" id="digSuffixes"></div>
+          </div>
+
+          <div class="feedback-bar" id="fb1"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== AŞAMA 2: MÜZE SİNEMASI & NEDEN-SONUÇ KABLOLARI ==================== -->
+  <section class="screen" id="screen-2">
+    <div class="stage-card">
+      <div class="stage-head">
+        <div>
+          <span class="stage-tag">AŞAMA 2 / 5 · MÜZE SİNEMASI & NEDEN–SONUÇ BAĞLAÇLARI</span>
+          <h2>İzle ve Neden–Sonuç Kablolarını Bağla!</h2>
+          <div class="instruction-box">
+            <button class="tts-btn" data-audio="asama2_yonerge" data-text="İkinci görev! Önce kısa müze videosunu veya zaman slaytlarını izle. Sonra soldaki neden kartına ve sağdaki doğru sonuç kartına dokunarak ışık kablolarını birleştir!" aria-label="Yönergeyi dinle">🔊</button>
+            <span>Müze ekranındaki <strong>İstanbul'un 8500 yılı</strong> özetini izle; ardından soldaki <strong>Neden</strong> ile sağdaki <strong>Sonuç</strong> cümlelerini dokunarak birbirine bağla!</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="cinema-grid">
+        <div>
+          <div class="video-frame">
+            <video id="historyVideo" controls playsinline preload="metadata">
+              <source src="videolar/1/istanbul-8500-yil.mp4" type="video/mp4">
+            </video>
+            <div class="video-fallback" id="videoFallback">
+              <div style="display:flex;align-items:center;justify-content:space-between">
+                <span style="font-size:12px;font-weight:900;color:var(--gold);letter-spacing:.08em">🎬 MÜZE ZAMAN ŞERİDİ GÖSTERİMİ</span>
+                <button class="tts-btn sm" id="reelTtsBtn" aria-label="Slaytı dinle">🔊</button>
+              </div>
+              <div class="reel-visual" id="reelVisual"></div>
+              <div class="reel-controls">
+                <button class="btn-ghost" id="reelPrev" style="padding:6px 14px;font-size:13px">◀ Önceki</button>
+                <span id="reelCounter" style="font-size:13px;font-weight:800;color:var(--gold)">1 / 4</span>
+                <button class="btn-teal" id="reelNext" style="padding:6px 14px;font-size:13px">Sonraki ▶</button>
+              </div>
+            </div>
+          </div>
+          <p style="font-size:13px;color:var(--muted);margin-top:10px;line-height:1.5">
+            💡 İpucu: Türkçede <strong>"çünkü"</strong> nedeni açıklar, <strong>"bu yüzden"</strong> ise sonucu bildirir.
+          </p>
+        </div>
+
+        <div class="cable-board" id="cableBoard">
+          <svg class="cable-svg" id="cableSvg"></svg>
+          <div class="cable-cols">
+            <div class="node-col" id="causeCol"></div>
+            <div style="display:flex;flex-direction:column;justify-content:space-around;align-items:center">
+              <span class="connector-pill">BU YÜZDEN</span>
+              <span class="connector-pill">BU YÜZDEN</span>
+              <span class="connector-pill">ÇÜNKÜ</span>
+            </div>
+            <div class="node-col" id="effectCol"></div>
+          </div>
+          <div class="feedback-bar" id="fb2"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== AŞAMA 3: 3D ÇÖMLEK & KIRIK TABLET ONARIMI ==================== -->
+  <section class="screen" id="screen-3">
+    <div class="stage-card">
+      <div class="stage-head">
+        <div>
+          <span class="stage-tag">AŞAMA 3 / 5 · 3D ARKEOLOJİ ATÖLYESİ & KURALLI CÜMLE İNŞASI</span>
+          <h2>Kırık Çömlek Parçalarını Döndür ve Cümleyi Onar!</h2>
+          <div class="instruction-box">
+            <button class="tts-btn" data-audio="asama3_yonerge" data-text="Üçüncü görev! Kazıda çıkan pişmiş toprak parçaları dönmüş ve karışmış. Önce parçalara dokunarak hepsini düz çevir, ardından doğru sırayla yuvalara yerleştirerek kurallı bir Türkçe cümle kur!" aria-label="Yönergeyi dinle">🔊</button>
+            <span>Önce dönmüş kil parçalarına dokunup <strong>düzelt</strong> (yeşil ışık yansın). Sonra kelimeleri <strong>anlamlı ve kurallı Türkçe cümle</strong> olacak sırayla dokunarak taş yuvalara yerleştir!</span>
+          </div>
+        </div>
+        <span id="tabletCounter" style="font-weight:900;color:var(--gold);font-size:15px">Tablet 1 / 2</span>
+      </div>
+
+      <div class="workshop-grid">
+        <div>
+          <div class="three-artifact-box">
+            <canvas id="three-artifact" aria-label="Etkileşimli 3 boyutlu antik çömlek"></canvas>
+            <div style="position:absolute;bottom:10px;left:10px;right:10px;text-align:center;font-size:12px;font-weight:800;background:rgba(0,0,0,.55);padding:5px 10px;border-radius:999px;pointer-events:none;color:var(--parchment)">
+              ✋ 3D Antik Amforayı Döndürmek İçin Sürükle
+            </div>
+          </div>
+          <div class="artifact-photo-reveal">
+            <img src="gorseller/1/yenikapi-canak.jpg" alt="Yenikapı Neolitik Çömlek Buluntuları" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+            <div class="photo-fallback" style="display:none;padding:12px">
+              <strong style="font-size:14px">🏺 Yenikapı Neolitik Çömlek ve Amforaları</strong>
+              <small style="color:var(--muted)">8500 yıllık el yapımı kaplar İstanbul'un ilk sakinlerini anlatır.</small>
+            </div>
+          </div>
+        </div>
+
+        <div class="shards-area">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+            <strong id="shardStepLabel" style="color:var(--gold-glow);font-size:16px">1. Adım: Kırık parçaları düz çevir</strong>
+            <button class="btn-ghost" id="resetTabletBtn" style="padding:6px 14px;font-size:13px">↺ Sırayı Temizle</button>
+          </div>
+          <div class="shard-rotate-grid" id="shardGrid"></div>
+          <div>
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+              <span style="font-size:13px;font-weight:800;color:var(--muted)">TAŞ YAZIT YUVALARI (Soldan sağa doğru cümleyi kur):</span>
+              <button class="tts-btn sm" id="tabletHintTts" aria-label="İpucunu dinle">🔊</button>
+            </div>
+            <div class="sentence-slots" id="sentenceSlots"></div>
+          </div>
+          <div class="feedback-bar" id="fb3"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== AŞAMA 4: ZAMAN ASANSÖRÜ (KRONOLOJİ + BULUNMA EKİ) ==================== -->
+  <section class="screen" id="screen-4">
+    <div class="stage-card">
+      <div class="stage-head">
+        <div>
+          <span class="stage-tag">AŞAMA 4 / 5 · DİKEY KRONOLOJİ & BULUNMA HÂL EKİ (-da / -de / -ta / -te)</span>
+          <h2>Zaman Asansörü: 8500 Yıllık Katmanları Sırala!</h2>
+          <div class="instruction-box">
+            <button class="tts-btn" data-audio="asama4_yonerge" data-text="Dördüncü görev! Toprak altında en eski dönem en altta, en yeni dönem ise en üstte bulunur. Sağdaki dönem kartlarını seçip zaman kulesindeki doğru derinliğe yerleştir, sonra bulunma hâl ekini doğrula!" aria-label="Yönergeyi dinle">🔊</button>
+            <span>En derin (<strong>en eski</strong>) katmandan yüzeye (<strong>en yeni</strong>) doğru 4 dönemi yerleştir! Bir karta dokunup hedef kata tıkla (veya sürükleyip bırak).</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="elevator-grid">
+        <div class="shaft-tower" id="shaftTower"></div>
+
+        <div>
+          <h3 style="font-size:16px;color:var(--gold);margin-bottom:10px">📦 Yerleştirilecek Tarih Katmanları:</h3>
+          <div class="era-pool" id="eraPool"></div>
+
+          <div class="hal-eki-popup" id="halEkiBox">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px">
+              <strong style="color:#9ef5ca;font-size:15px">⚡ Asansör Güç Kilidi: Doğru Yazımı Seç!</strong>
+              <button class="tts-btn sm" id="halTtsBtn" aria-label="Soruyu dinle">🔊</button>
+            </div>
+            <p id="halQuestion" style="font-size:15px;margin-bottom:12px;color:var(--parchment)"></p>
+            <div style="display:flex;gap:10px;flex-wrap:wrap" id="halChoices"></div>
+          </div>
+
+          <div class="feedback-bar" id="fb4"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== AŞAMA 5: BÜYÜTEÇLİ KÜRATÖR ==================== -->
+  <section class="screen" id="screen-5">
+    <div class="stage-card">
+      <div class="stage-head">
+        <div>
+          <span class="stage-tag">AŞAMA 5 / 5 · BÜYÜTEÇLİ KÜRATÖR & YAZIM KURALLARI / GERÇEK BİLGİ</span>
+          <h2>Sergi Açılıyor! Müze Levhasındaki 4 Hatayı Düzelt</h2>
+          <div class="instruction-box">
+            <button class="tts-btn" data-audio="asama5_yonerge" data-text="Son görev! Artık İstanbul Müzesi baş küratörüsün. Müze levhasında dört tane yazım ve bilgi hatası gizlenmiş. Büyüteçle levhanın üstünde gez, altı çizili hatalı bölümlere dokunup hepsini doğru hâline getir!" aria-label="Yönergeyi dinle">🔊</button>
+            <span>Büyüteci levhanın üzerinde gezdir. Altı dalgalı çizili <strong>4 yazım veya tarih hatasına</strong> tıklayarak doğru seçeneği onayla ve büyük sergiyi aç!</span>
+          </div>
+        </div>
+        <span id="bugCounter" style="font-weight:900;color:var(--gold);font-size:16px">Düzeltilen: 0 / 4</span>
+      </div>
+
+      <div class="curator-wrap">
+        <div class="gallery-frame">
+          <img src="gorseller/1/fetih-1453.jpg" alt="İstanbul Tarihinden Kesit" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="photo-fallback" style="display:none;height:260px">
+            <svg viewBox="0 0 120 120" fill="none">
+              <rect x="14" y="20" width="92" height="72" rx="10" stroke="#e8b949" stroke-width="4" fill="#2c2018"/>
+              <path d="M26 76 L50 48 L66 64 L82 42 L96 76 Z" fill="#d4633a"/>
+              <circle cx="42" cy="38" r="7" fill="#e8b949"/>
+            </svg>
+            <strong>İstanbul Tarih Galerisi</strong>
+          </div>
+          <div style="padding:14px;display:flex;align-items:center;justify-content:space-between;gap:10px">
+            <span style="font-size:13px;font-weight:800;color:var(--parchment)">🏛️ Özel Adlar Büyük Harfle Başlar!</span>
+            <button class="tts-btn sm" data-audio="asama5_ipucu" data-text="Unutma! Şehir, imparatorluk ve yer adları özel addır; büyük harfle başlar ve gelen çekim ekleri kesme işaretiyle ayrılır." aria-label="Kuralı dinle">🔊</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="plaque-board" id="plaqueBoard">
+            <div class="lens-ring" id="lensRing" aria-hidden="true"></div>
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;border-bottom:2px solid rgba(138,100,50,.35);padding-bottom:8px">
+              <strong style="font-family:var(--font-display);font-size:20px;color:#5a3714">🏛️ İSTANBUL SERGİ TANITIM LEVHASI</strong>
+              <button class="tts-btn sm" data-audio="asama5_levha" data-text="Yenikapı kazıları, İstanbul'un tarihinin sekiz bin beş yüz yıl öncesine uzandığını kanıtladı. Kent sırasıyla Roma, Doğu Roma ve Osmanlı'ya başkentlik yaptı. Bin dört yüz elli üç fethi ise bu çok katmanlı şehrin en önemli dönüm noktalarından biridir." aria-label="Levha metnini dinle">🔊</button>
+            </div>
+            <p class="plaque-text" id="plaqueText">
+              Yenikapı kazıları,
+              <button class="bug-word" data-bug="0">istanbulun</button>
+              tarihinin 8.500 yıl öncesine uzandığını kanıtladı. Kent sırasıyla Roma, Doğu Roma ve
+              <button class="bug-word" data-bug="1">osmanlıya</button>
+              başkentlik yaptı.
+              <button class="bug-word" data-bug="2">1453de</button>
+              gerçekleşen fetih ise şehrin
+              <button class="bug-word" data-bug="3">ilk kurulduğu gün</button>
+              değil, çok katmanlı yapısının en önemli dönüm noktalarından biridir.
+            </p>
+          </div>
+
+          <div class="fix-modal" id="fixModal">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px">
+              <strong id="fixPrompt" style="color:var(--gold-glow);font-size:15px"></strong>
+              <button class="tts-btn sm" id="fixTtsBtn" aria-label="Açıklamayı dinle">🔊</button>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap" id="fixOptions"></div>
+          </div>
+
+          <div class="feedback-bar" id="fb5"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== FİNAL VE SERTİFİKA EKRANI ==================== -->
+  <section class="screen" id="screen-final">
+    <div class="stage-card">
+      <div style="text-align:center;margin-bottom:24px">
+        <span class="stage-tag" style="background:rgba(232,185,73,.2);color:var(--gold-glow);border-color:var(--gold)">🏆 TEBRİKLER · TÜM KATMANLAR KEŞFEDİLDİ!</span>
+        <h2 style="font-family:var(--font-display);font-size:clamp(28px,4vw,42px);color:var(--parchment);margin:10px 0">
+          Genç İstanbul Arkeoloğu Oldun!
+        </h2>
+        <div style="display:inline-flex;align-items:center;gap:10px;max-width:700px">
+          <button class="tts-btn" data-audio="final_tebrik" data-text="Harikasın! İstanbul'un sekiz bin beş yüz yıllık katmanlı tarihini, geçmiş zaman eklerini, neden sonuç bağlaçlarını, kurallı cümle kurmayı ve özel adların yazımını başarıyla tamamladın! Şimdi adını yazıp başarı sertifikanı indirebilirsin." aria-label="Tebrik mesajını dinle">🔊</button>
+          <p style="color:#e7d9c3;font-size:16px">5 farklı görevi tamamlayarak hem İstanbul'un 8500 yıllık tarihini hem de Türkçenin ince kurallarını ustalıkla kullandın.</p>
+        </div>
+      </div>
+
+      <div class="final-grid">
+        <div class="cert-canvas-wrap">
+          <canvas id="certCanvas" width="900" height="620" aria-label="Başarı Sertifikası Önizleme"></canvas>
+        </div>
+
+        <div class="cert-form">
+          <label for="studentNameInput" style="font-weight:900;color:var(--gold);font-size:15px">✍️ Sertifikada Görünecek Adın Soyadın:</label>
+          <input type="text" id="studentNameInput" class="name-input" maxlength="32" placeholder="Adını buraya yaz..." autocomplete="off">
+          <div style="display:flex;gap:12px;flex-wrap:wrap">
+            <button class="btn-main" id="downloadCertBtn">📥 Sertifikayı JPG İndir</button>
+            <button class="btn-ghost" id="replayAllBtn">🔄 Oyunu Tekrar Oyna</button>
+          </div>
+          <p id="certStatus" style="font-size:13px;color:var(--ok);min-height:20px;font-weight:700"></p>
+
+          <div class="map-return-box">
+            <div>
+              <strong style="display:block;color:#a4f7ea;font-size:16px">İstanbul Keşfine Devam Et!</strong>
+              <small style="color:var(--muted)">Haritadaki diğer 14 İstanbul başlığı seni bekliyor.</small>
+            </div>
+            <a class="btn-teal" href="https://memleketim.github.io/34/index.html">🗺️ Haritaya Dön</a>
+          </div>
+        </div>
+      </div>
+
+      <a class="student-banner" href="https://drive.google.com/file/d/1NofQivsWuDMqybIIY7tYr9WnP9o8Gy-3/view?usp=drive_link" target="_blank" rel="noopener noreferrer">
+        <span class="sb-badge">⭐ ÖĞRENCİ ÇALIŞMASI</span>
+        <span>Esra Uygur'un çalışmasının tamamına ulaşmak için tıklayınız.</span>
+        <span aria-hidden="true">↗</span>
+      </a>
+    </div>
+  </section>
+
+</main>
+
+<script>
+(() => {
+'use strict';
+
+/* =========================================================
+   1. HİBRİT SES MOTORU (MP3 ÖNCELİKLİ -> AI TTS YEDEK + WEB AUDIO SFX)
+   ========================================================= */
+let isMuted = false;
+let currentAudio = null;
+let activeTtsBtn = null;
+let trVoice = null;
+let audioCtx = null;
+
+function initVoices(){
+  try{
+    const list = window.speechSynthesis ? speechSynthesis.getVoices() : [];
+    trVoice = list.find(v => /^tr/i.test(v.lang)) || null;
+  }catch(e){}
+}
+if('speechSynthesis' in window){
+  initVoices();
+  speechSynthesis.onvoiceschanged = initVoices;
+}
+
+function getAC(){
+  try{
+    if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if(audioCtx.state === 'suspended') audioCtx.resume();
+  }catch(e){}
+  return audioCtx;
+}
+
+function playTone(freq, delay, dur, type='sine', vol=0.14){
+  if(isMuted) return;
+  const ac = getAC();
+  if(!ac) return;
+  try{
+    const osc = ac.createOscillator();
+    const gain = ac.createGain();
+    osc.type = type;
+    osc.frequency.value = freq;
+    osc.connect(gain);
+    gain.connect(ac.destination);
+    const t = ac.currentTime + delay;
+    gain.gain.setValueAtTime(0.001, t);
+    gain.gain.linearRampToValueAtTime(vol, t + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    osc.start(t);
+    osc.stop(t + dur + 0.04);
+  }catch(e){}
+}
+
+const sfx = {
+  click(){ playTone(620, 0, .09, 'sine', .12); playTone(880, .04, .09, 'sine', .08); },
+  brush(){ playTone(210 + Math.random()*90, 0, .05, 'triangle', .04); },
+  ok(){ [523, 659, 784, 1046].forEach((f,i)=>playTone(f, i*.08, .26, 'triangle', .14)); },
+  err(){ playTone(280, 0, .16, 'sawtooth', .08); playTone(210, .11, .22, 'sawtooth', .07); },
+  fanfare(){ [523,659,784,1046,1318,1568].forEach((f,i)=>playTone(f, i*.09, .45, 'triangle', .15)); }
+};
+
+function stopVoice(){
+  if(currentAudio){
+    try{ currentAudio.pause(); currentAudio.currentTime = 0; }catch(e){}
+    currentAudio = null;
+  }
+  try{ if('speechSynthesis' in window) speechSynthesis.cancel(); }catch(e){}
+  if(activeTtsBtn){ activeTtsBtn.classList.remove('speaking'); activeTtsBtn = null; }
+}
+
+function speakTTS(text, btn){
+  if(isMuted || !text) return;
+  try{
+    if('speechSynthesis' in window){
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'tr-TR';
+      if(trVoice) u.voice = trVoice;
+      u.rate = 0.88;
+      u.pitch = 1.05;
+      u.onend = u.onerror = () => { if(btn) btn.classList.remove('speaking'); };
+      if(btn){ btn.classList.add('speaking'); activeTtsBtn = btn; }
+      speechSynthesis.speak(u);
+    }
+  }catch(e){
+    if(btn) btn.classList.remove('speaking');
+  }
+}
+
+function playVoice(audioKey, fallbackText, btn=null){
+  stopVoice();
+  if(isMuted) return;
+  getAC();
+  if(!audioKey){ speakTTS(fallbackText, btn); return; }
+  const src = `sesler/1/${audioKey}.mp3`;
+  try{
+    const a = new Audio(src);
+    currentAudio = a;
+    if(btn){ btn.classList.add('speaking'); activeTtsBtn = btn; }
+    let fellBack = false;
+    const doFallback = () => {
+      if(fellBack) return;
+      fellBack = true;
+      currentAudio = null;
+      speakTTS(fallbackText, btn);
+    };
+    a.onerror = doFallback;
+    a.onended = () => { if(btn) btn.classList.remove('speaking'); currentAudio = null; };
+    const p = a.play();
+    if(p && p.catch) p.catch(doFallback);
+  }catch(e){
+    speakTTS(fallbackText, btn);
+  }
+}
+
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('.tts-btn');
+  if(!b) return;
+  const key = b.dataset.audio || '';
+  const txt = b.dataset.text || '';
+  if(txt) playVoice(key, txt, b);
+});
+
+const muteBtn = document.getElementById('muteBtn');
+muteBtn.addEventListener('click', () => {
+  isMuted = !isMuted;
+  if(isMuted) stopVoice();
+  muteBtn.classList.toggle('muted', isMuted);
+  muteBtn.textContent = isMuted ? '🔇 Ses Kapalı' : '🔊 Ses Açık';
+});
+
+/* =========================================================
+   2. THREE.JS 3D KATMANLI ARKA PLAN & 3D AMFORA ATÖLYESİ
+   ========================================================= */
+let bgScene, bgCamera, bgRenderer, strataGroup, bgParticles;
+let currentStageIdx = 0;
+
+function initThreeBg(){
+  if(!window.THREE) return;
+  try{
+    const canvas = document.getElementById('three-bg');
+    bgRenderer = new THREE.WebGLRenderer({ canvas, alpha:true, antialias:true });
+    bgRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    bgRenderer.setSize(window.innerWidth, window.innerHeight);
+
+    bgScene = new THREE.Scene();
+    bgCamera = new THREE.PerspectiveCamera(48, window.innerWidth/window.innerHeight, 0.1, 100);
+    bgCamera.position.set(0, 1.4, 9.5);
+
+    const amb = new THREE.AmbientLight(0xffeedd, 0.75);
+    bgScene.add(amb);
+    const dir = new THREE.DirectionalLight(0xe8b949, 1.2);
+    dir.position.set(6, 8, 6);
+    bgScene.add(dir);
+    const rim = new THREE.PointLight(0x2ea396, 1.3, 25);
+    rim.position.set(-6, -2, 5);
+    bgScene.add(rim);
+
+    // 4 Jeolojik Zaman Diski
+    strataGroup = new THREE.Group();
+    const colors = [0x8c3e24, 0xb86835, 0xd49a3a, 0x2ea396];
+    colors.forEach((col, i) => {
+      const geo = new THREE.CylinderGeometry(2.7 - i*0.22, 2.9 - i*0.22, 0.42, 36);
+      const mat = new THREE.MeshStandardMaterial({
+        color:col, roughness:0.65, metalness:0.25, transparent:true, opacity:0.32
+      });
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.position.y = -1.6 + i * 1.05;
+      strataGroup.add(mesh);
+
+      const ringGeo = new THREE.TorusGeometry(3.15 - i*0.18, 0.025, 10, 64);
+      const ringMat = new THREE.MeshBasicMaterial({ color:0xe8b949, transparent:true, opacity:0.26 });
+      const ring = new THREE.Mesh(ringGeo, ringMat);
+      ring.rotation.x = Math.PI/2;
+      ring.position.y = mesh.position.y;
+      strataGroup.add(ring);
+    });
+    strataGroup.position.set(3.2, -0.3, -2.5);
+    bgScene.add(strataGroup);
+
+    // Yüzen Altın Toz Parçacıkları
+    const pCount = 130;
+    const pGeo = new THREE.BufferGeometry();
+    const pos = new Float32Array(pCount * 3);
+    for(let i=0;i<pCount*3;i+=3){
+      pos[i] = (Math.random()-0.5)*22;
+      pos[i+1] = (Math.random()-0.5)*14;
+      pos[i+2] = (Math.random()-0.5)*12 - 2;
+    }
+    pGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    const pMat = new THREE.PointsMaterial({ color:0xffda75, size:0.08, transparent:true, opacity:0.55 });
+    bgParticles = new THREE.Points(pGeo, pMat);
+    bgScene.add(bgParticles);
+
+    window.addEventListener('resize', () => {
+      if(!bgRenderer) return;
+      bgCamera.aspect = window.innerWidth/window.innerHeight;
+      bgCamera.updateProjectionMatrix();
+      bgRenderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function anim(){
+      requestAnimationFrame(anim);
+      if(!reduceMotion){
+        strataGroup.rotation.y += 0.003 + currentStageIdx*0.0005;
+        strataGroup.position.y = -0.3 + Math.sin(Date.now()*0.0008)*0.22;
+        bgParticles.rotation.y -= 0.0006;
+      }
+      bgRenderer.render(bgScene, bgCamera);
+    }
+    anim();
+  }catch(e){}
+}
+
+let artRenderer, artScene, artCamera, amphoraGroup, artInitDone = false;
+function initThreeArtifact(){
+  if(artInitDone || !window.THREE) return;
+  try{
+    const canvas = document.getElementById('three-artifact');
+    const w = canvas.parentElement.clientWidth || 340;
+    const h = canvas.parentElement.clientHeight || 340;
+    artRenderer = new THREE.WebGLRenderer({ canvas, alpha:true, antialias:true });
+    artRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    artRenderer.setSize(w, h);
+
+    artScene = new THREE.Scene();
+    artCamera = new THREE.PerspectiveCamera(42, w/h, 0.1, 50);
+    artCamera.position.set(0, 0.4, 5.2);
+
+    artScene.add(new THREE.AmbientLight(0xfff0dd, 0.85));
+    const key = new THREE.DirectionalLight(0xffd27d, 1.35);
+    key.position.set(4, 5, 4);
+    artScene.add(key);
+    const fill = new THREE.PointLight(0x2ea396, 0.9, 15);
+    fill.position.set(-4, -2, 3);
+    artScene.add(fill);
+
+    // LatheGeometry ile Gerçekçi Antik Toprak Amfora
+    amphoraGroup = new THREE.Group();
+    const pts = [
+      new THREE.Vector2(0.0, -1.55),
+      new THREE.Vector2(0.32, -1.5),
+      new THREE.Vector2(0.62, -1.1),
+      new THREE.Vector2(1.05, -0.35),
+      new THREE.Vector2(1.08, 0.25),
+      new THREE.Vector2(0.76, 0.8),
+      new THREE.Vector2(0.42, 1.15),
+      new THREE.Vector2(0.45, 1.48),
+      new THREE.Vector2(0.62, 1.6),
+      new THREE.Vector2(0.55, 1.65),
+      new THREE.Vector2(0.35, 1.48)
+    ];
+    const bodyGeo = new THREE.LatheGeometry(pts, 36);
+    const clayMat = new THREE.MeshStandardMaterial({ color:0xc46038, roughness:0.72, metalness:0.12 });
+    const body = new THREE.Mesh(bodyGeo, clayMat);
+    amphoraGroup.add(body);
+
+    // Altın süs şeritleri
+    [0.35, -0.25, 1.25].forEach((y, idx) => {
+      const r = idx===2 ? 0.44 : (idx===0 ? 1.07 : 1.04);
+      const band = new THREE.Mesh(
+        new THREE.TorusGeometry(r, 0.032, 12, 40),
+        new THREE.MeshStandardMaterial({ color:0xe8b949, roughness:0.35, metalness:0.65 })
+      );
+      band.rotation.x = Math.PI/2;
+      band.position.y = y;
+      amphoraGroup.add(band);
+    });
+
+    // İki Kulp
+    [-1, 1].forEach(side => {
+      const curve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(side*0.42, 1.32, 0),
+        new THREE.Vector3(side*1.12, 1.15, 0),
+        new THREE.Vector3(side*1.15, 0.48, 0),
+        new THREE.Vector3(side*0.86, 0.52, 0)
+      ]);
+      const hGeo = new THREE.TubeGeometry(curve, 20, 0.075, 10, false);
+      amphoraGroup.add(new THREE.Mesh(hGeo, clayMat));
+    });
+
+    artScene.add(amphoraGroup);
+
+    // Sürükleyerek Döndürme
+    let dragging = false, prevX = 0, prevY = 0;
+    canvas.addEventListener('pointerdown', e => { dragging = true; prevX = e.clientX; prevY = e.clientY; });
+    window.addEventListener('pointerup', () => dragging = false);
+    window.addEventListener('pointermove', e => {
+      if(!dragging) return;
+      amphoraGroup.rotation.y += (e.clientX - prevX)*0.015;
+      amphoraGroup.rotation.x = Math.max(-0.5, Math.min(0.5, amphoraGroup.rotation.x + (e.clientY - prevY)*0.008));
+      prevX = e.clientX; prevY = e.clientY;
+    });
+
+    function animArt(){
+      requestAnimationFrame(animArt);
+      if(!dragging) amphoraGroup.rotation.y += 0.008;
+      artRenderer.render(artScene, artCamera);
+    }
+    animArt();
+    artInitDone = true;
+  }catch(e){}
+}
+
+window.addEventListener('load', initThreeBg);
+
+/* =========================================================
+   3. EKRAN YÖNETİMİ VE İLERLEME
+   ========================================================= */
+const stageDone = { 1:false, 2:false, 3:false, 4:false, 5:false };
+
+function showScreen(id){
+  stopVoice();
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const target = document.getElementById(id);
+  if(target) target.classList.add('active');
+  window.scrollTo({ top:0, behavior:'smooth' });
+
+  const m = id.match(/screen-(\d)/);
+  currentStageIdx = m ? +m[1] : 0;
+  updatePills();
+
+  if(id === 'screen-1') initStage1();
+  if(id === 'screen-2') initStage2();
+  if(id === 'screen-3'){ initStage3(); setTimeout(initThreeArtifact, 80); }
+  if(id === 'screen-4') initStage4();
+  if(id === 'screen-5') initStage5();
+  if(id === 'screen-final') initFinal();
+}
+
+function updatePills(){
+  document.querySelectorAll('.sp-pill').forEach(p => {
+    const n = +p.dataset.st;
+    p.classList.toggle('active', n === currentStageIdx);
+    p.classList.toggle('done', !!stageDone[n]);
+  });
+}
+
+document.getElementById('startGameBtn').addEventListener('click', () => {
+  sfx.click();
+  showScreen('screen-1');
+});
+document.getElementById('homeBtn').addEventListener('click', () => {
+  sfx.click();
+  showScreen('screen-intro');
+});
+
+function showFeedback(elId, type, htmlText, audioKey, speechText){
+  const el = document.getElementById(elId);
+  el.className = `feedback-bar show ${type}`;
+  el.innerHTML = `<span>${htmlText}</span>`;
+  if(speechText) playVoice(audioKey, speechText);
+}
+
+/* =========================================================
+   4. AŞAMA 1 — FIRÇALA VE KAZI + GEÇMİŞ ZAMAN EKİ (-dı/-di/-du/-dü)
+   ========================================================= */
+const DIG_ITEMS = [
+  {
+    id:'yenikapi',
+    tab:'1. Buluntu: Ayak İzleri',
+    title:'👣 Yenikapı 8500 Yıllık Ayak İzleri',
+    img:'gorseller/1/yenikapi-ayak-izi.jpg',
+    fallbackColor:'#5e3a24',
+    fallbackSvg:'<svg viewBox="0 0 120 120" fill="none"><ellipse cx="44" cy="64" rx="16" ry="28" fill="#e8b949" opacity=".8" transform="rotate(-12 44 64)"/><ellipse cx="78" cy="56" rx="16" ry="28" fill="#d4633a" opacity=".85" transform="rotate(10 78 56)"/><circle cx="36" cy="30" r="5" fill="#e8b949"/><circle cx="78" cy="22" r="5" fill="#d4633a"/></svg>',
+    fact:'Marmaray kazılarında Yenikapı’da 8.500 yıllık insan ayak izleri ortaya çıktı. Bu keşif, İstanbul’un yerleşim tarihini binlerce yıl geriye taşıdı!',
+    factAudio:'a1_bilgi1',
+    stem:'8.500 yıl önce ilk sakinler Yenikapı’da yaşa',
+    tail:'.',
+    correct:'-dı',
+    options:['-dı', '-di', '-du', '-tü'],
+    fullSentence:'8.500 yıl önce ilk sakinler Yenikapı’da yaşadı.',
+    sentAudio:'a1_cumle1'
+  },
+  {
+    id:'theodosius',
+    tab:'2. Buluntu: Batık Gemiler',
+    title:'⛵ Theodosius Limanı Batık Gemileri',
+    img:'gorseller/1/theodosius-gemisi.jpg',
+    fallbackColor:'#1f4448',
+    fallbackSvg:'<svg viewBox="0 0 120 120" fill="none"><path d="M16 74 Q60 98 104 74 L94 94 H26 Z" fill="#d4633a"/><path d="M60 24 V74" stroke="#f7edd9" stroke-width="5"/><path d="M60 28 L94 58 L60 66 Z" fill="#e8b949"/><path d="M12 98 Q60 110 108 98" stroke="#2ea396" stroke-width="5" stroke-linecap="round"/></svg>',
+    fact:'Doğu Roma döneminin dev limanında tam 37 adet antik batık tekne bulundu. Bu gemiler kentin deniz ticaretinin kalbi olduğunu kanıtlar.',
+    factAudio:'a1_bilgi2',
+    stem:'Antik limanda otuz yedi batık gemi bulun',
+    tail:'.',
+    correct:'-du',
+    options:['-dı', '-du', '-ti', '-de'],
+    fullSentence:'Antik limanda otuz yedi batık gemi bulundu.',
+    sentAudio:'a1_cumle2'
+  },
+  {
+    id:'fetih',
+    tab:'3. Buluntu: 1453 Dönüm Noktası',
+    title:'🏰 1453: Çok Katmanlı Mirasın Dönüm Noktası',
+    img:'gorseller/1/fetih-1453.jpg',
+    fallbackColor:'#4a2626',
+    fallbackSvg:'<svg viewBox="0 0 120 120" fill="none"><rect x="20" y="54" width="80" height="44" fill="#c98e4c"/><path d="M20 54 V40 H34 V54 H48 V40 H62 V54 H76 V40 H90 V54 H100" fill="#a86d32"/><path d="M48 98 V74 A12 12 0 0 1 72 74 V98 Z" fill="#231b15"/></svg>',
+    fact:'1453 yılı İstanbul’un sıfırdan kuruluşu değildir; Roma ve Doğu Roma mirasının üzerine Osmanlı kültürü eklenerek şehir yeni bir çağa geçti.',
+    factAudio:'a1_bilgi3',
+    stem:'1453 yılında şehir yeni bir döneme geç',
+    tail:'.',
+    correct:'-ti',
+    options:['-di', '-ti', '-du', '-tı'],
+    fullSentence:'1453 yılında şehir yeni bir döneme geçti.',
+    sentAudio:'a1_cumle3'
+  }
+];
+
+let digIdx = 0;
+let digSolved = [false, false, false];
+let digRevealed = [false, false, false];
+let isBrushing = false;
+let digCanvasInited = false;
+
+function initStage1(){
+  renderDigTabs();
+  loadDigItem(digIdx);
+  if(!digCanvasInited){
+    setupDigCanvasEvents();
+    digCanvasInited = true;
+  }
+}
+
+function renderDigTabs(){
+  const box = document.getElementById('digTabs');
+  box.innerHTML = DIG_ITEMS.map((item, i) => `
+    <button class="art-tab ${i===digIdx?'active':''} ${digSolved[i]?'solved':''}" data-i="${i}">
+      ${digSolved[i]?'✅ ':''}${item.tab}
+    </button>
+  `).join('');
+  box.querySelectorAll('.art-tab').forEach(b => b.addEventListener('click', () => {
+    sfx.click();
+    digIdx = +b.dataset.i;
+    renderDigTabs();
+    loadDigItem(digIdx);
+  }));
+}
+
+function loadDigItem(i){
+  const item = DIG_ITEMS[i];
+  const layer = document.getElementById('digPhotoLayer');
+  layer.innerHTML = `
+    <img src="${item.img}" alt="${item.title}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+    <div class="photo-fallback" style="display:none;background:radial-gradient(circle,${item.fallbackColor},#16110e)">
+      ${item.fallbackSvg}
+      <strong style="font-size:18px;margin-top:6px">${item.title}</strong>
+    </div>
+  `;
+  document.getElementById('digTitle').textContent = item.title;
+  document.getElementById('digFact').textContent = digRevealed[i]
+    ? item.fact
+    : 'Toprağı fırçalayarak bu gizli buluntuyu ortaya çıkar!';
+  const ft = document.getElementById('digFactTts');
+  ft.dataset.audio = item.factAudio;
+  ft.dataset.text = item.fact;
+
+  const st = document.getElementById('digSentenceTts');
+  st.dataset.audio = item.sentAudio;
+  st.dataset.text = item.fullSentence;
+
+  const lock = document.getElementById('grammarLock1');
+  lock.classList.toggle('locked', !digRevealed[i]);
+  document.getElementById('digSentence').innerHTML =
+    `${item.stem}<span class="blank-slot" id="blankSlot1">${digSolved[i] ? item.correct.replace('-','') : '___'}</span>${item.tail}`;
+
+  const sufBox = document.getElementById('digSuffixes');
+  sufBox.innerHTML = item.options.map(opt => `
+    <button class="suffix-tile" data-opt="${opt}" ${(!digRevealed[i] || digSolved[i])?'disabled':''}>${opt}</button>
+  `).join('');
+
+  sufBox.querySelectorAll('.suffix-tile').forEach(btn => btn.addEventListener('click', () => {
+    if(!digRevealed[digIdx] || digSolved[digIdx]) return;
+    const chosen = btn.dataset.opt;
+    if(chosen === item.correct){
+      sfx.ok();
+      digSolved[digIdx] = true;
+      document.getElementById('blankSlot1').textContent = chosen.replace('-','');
+      document.getElementById('blankSlot1').style.background = 'rgba(62,201,140,.3)';
+      document.getElementById('blankSlot1').style.borderColor = '#3ec98c';
+      renderDigTabs();
+      sufBox.querySelectorAll('button').forEach(x=>x.disabled=true);
+
+      if(digSolved.every(Boolean)){
+        stageDone[1] = true;
+        updatePills();
+        launchConfetti(45);
+        showFeedback('fb1', 'ok',
+          '🎉 Harika! 3 kazı buluntusunu ve geçmiş zaman eklerini tamamladın! <button class="btn-teal" style="padding:8px 18px;font-size:14px" id="goSt2">2. Aşamaya Geç ▶</button>',
+          'a1_tamam', 'Harika! Üç kazı buluntusunu ve geçmiş zaman eklerini başarıyla tamamladın. İkinci aşamaya geçebilirsin!');
+        document.getElementById('goSt2').addEventListener('click', () => { sfx.click(); showScreen('screen-2'); });
+      } else {
+        const nextI = digSolved.findIndex(v => !v);
+        showFeedback('fb1', 'ok',
+          `✅ Doğru! "${item.fullSentence}" — Şimdi diğer buluntuya geç!`,
+          item.sentAudio, `Doğru! ${item.fullSentence}`);
+        setTimeout(() => {
+          if(currentStageIdx === 1 && !digSolved.every(Boolean)){
+            digIdx = nextI;
+            renderDigTabs();
+            loadDigItem(digIdx);
+          }
+        }, 2000);
+      }
+    } else {
+      sfx.err();
+      showFeedback('fb1', 'err',
+        `💡 "${chosen}" uymadı! Kelimenin son ünlü harfine ve sert ünsüzüne (f, s, t, k, ç, ş, h, p) dikkat et.`,
+        'tekrar_dene', 'Tekrar dene! Kelimenin son sesine dikkat ederek doğru geçmiş zaman ekini seç.');
+    }
+  }));
+
+  document.getElementById('fb1').className = 'feedback-bar';
+  resetDigCanvas(digRevealed[i]);
+}
+
+function resetDigCanvas(alreadyDone){
+  const c = document.getElementById('digCanvas');
+  const ctx = c.getContext('2d');
+  ctx.globalCompositeOperation = 'source-over';
+  if(alreadyDone){
+    ctx.clearRect(0, 0, c.width, c.height);
+    c.style.opacity = '0';
+    c.style.pointerEvents = 'none';
+    updateDigProgress(100);
+    return;
+  }
+  c.style.opacity = '1';
+  c.style.pointerEvents = 'auto';
+  // Katmanlı toprak dokusu çiz
+  const grad = ctx.createLinearGradient(0, 0, 0, c.height);
+  grad.addColorStop(0, '#6e4c36');
+  grad.addColorStop(0.5, '#543624');
+  grad.addColorStop(1, '#3b2417');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, c.width, c.height);
+
+  // Toprak taşları ve çizgileri
+  for(let k=0; k<260; k++){
+    ctx.fillStyle = k%2===0 ? 'rgba(232,185,73,0.14)' : 'rgba(20,12,8,0.28)';
+    ctx.beginPath();
+    ctx.arc(Math.random()*c.width, Math.random()*c.height, 2+Math.random()*6, 0, Math.PI*2);
+    ctx.fill();
+  }
+  ctx.fillStyle = 'rgba(247,237,217,0.88)';
+  ctx.font = 'bold 26px Nunito, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('🖌️ PARMAĞINLA VEYA FAREYLE TOPRAĞI KAZI', c.width/2, c.height/2);
+  updateDigProgress(0);
+}
+
+function updateDigProgress(pct){
+  document.getElementById('digBarFill').style.width = pct + '%';
+  document.getElementById('digPct').textContent = Math.round(pct) + '%';
+}
+
+function checkDigCleared(){
+  const c = document.getElementById('digCanvas');
+  const ctx = c.getContext('2d');
+  const data = ctx.getImageData(0, 0, c.width, c.height).data;
+  let cleared = 0, total = 0;
+  for(let p=3; p<data.length; p+=64){
+    total++;
+    if(data[p] < 80) cleared++;
+  }
+  const pct = Math.min(100, (cleared/total)*100);
+  updateDigProgress(pct);
+  if(pct >= 52 && !digRevealed[digIdx]){
+    revealCurrentDig();
+  }
+}
+
+function revealCurrentDig(){
+  digRevealed[digIdx] = true;
+  const c = document.getElementById('digCanvas');
+  c.style.opacity = '0';
+  c.style.pointerEvents = 'none';
+  updateDigProgress(100);
+  sfx.ok();
+  const item = DIG_ITEMS[digIdx];
+  document.getElementById('digFact').textContent = item.fact;
+  document.getElementById('grammarLock1').classList.remove('locked');
+  document.querySelectorAll('#digSuffixes .suffix-tile').forEach(b => b.disabled = false);
+  playVoice(item.factAudio, item.fact);
+}
+
+function setupDigCanvasEvents(){
+  const c = document.getElementById('digCanvas');
+  const ctx = c.getContext('2d');
+  let strokeCount = 0;
+
+  function scratch(e){
+    const rect = c.getBoundingClientRect();
+    const x = (e.clientX - rect.left) * (c.width / rect.width);
+    const y = (e.clientY - rect.top) * (c.height / rect.height);
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.beginPath();
+    ctx.arc(x, y, 42, 0, Math.PI*2);
+    ctx.fill();
+    strokeCount++;
+    if(strokeCount % 6 === 0){ sfx.brush(); checkDigCleared(); }
+  }
+
+  c.addEventListener('pointerdown', e => { isBrushing = true; c.setPointerCapture(e.pointerId); scratch(e); });
+  c.addEventListener('pointermove', e => { if(isBrushing) scratch(e); });
+  c.addEventListener('pointerup', () => { if(isBrushing){ isBrushing = false; checkDigCleared(); } });
+  c.addEventListener('pointercancel', () => { isBrushing = false; });
+
+  document.getElementById('autoBrushBtn').addEventListener('click', () => {
+    sfx.brush();
+    if(!digRevealed[digIdx]) revealCurrentDig();
+  });
+}
+
+/* =========================================================
+   5. AŞAMA 2 — MÜZE SİNEMASI & NEDEN-SONUÇ KABLOLARI
+   ========================================================= */
+const REEL_SLIDES = [
+  { era:'MÖ 6500 · Neolitik Çağ', icon:'👣', text:'Yenikapı’da ilk tarım toplulukları kulübeler kurdu, çömlek yaptı ve çamura ayak izlerini bıraktı.' },
+  { era:'MS 330 · Roma Dönemi', icon:'🏛️', text:'İstanbul, Roma İmparatorluğu’nun yeni başkenti seçildi; su kemerleri, surlar ve büyük meydanlar inşa edildi.' },
+  { era:'MS 395–1453 · Doğu Roma', icon:'⛵', text:'Theodosius Limanı Akdeniz’den gelen gemilerle doldu; Ayasofya ve görkemli mimari eserler yükseldi.' },
+  { era:'1453 ve Sonrası · Osmanlı', icon:'🌙', text:'1453 fethi şehri sıfırdan başlatmadı; binlerce yıllık birikimi Osmanlı medeniyetiyle buluşturup yeni bir çağ açtı.' }
+];
+let reelIdx = 0;
+let videoChecked = false;
+
+const CABLE_PAIRS = [
+  { id:0, cause:'Yenikapı’da 8.500 yıllık ayak izleri ve ev kalıntıları bulundu,', effect:'İstanbul’un tarihinin çok eskiye uzandığı kanıtlandı.', full:'Yenikapı’da 8.500 yıllık ayak izleri bulunduğu için İstanbul’un tarihinin çok eskiye uzandığı kanıtlandı.' },
+  { id:1, cause:'Şehir hem karaların hem denizlerin kesişim noktasındadır,', effect:'Roma, Doğu Roma ve Osmanlı’ya başkentlik yaptı.', full:'Şehir karaların ve denizlerin kesişiminde olduğu için üç büyük imparatorluğa başkentlik yaptı.' },
+  { id:2, cause:'1453 fethi bir başlangıç değil, büyük bir dönüm noktasıdır;', effect:'çünkü kent öncesinde de binlerce yıldır yaşıyordu.', full:'1453 fethi bir başlangıç değil, büyük bir dönüm noktasıdır; çünkü kent öncesinde de binlerce yıldır yaşıyordu.' }
+];
+
+let selectedCause = null;
+let matchedCables = new Set();
+
+function initStage2(){
+  if(!videoChecked){
+    videoChecked = true;
+    const vid = document.getElementById('historyVideo');
+    const fb = document.getElementById('videoFallback');
+    const showReel = () => { vid.style.display = 'none'; fb.classList.add('active'); renderReel(); };
+    vid.addEventListener('error', showReel, true);
+    const srcEl = vid.querySelector('source');
+    if(srcEl) srcEl.addEventListener('error', showReel);
+    setTimeout(() => { if(vid.networkState === 3 || vid.readyState === 0 && vid.error) showReel(); }, 1200);
+  }
+  renderReel();
+  renderCables();
+}
+
+function renderReel(){
+  const s = REEL_SLIDES[reelIdx];
+  document.getElementById('reelVisual').innerHTML = `
+    <div style="font-size:48px;flex-shrink:0">${s.icon}</div>
+    <div>
+      <strong style="color:var(--gold);display:block;margin-bottom:4px">${s.era}</strong>
+      <p style="font-size:14px;line-height:1.5;color:#f4e8d4">${s.text}</p>
+    </div>
+  `;
+  document.getElementById('reelCounter').textContent = `${reelIdx+1} / ${REEL_SLIDES.length}`;
+  const btn = document.getElementById('reelTtsBtn');
+  btn.dataset.audio = `a2_slayt${reelIdx+1}`;
+  btn.dataset.text = `${s.era}. ${s.text}`;
+}
+document.getElementById('reelPrev').addEventListener('click', () => { sfx.click(); reelIdx = (reelIdx - 1 + REEL_SLIDES.length) % REEL_SLIDES.length; renderReel(); });
+document.getElementById('reelNext').addEventListener('click', () => { sfx.click(); reelIdx = (reelIdx + 1) % REEL_SLIDES.length; renderReel(); });
+
+function renderCables(){
+  const cCol = document.getElementById('causeCol');
+  const eCol = document.getElementById('effectCol');
+  const shuffledEffects = [CABLE_PAIRS[1], CABLE_PAIRS[2], CABLE_PAIRS[0]];
+
+  cCol.innerHTML = CABLE_PAIRS.map(p => `
+    <div class="cable-node ${matchedCables.has(p.id)?'matched':''} ${selectedCause===p.id?'selected':''}" data-cause="${p.id}" role="button" tabindex="0">
+      <span><strong>Neden:</strong> ${p.cause}</span>
+      <button class="tts-btn sm" data-audio="a2_neden${p.id+1}" data-text="${p.cause}" aria-label="Nedeni dinle">🔊</button>
+    </div>
+  `).join('');
+
+  eCol.innerHTML = shuffledEffects.map(p => `
+    <div class="cable-node ${matchedCables.has(p.id)?'matched':''}" data-effect="${p.id}" role="button" tabindex="0">
+      <span><strong>Sonuç:</strong> ${p.effect}</span>
+      <button class="tts-btn sm" data-audio="a2_sonuc${p.id+1}" data-text="${p.effect}" aria-label="Sonucu dinle">🔊</button>
+    </div>
+  `).join('');
+
+  cCol.querySelectorAll('.cable-node').forEach(node => {
+    node.addEventListener('click', (e) => {
+      if(e.target.closest('.tts-btn')) return;
+      const id = +node.dataset.cause;
+      if(matchedCables.has(id)) return;
+      sfx.click();
+      selectedCause = id;
+      renderCables();
+    });
+  });
+
+  eCol.querySelectorAll('.cable-node').forEach(node => {
+    node.addEventListener('click', (e) => {
+      if(e.target.closest('.tts-btn')) return;
+      const eid = +node.dataset.effect;
+      if(matchedCables.has(eid)) return;
+      if(selectedCause === null){
+        showFeedback('fb2', 'info', '👈 Önce soldaki bir Neden kartına dokun, sonra sağdaki eşleşen Sonuç kartını seç!', '', 'Önce soldaki bir neden kartına dokun.');
+        return;
+      }
+      if(selectedCause === eid){
+        sfx.ok();
+        matchedCables.add(eid);
+        const pair = CABLE_PAIRS.find(x=>x.id===eid);
+        selectedCause = null;
+        renderCables();
+        if(matchedCables.size === CABLE_PAIRS.length){
+          stageDone[2] = true;
+          updatePills();
+          launchConfetti(45);
+          showFeedback('fb2', 'ok',
+            '⚡ Muhteşem! Tüm neden–sonuç kabloları bağlandı! <button class="btn-teal" style="padding:8px 18px;font-size:14px" id="goSt3">3. Aşamaya Geç ▶</button>',
+            'a2_tamam', 'Muhteşem! Tüm neden sonuç kablolarını doğru bağladın. Üçüncü aşamaya geçebilirsin!');
+          document.getElementById('goSt3').addEventListener('click', () => { sfx.click(); showScreen('screen-3'); });
+        } else {
+          showFeedback('fb2', 'ok', `✅ Harika bağlantı! ${pair.full}`, '', pair.full);
+        }
+      } else {
+        sfx.err();
+        showFeedback('fb2', 'err', '❌ Bu iki cümle birbirinin nedeni ve sonucu değil. Tekrar dene!', 'tekrar_dene', 'Tekrar dene! Neden ve sonucun anlamına dikkat et.');
+      }
+    });
+  });
+  drawCableLines();
+}
+
+function drawCableLines(){
+  const svg = document.getElementById('cableSvg');
+  const board = document.getElementById('cableBoard');
+  if(!svg || !board) return;
+  const br = board.getBoundingClientRect();
+  let paths = '';
+  const colors = ['#3ec98c', '#e8b949', '#48d4c5'];
+  matchedCables.forEach(id => {
+    const cEl = board.querySelector(`[data-cause="${id}"]`);
+    const eEl = board.querySelector(`[data-effect="${id}"]`);
+    if(!cEl || !eEl) return;
+    const cr = cEl.getBoundingClientRect();
+    const er = eEl.getBoundingClientRect();
+    const x1 = cr.right - br.left;
+    const y1 = cr.top + cr.height/2 - br.top;
+    const x2 = er.left - br.left;
+    const y2 = er.top + er.height/2 - br.top;
+    const cx = (x1 + x2)/2;
+    paths += `<path d="M ${x1} ${y1} C ${cx} ${y1}, ${cx} ${y2}, ${x2} ${y2}" stroke="${colors[id%3]}" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+  });
+  svg.innerHTML = paths;
+}
+window.addEventListener('resize', drawCableLines);
+
+/* =========================================================
+   6. AŞAMA 3 — 3D ÇÖMLEK & KIRIK TABLET ONARIMI (KURALLI CÜMLE)
+   ========================================================= */
+const TABLETS = [
+  {
+    parts:['İstanbul,', 'üç büyük', 'imparatorluğa', 'başkentlik yaptı.'],
+    rotations:[90, 180, 270, 90],
+    order:[2, 0, 3, 1],
+    hint:'Önce şehir adını (özneyi) başa koy, eylem (yüklem) en sona gelsin!',
+    full:'İstanbul, üç büyük imparatorluğa başkentlik yaptı.',
+    audio:'a3_tablet1'
+  },
+  {
+    parts:['Yenikapı kazıları', 'şehrin tarihini', 'sekiz bin beş yüz yıl', 'geriye taşıdı.'],
+    rotations:[270, 90, 180, 90],
+    order:[1, 3, 0, 2],
+    hint:'"Yenikapı kazıları" ile başla; "geriye taşıdı." ifadesini en sona koy!',
+    full:'Yenikapı kazıları şehrin tarihini sekiz bin beş yüz yıl geriye taşıdı.',
+    audio:'a3_tablet2'
+  }
+];
+let tabIdx = 0;
+let curRots = [];
+let placedWords = [];
+
+function initStage3(){
+  loadTablet(tabIdx);
+}
+
+function loadTablet(idx){
+  const t = TABLETS[idx];
+  curRots = t.rotations.slice();
+  placedWords = [];
+  document.getElementById('tabletCounter').textContent = `Tablet ${idx+1} / ${TABLETS.length}`;
+  const ht = document.getElementById('tabletHintTts');
+  ht.dataset.audio = `a3_ipucu${idx+1}`;
+  ht.dataset.text = t.hint;
+  document.getElementById('fb3').className = 'feedback-bar';
+  renderTablet();
+}
+
+function renderTablet(){
+  const t = TABLETS[tabIdx];
+  const allAligned = curRots.every(r => r % 360 === 0);
+  document.getElementById('shardStepLabel').textContent = allAligned
+    ? '2. Adım: Parçalara doğru sırayla dokun ve cümleyi kur!'
+    : '1. Adım: Dönmüş kil parçalarına dokunup hepsini düzelt!';
+
+  const grid = document.getElementById('shardGrid');
+  grid.innerHTML = t.order.map((wordIndex, cardPos) => {
+    const rot = curRots[cardPos];
+    const aligned = rot % 360 === 0;
+    const used = placedWords.includes(wordIndex);
+    return `
+      <button class="shard-card ${aligned?'aligned':''} ${used?'used':''}" data-pos="${cardPos}" data-widx="${wordIndex}" style="transform:rotate(${rot}deg)">
+        <span style="font-size:12px;opacity:.8">${aligned ? '✨ DÜZELDİ' : '↻ DÖNDÜR'}</span>
+        <span>${t.parts[wordIndex]}</span>
+      </button>
+    `;
+  }).join('');
+
+  grid.querySelectorAll('.shard-card').forEach(card => {
+    card.addEventListener('click', () => {
+      const pos = +card.dataset.pos;
+      const widx = +card.dataset.widx;
+      if(curRots[pos] % 360 !== 0){
+        sfx.click();
+        curRots[pos] = (curRots[pos] + 90) % 360;
+        if(curRots[pos] === 0) sfx.ok();
+        renderTablet();
+        return;
+      }
+      if(!curRots.every(r => r % 360 === 0)){
+        showFeedback('fb3', 'info', '↻ Önce tüm kırık parçaları düz çevir, sonra cümleyi kurmaya başla!', '', 'Önce tüm parçaları düz çevir.');
+        return;
+      }
+      if(placedWords.includes(widx)) return;
+      sfx.click();
+      placedWords.push(widx);
+      renderTablet();
+      if(placedWords.length === t.parts.length) checkTabletSentence();
+    });
+  });
+
+  const slots = document.getElementById('sentenceSlots');
+  slots.innerHTML = [0,1,2,3].map(s => {
+    const wi = placedWords[s];
+    return `<div class="s-slot ${wi!==undefined?'filled':''}">${wi!==undefined ? t.parts[wi] : `${s+1}. parça`}</div>`;
+  }).join('');
+}
+
+function checkTabletSentence(){
+  const t = TABLETS[tabIdx];
+  const isCorrect = placedWords.every((w, i) => w === i);
+  if(isCorrect){
+    sfx.ok();
+    if(tabIdx < TABLETS.length - 1){
+      showFeedback('fb3', 'ok', `🏺 Harika! "${t.full}" — 2. tablet yükleniyor...`, t.audio, `Harika! ${t.full}`);
+      setTimeout(() => { tabIdx++; loadTablet(tabIdx); }, 2300);
+    } else {
+      stageDone[3] = true;
+      updatePills();
+      launchConfetti(45);
+      showFeedback('fb3', 'ok',
+        `🎉 İki antik yazıt da onarıldı! <button class="btn-teal" style="padding:8px 18px;font-size:14px" id="goSt4">4. Aşamaya Geç ▶</button>`,
+        'a3_tamam', 'Harika! İki antik yazıtı da kurallı cümlelerle onardın. Dördüncü aşamaya geçebilirsin!');
+      document.getElementById('goSt4').addEventListener('click', () => { sfx.click(); showScreen('screen-4'); });
+    }
+  } else {
+    sfx.err();
+    showFeedback('fb3', 'err', `❌ Cümle sırası karışık oldu. İpucu: ${t.hint}`, 'tekrar_dene', `Tekrar dene! ${t.hint}`);
+    setTimeout(() => { placedWords = []; renderTablet(); }, 1200);
+  }
+}
+
+document.getElementById('resetTabletBtn').addEventListener('click', () => {
+  sfx.click();
+  placedWords = [];
+  renderTablet();
+});
+
+/* =========================================================
+   7. AŞAMA 4 — ZAMAN ASANSÖRÜ (KRONOLOJİ + BULUNMA HÂL EKİ)
+   ========================================================= */
+const ERAS = [
+  {
+    level:0, depth:'EN ÜST KATMAN\n1453 – Günümüz',
+    title:'Osmanlı ve Modern Metropol',
+    desc:'1453 fethiyle yeni bir çağ başladı; tarihi miras bugün de yaşıyor.',
+    img:'gorseller/1/fetih-1453.jpg',
+    halQ:'"İstanbul, ___ büyük bir kültürel dönüşüm yaşadı." Boşluğa doğru yazım hangisidir?',
+    halOpts:["1453'te", "1453'de"],
+    halCorrect:"1453'te",
+    halAudio:'a4_hal1'
+  },
+  {
+    level:1, depth:'2. KATMAN\nMS 395 – 1453',
+    title:'Doğu Roma (Bizans) Dönemi',
+    desc:'Theodosius Limanı ve eşsiz mimari yapılar bu katmanda yer alır.',
+    img:'gorseller/1/theodosius-gemisi.jpg',
+    halQ:'"Gemiler ___ demir atardı." Boşluğa doğru bulunma hâl eki hangisidir?',
+    halOpts:["İstanbul'da", "İstanbul'ta"],
+    halCorrect:"İstanbul'da",
+    halAudio:'a4_hal2'
+  },
+  {
+    level:2, depth:'3. KATMAN\nMS 330',
+    title:'Roma Başkenti Dönemi',
+    desc:'Şehir imparatorluğun başkenti oldu; surlar ve meydanlar kuruldu.',
+    img:'gorseller/1/roma-hipodrom.jpg',
+    halQ:'"Büyük meydanlar ___ inşa edildi." Boşluğa doğru yazım hangisidir?',
+    halOpts:["Roma'da", "Roma'ta"],
+    halCorrect:"Roma'da",
+    halAudio:'a4_hal3'
+  },
+  {
+    level:3, depth:'EN DERİN KATMAN\n8.500 Yıl Önce',
+    title:'Neolitik Yenikapı Yerleşimi',
+    desc:'En eski toprak katmanında 8.500 yıllık ayak izleri ve çömlekler bulunur.',
+    img:'gorseller/1/yenikapi-ayak-izi.jpg',
+    halQ:'"İlk yerleşim izleri ___ ortaya çıktı." Boşluğa doğru yazım hangisidir?',
+    halOpts:["Yenikapı'da", "Yenikapı'ta"],
+    halCorrect:"Yenikapı'da",
+    halAudio:'a4_hal4'
+  }
+];
+
+let selectedEraLevel = null;
+let placedEras = {}; // level -> true
+let pendingHalLevel = null;
+
+function initStage4(){
+  renderStage4();
+}
+
+function renderStage4(){
+  const tower = document.getElementById('shaftTower');
+  tower.innerHTML = ERAS.map(era => {
+    const isFilled = !!placedEras[era.level];
+    return `
+      <div class="strata-slot ${isFilled?'filled':''} ${selectedEraLevel!==null && !isFilled ? 'highlight':''}" data-slot="${era.level}">
+        <div class="depth-label">${era.depth.replace('\n','<br>')}</div>
+        <div>
+          ${isFilled
+            ? `<strong style="color:#b8ffe0;display:block">✅ ${era.title}</strong><small style="color:#dbeee5">${era.desc}</small>`
+            : `<span style="color:var(--muted);font-size:14px">Bu derinliğe ait dönemi buraya yerleştir...</span>`
+          }
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  const poolOrder = [2, 0, 3, 1];
+  const pool = document.getElementById('eraPool');
+  pool.innerHTML = poolOrder.map(lvl => {
+    const era = ERAS.find(e=>e.level===lvl);
+    const isPlaced = !!placedEras[lvl];
+    return `
+      <div class="era-card ${isPlaced?'placed':''} ${selectedEraLevel===lvl?'selected':''}" data-lvl="${lvl}" draggable="true" role="button" tabindex="0">
+        <div class="era-thumb">
+          <img src="${era.img}" alt="${era.title}" onerror="this.style.display='none';this.parentElement.innerHTML='<div style=\\'display:grid;place-items:center;height:100%;font-size:26px\\'>🏺</div>'">
+        </div>
+        <div style="flex:1">
+          <strong style="color:var(--parchment);font-size:15px;display:block">${era.title}</strong>
+          <small style="color:var(--muted);font-size:12.5px;line-height:1.3;display:block">${era.desc}</small>
+        </div>
+        <button class="tts-btn sm" data-audio="a4_donem${lvl+1}" data-text="${era.title}. ${era.desc}" aria-label="Dönemi dinle">🔊</button>
+      </div>
+    `;
+  }).join('');
+
+  pool.querySelectorAll('.era-card').forEach(card => {
+    card.addEventListener('click', (e) => {
+      if(e.target.closest('.tts-btn') || pendingHalLevel !== null) return;
+      sfx.click();
+      selectedEraLevel = +card.dataset.lvl;
+      renderStage4();
+    });
+    card.addEventListener('dragstart', (e) => {
+      if(pendingHalLevel !== null){ e.preventDefault(); return; }
+      selectedEraLevel = +card.dataset.lvl;
+      e.dataTransfer.setData('text/plain', String(selectedEraLevel));
+    });
+  });
+
+  tower.querySelectorAll('.strata-slot').forEach(slot => {
+    slot.addEventListener('dragover', e => e.preventDefault());
+    slot.addEventListener('drop', e => {
+      e.preventDefault();
+      const target = +slot.dataset.slot;
+      if(selectedEraLevel !== null) attemptEraPlace(selectedEraLevel, target);
+    });
+    slot.addEventListener('click', () => {
+      if(pendingHalLevel !== null) return;
+      const target = +slot.dataset.slot;
+      if(placedEras[target]) return;
+      if(selectedEraLevel === null){
+        showFeedback('fb4', 'info', '👉 Önce sağdaki bir tarih katmanı kartına dokun, sonra kuledeki derinliğe tıkla!', '', 'Önce sağdan bir dönem kartı seç.');
+        return;
+      }
+      attemptEraPlace(selectedEraLevel, target);
+    });
+  });
+}
+
+function attemptEraPlace(eraLvl, targetSlot){
+  if(eraLvl === targetSlot){
+    sfx.ok();
+    pendingHalLevel = eraLvl;
+    selectedEraLevel = null;
+    const era = ERAS.find(e=>e.level===eraLvl);
+    const box = document.getElementById('halEkiBox');
+    box.classList.add('show');
+    document.getElementById('halQuestion').textContent = era.halQ;
+    const ht = document.getElementById('halTtsBtn');
+    ht.dataset.audio = era.halAudio;
+    ht.dataset.text = era.halQ;
+    document.getElementById('halChoices').innerHTML = era.halOpts.map(opt => `
+      <button class="suffix-tile" data-hopt="${opt}">${opt}</button>
+    `).join('');
+    document.getElementById('halChoices').querySelectorAll('button').forEach(b => {
+      b.addEventListener('click', () => {
+        if(b.dataset.hopt === era.halCorrect){
+          sfx.ok();
+          placedEras[eraLvl] = true;
+          pendingHalLevel = null;
+          box.classList.remove('show');
+          renderStage4();
+          if(Object.keys(placedEras).length === ERAS.length){
+            stageDone[4] = true;
+            updatePills();
+            launchConfetti(45);
+            showFeedback('fb4', 'ok',
+              '🛗 Harika! 8500 yıllık zaman kulesi ve bulunma hâl ekleri tamamlandı! <button class="btn-teal" style="padding:8px 18px;font-size:14px" id="goSt5">Final Görevine Geç ▶</button>',
+              'a4_tamam', 'Harika! Sekiz bin beş yüz yıllık zaman kulesini ve bulunma hâl eklerini tamamladın. Son göreve geçebilirsin!');
+            document.getElementById('goSt5').addEventListener('click', () => { sfx.click(); showScreen('screen-5'); });
+          } else {
+            showFeedback('fb4', 'ok', `✅ Süper! "${era.halCorrect}" doğru yazım. Katman kilitlendi!`, '', `Doğru! ${era.halCorrect}. Katman kilitlendi.`);
+          }
+        } else {
+          sfx.err();
+          showFeedback('fb4', 'err', '💡 Sert ünsüzlere (f, s, t, k, ç, ş, h, p) dikkat! 1453 "üç" (ç) ile bittiği için -te alır.', 'tekrar_dene', 'Tekrar dene! Son sese dikkat ederek doğru eki seç.');
+        }
+      });
+    });
+    playVoice(era.halAudio, era.halQ);
+  } else {
+    sfx.err();
+    showFeedback('fb4', 'err', '⏳ Bu dönem o derinliğe ait değil! Unutma: En eski dönem EN ALTTA, en yeni dönem EN ÜSTTE yer alır.', 'tekrar_dene', 'Tekrar dene! En eski dönem en altta, en yeni dönem en üstte olmalı.');
+  }
+}
+
+/* =========================================================
+   8. AŞAMA 5 — BÜYÜTEÇLİ KÜRATÖR (YAZIM VE GERÇEKLİK HATALARI)
+   ========================================================= */
+const BUGS = [
+  {
+    id:0, wrong:'istanbulun', fixed:"İstanbul'un",
+    prompt:'Özel ad olan şehir ismi nasıl yazılmalı?',
+    opts:["İstanbul'un", "istanbul'un", "İstanbulun"],
+    audio:'a5_hata1',
+    explain:'"İstanbul" özel addır; büyük harfle başlar ve çekim eki kesme işaretiyle ayrılır.'
+  },
+  {
+    id:1, wrong:'osmanlıya', fixed:"Osmanlı'ya",
+    prompt:'Devlet ve imparatorluk adı nasıl yazılmalı?',
+    opts:["Osmanlı'ya", "osmanlı'ya", "Osmanlıya"],
+    audio:'a5_hata2',
+    explain:'"Osmanlı" özel addır; büyük harfle başlar ve ek kesme işaretiyle ayrılır.'
+  },
+  {
+    id:2, wrong:'1453de', fixed:"1453'te",
+    prompt:'Tarih sayısına gelen bulunma hâl eki nasıl yazılmalı? (Bin dört yüz elli üç...)',
+    opts:["1453'te", "1453'de", "1453te"],
+    audio:'a5_hata3',
+    explain:'"Üç" sözcüğü sert ünsüz olan "ç" ile bittiği için kesme işaretinden sonra "-te" gelir.'
+  },
+  {
+    id:3, wrong:'ilk kurulduğu gün', fixed:'tarihi bir başlangıcı',
+    prompt:'Tarihsel gerçekliğe göre 1453 fethi İstanbul için nedir?',
+    opts:['tarihi bir başlangıcı', 'ilk kurulduğu gün'],
+    audio:'a5_hata4',
+    explain:'İstanbul 8.500 yıl önce zaten vardı; 1453 bir başlangıç değil, en önemli dönüm noktalarından biridir!'
+  }
+];
+let fixedBugs = new Set();
+let activeBugId = null;
+let lensInited = false;
+
+function initStage5(){
+  if(!lensInited){
+    lensInited = true;
+    const board = document.getElementById('plaqueBoard');
+    const lens = document.getElementById('lensRing');
+    board.addEventListener('pointermove', e => {
+      const r = board.getBoundingClientRect();
+      lens.style.display = 'block';
+      lens.style.left = (e.clientX - r.left) + 'px';
+      lens.style.top = (e.clientY - r.top) + 'px';
+    });
+    board.addEventListener('pointerleave', () => { lens.style.display = 'none'; });
+
+    document.querySelectorAll('.bug-word').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const bid = +btn.dataset.bug;
+        if(fixedBugs.has(bid)) return;
+        sfx.click();
+        openBugFix(bid);
+      });
+    });
+  }
+  updateBugUI();
+}
+
+function openBugFix(bid){
+  activeBugId = bid;
+  const b = BUGS[bid];
+  const modal = document.getElementById('fixModal');
+  modal.classList.add('show');
+  document.getElementById('fixPrompt').textContent = `🔎 ${b.prompt}`;
+  const tbtn = document.getElementById('fixTtsBtn');
+  tbtn.dataset.audio = b.audio;
+  tbtn.dataset.text = b.prompt;
+
+  const opts = document.getElementById('fixOptions');
+  opts.innerHTML = b.opts.map(o => `<button class="suffix-tile" data-ans="${o}">${o}</button>`).join('');
+  opts.querySelectorAll('button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if(btn.dataset.ans === b.fixed){
+        sfx.ok();
+        fixedBugs.add(bid);
+        const wordEl = document.querySelector(`.bug-word[data-bug="${bid}"]`);
+        wordEl.textContent = b.fixed;
+        wordEl.classList.add('fixed');
+        modal.classList.remove('show');
+        updateBugUI();
+        if(fixedBugs.size === BUGS.length){
+          stageDone[5] = true;
+          updatePills();
+          launchConfetti(80);
+          sfx.fanfare();
+          showFeedback('fb5', 'ok',
+            '🏛️ Tebrikler Baş Küratör! Müze levhası kusursuz oldu! <button class="btn-main" style="padding:10px 22px;font-size:15px" id="goFinal">🏆 Sertifikanı Al ▶</button>',
+            'a5_tamam', 'Tebrikler Baş Küratör! Müze levhasındaki tüm hataları düzelttin. Şimdi başarı sertifikanı alabilirsin!');
+          document.getElementById('goFinal').addEventListener('click', () => { sfx.click(); showScreen('screen-final'); });
+        } else {
+          showFeedback('fb5', 'ok', `✅ Harika! ${b.explain}`, '', `Harika! ${b.explain}`);
+        }
+      } else {
+        sfx.err();
+        showFeedback('fb5', 'err', '💡 Dikkatli bak! Büyük harf, kesme işareti ve ünsüz benzeşmesi kurallarını hatırla.', 'tekrar_dene', 'Tekrar dene! Yazım kuralını düşün.');
+      }
+    });
+  });
+  playVoice(b.audio, b.prompt);
+}
+
+function updateBugUI(){
+  document.getElementById('bugCounter').textContent = `Düzeltilen: ${fixedBugs.size} / ${BUGS.length}`;
+}
+
+/* =========================================================
+   9. FİNAL EKRANI — JPG SERTİFİKA VE KONFETİ
+   ========================================================= */
+function launchConfetti(count=60){
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const layer = document.getElementById('confetti-layer');
+  const cols = ['#e8b949','#d4633a','#2ea396','#f7edd9','#3ec98c','#ff8f70'];
+  for(let i=0;i<count;i++){
+    const d = document.createElement('div');
+    d.className = 'cf-piece';
+    d.style.left = Math.random()*100 + 'vw';
+    d.style.background = cols[i % cols.length];
+    d.style.setProperty('--d', (1.8 + Math.random()*1.8) + 's');
+    d.style.setProperty('--x', (Math.random()*220 - 110) + 'px');
+    d.style.setProperty('--r', (Math.random()*720 - 360) + 'deg');
+    d.style.animationDelay = (Math.random()*0.4) + 's';
+    layer.appendChild(d);
+    setTimeout(() => d.remove(), 4000);
+  }
+}
+
+function drawCertificate(name){
+  const c = document.getElementById('certCanvas');
+  const ctx = c.getContext('2d');
+  const W = c.width, H = c.height;
+
+  // Opak arka plan (JPG için zorunlu)
+  const bg = ctx.createLinearGradient(0, 0, W, H);
+  bg.addColorStop(0, '#fbf3e1');
+  bg.addColorStop(1, '#ecd9b7');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  // Dış ve iç altın çerçeve
+  ctx.strokeStyle = '#8e5a23';
+  ctx.lineWidth = 14;
+  ctx.strokeRect(20, 20, W-40, H-40);
+
+  ctx.strokeStyle = '#e8b949';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(38, 38, W-76, H-76);
+
+  // Köşe süsleri
+  [[48,48],[W-48,48],[48,H-48],[W-48,H-48]].forEach(([x,y]) => {
+    ctx.fillStyle = '#d4633a';
+    ctx.beginPath(); ctx.arc(x, y, 10, 0, Math.PI*2); ctx.fill();
+  });
+
+  // Üst başlık
+  ctx.fillStyle = '#2ea396';
+  ctx.font = 'bold 20px Nunito, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('ÜLKEM YANIMDA · İSTANBUL KÜLTÜR VE TÜRKÇE YOLCULUĞU', W/2, 96);
+
+  ctx.fillStyle = '#231b15';
+  ctx.font = 'bold 46px Georgia, serif';
+  ctx.fillText('BAŞARI SERTİFİKASI', W/2, 162);
+
+  // Altın çizgi
+  ctx.fillStyle = '#e8b949';
+  ctx.fillRect(W/2 - 140, 180, 280, 4);
+
+  // Öğrenci adı
+  const displayName = (name && name.trim()) ? name.trim().toLocaleUpperCase('tr-TR') : 'GENÇ ARKEOLOG';
+  ctx.fillStyle = '#9e4020';
+  ctx.font = 'bold 44px Nunito, sans-serif';
+  ctx.fillText(displayName, W/2, 268);
+
+  // Alt çizgi
+  ctx.strokeStyle = 'rgba(35,27,21,0.28)';
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(W/2 - 240, 284); ctx.lineTo(W/2 + 240, 284); ctx.stroke();
+
+  // Açıklama metni
+  ctx.fillStyle = '#3b2e24';
+  ctx.font = '600 22px Nunito, sans-serif';
+  ctx.fillText("İstanbul'un 8500 Yıllık Katmanlı Tarihi görevlerini,", W/2, 344);
+  ctx.fillText("geçmiş zaman ekleri, neden–sonuç bağlaçları, kurallı cümle ve", W/2, 378);
+  ctx.fillText("yazım kuralları aşamalarını üstün başarıyla tamamlamıştır.", W/2, 412);
+
+  // Altın Mühür
+  ctx.fillStyle = '#e8b949';
+  ctx.beginPath(); ctx.arc(W/2, 504, 48, 0, Math.PI*2); ctx.fill();
+  ctx.strokeStyle = '#9e4020';
+  ctx.lineWidth = 4;
+  ctx.stroke();
+  ctx.fillStyle = '#231b15';
+  ctx.font = 'bold 16px Nunito, sans-serif';
+  ctx.fillText('8500 YIL', W/2, 500);
+  ctx.font = 'bold 13px Nunito, sans-serif';
+  ctx.fillText('KAŞİFİ', W/2, 520);
+
+  // Tarih
+  const today = new Date().toLocaleDateString('tr-TR');
+  ctx.fillStyle = '#5c4b3c';
+  ctx.font = 'bold 18px Nunito, sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText(`Tarih: ${today}`, 74, 540);
+  ctx.textAlign = 'right';
+  ctx.fillText('İstanbul · 1. Etkinlik', W-74, 540);
+}
+
+function initFinal(){
+  launchConfetti(90);
+  sfx.fanfare();
+  drawCertificate(document.getElementById('studentNameInput').value);
+}
+
+document.getElementById('studentNameInput').addEventListener('input', (e) => {
+  drawCertificate(e.target.value);
+});
+
+document.getElementById('downloadCertBtn').addEventListener('click', () => {
+  sfx.click();
+  const status = document.getElementById('certStatus');
+  try{
+    const c = document.getElementById('certCanvas');
+    drawCertificate(document.getElementById('studentNameInput').value);
+    const dataUrl = c.toDataURL('image/jpeg', 0.92);
+    const a = document.createElement('a');
+    a.href = dataUrl;
+    a.download = 'istanbul-8500-yil-basari-sertifikasi.jpg';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    status.textContent = '✅ Sertifikan JPG olarak indirildi!';
+  }catch(err){
+    status.textContent = 'ℹ️ Otomatik indirme engellendi; sertifika görseline sağ tıklayıp "Resmi Farklı Kaydet" seçeneğini kullanabilirsin.';
+  }
+});
+
+document.getElementById('replayAllBtn').addEventListener('click', () => {
+  sfx.click();
+  Object.keys(stageDone).forEach(k => stageDone[k] = false);
+  digIdx = 0; digSolved = [false,false,false]; digRevealed = [false,false,false];
+  selectedCause = null; matchedCables.clear();
+  tabIdx = 0; placedWords = [];
+  selectedEraLevel = null; placedEras = {}; pendingHalLevel = null;
+  fixedBugs.clear(); activeBugId = null;
+  document.querySelectorAll('.bug-word').forEach(el => {
+    const b = BUGS[+el.dataset.bug];
+    el.textContent = b.wrong;
+    el.classList.remove('fixed');
+  });
+  showScreen('screen-intro');
+});
+
+})();
+</script>
+</body>
+</html>

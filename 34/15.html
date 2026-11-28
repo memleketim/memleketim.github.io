@@ -1,0 +1,1713 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Modern İstanbul ve Küresel Metropol — Gökdelen Seyir Terası</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700;800&family=Exo+2:wght@600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+<style>
+:root{
+  --pearl:#F4F7FC;
+  --glass:rgba(255,255,255,.86);
+  --surface:#FFFFFF;
+  --indigo:#1A237E;
+  --indigo-deep:#0D133D;
+  --electric:#2962FF;
+  --electric-soft:#E3ECFF;
+  --cyan:#00B8D4;
+  --cyan-soft:#D9F8FC;
+  --sunset:#FF6D00;
+  --sunset-soft:#FFF0E0;
+  --gold:#FFB300;
+  --mint:#00BFA5;
+  --mint-soft:#D6FAF4;
+  --rose:#F50057;
+  --rose-soft:#FFE1EC;
+  --ink:#101730;
+  --muted:#536080;
+  --line:#D7E0F2;
+  --shadow:0 20px 50px rgba(13,19,61,.11);
+  --font-display:'Exo 2', system-ui, sans-serif;
+  --font-body:'DM Sans', system-ui, -apple-system, sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{
+  min-height:100%;color:var(--ink);font-family:var(--font-body);overflow-x:hidden;
+  background:
+    radial-gradient(circle at 12% 8%, rgba(41,98,255,.15), transparent 36%),
+    radial-gradient(circle at 88% 12%, rgba(0,184,212,.16), transparent 38%),
+    radial-gradient(circle at 50% 96%, rgba(255,109,0,.12), transparent 44%),
+    linear-gradient(180deg, #EEF4FF 0%, #F7FAFF 52%, #FFF7EF 100%);
+}
+button,a,input{font-family:inherit}
+button{cursor:pointer;border:none;background:none;color:inherit}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--sunset);outline-offset:3px}
+h1,h2,h3,h4,.fd{font-family:var(--font-display)}
+
+/* Cam Cephe Işık Yansıması Arka Planı (Tıklamayı ASLA engellemez) */
+.glass-beams{
+  position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.35;
+  background:
+    linear-gradient(118deg, transparent 22%, rgba(255,255,255,.75) 24%, transparent 26%),
+    linear-gradient(118deg, transparent 66%, rgba(0,184,212,.22) 68%, transparent 71%);
+}
+
+/* Sabit Sol Üst Logo */
+.fixed-logo-wrap{
+  position:fixed;top:10px;left:14px;z-index:160;pointer-events:none;display:flex;align-items:center;
+}
+.fixed-logo{
+  height:48px;width:auto;max-width:136px;object-fit:contain;
+  filter:drop-shadow(0 3px 10px rgba(13,19,61,.18));pointer-events:auto;
+}
+
+/* Sağ Üst Cam Konsol Kontrolleri (Tam Ekran + Ses + Lobi) */
+.glass-tools{
+  position:fixed;top:10px;right:14px;z-index:150;
+  display:flex;align-items:center;gap:6px;padding:5px 8px;border-radius:14px;
+  background:rgba(13,19,61,.88);backdrop-filter:blur(12px);
+  border:1.5px solid rgba(0,184,212,.55);box-shadow:0 10px 26px rgba(13,19,61,.22);
+}
+.gt-btn{
+  padding:6px 11px;border-radius:10px;font-size:12.5px;font-weight:700;color:#EEF4FF;
+  display:inline-flex;align-items:center;gap:5px;transition:.16s;white-space:nowrap;
+}
+.gt-btn:hover{background:rgba(0,184,212,.3)}
+.gt-btn.muted{background:rgba(245,0,87,.42);color:#FFD6E5}
+
+/* GÖKDELEN ASANSÖR KAT GÖSTERGESİ (Önceki 14 oyundan farklı dijital kat konsolu!) */
+.elevator-console-wrap{
+  position:relative;z-index:20;max-width:1180px;margin:0 auto;padding:68px 16px 8px;
+}
+.elevator-panel{
+  background:linear-gradient(90deg, #0E153A 0%, #1B2763 50%, #0E153A 100%);
+  border:2px solid rgba(0,184,212,.55);border-radius:18px;padding:8px 14px;
+  box-shadow:0 12px 30px rgba(13,19,61,.2);color:#fff;
+  display:flex;align-items:center;gap:10px;overflow-x:auto;
+}
+.elev-screen{
+  flex-shrink:0;display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:12px;
+  background:#060A21;border:1.5px solid var(--cyan);color:var(--cyan);
+  font-family:var(--font-display);font-size:14px;font-weight:800;letter-spacing:.06em;
+}
+.floor-buttons{display:flex;align-items:center;gap:8px;flex:1}
+.floor-btn{
+  flex:1;min-width:112px;display:flex;align-items:center;justify-content:center;gap:6px;
+  padding:7px 10px;border-radius:12px;background:rgba(255,255,255,.07);
+  border:1.5px solid rgba(255,255,255,.15);color:#A8B6D8;
+  font-family:var(--font-display);font-size:12.5px;font-weight:700;white-space:nowrap;transition:.22s;
+}
+.floor-btn .f-num{
+  padding:2px 6px;border-radius:6px;background:rgba(255,255,255,.12);font-size:11px;color:#fff;
+}
+.floor-btn.active{
+  background:linear-gradient(135deg, var(--electric), var(--cyan));color:#fff;border-color:#fff;
+  box-shadow:0 0 18px rgba(0,184,212,.5);
+}
+.floor-btn.done{
+  background:rgba(0,191,165,.24);color:#8AFCE9;border-color:var(--mint);
+}
+.floor-btn.done .f-num{background:var(--mint);color:#042B24}
+
+/* ÖZEL YAZI EFEKTİ: HOLOGRAFİK CAM KROM PARILTI */
+.holo-title{
+  font-family:var(--font-display);font-weight:900;line-height:1.08;letter-spacing:-.02em;color:var(--indigo-deep);
+}
+.holo-title .chrome-shine{
+  background:linear-gradient(110deg, var(--electric) 0%, var(--cyan) 35%, var(--sunset) 68%, var(--electric) 100%);
+  background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
+  animation:chromeSweep 6s ease infinite;
+}
+@keyframes chromeSweep{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+
+/* Seslendirme Butonu — Holografik Asistan Küresi */
+.holo-tts{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:40px;height:40px;min-width:40px;border-radius:14px;flex-shrink:0;
+  background:linear-gradient(135deg, var(--electric), var(--cyan));color:#fff;
+  border:2px solid #fff;box-shadow:0 6px 18px rgba(41,98,255,.32);font-size:17px;transition:.16s;
+}
+.holo-tts:hover{transform:scale(1.1);box-shadow:0 0 22px rgba(0,184,212,.55)}
+.holo-tts.sm{width:32px;height:32px;min-width:32px;font-size:14px;border-radius:10px}
+.holo-tts.speaking{background:linear-gradient(135deg, var(--sunset), var(--rose));animation:holoBeat .55s infinite alternate}
+@keyframes holoBeat{to{transform:scale(1.13);box-shadow:0 0 0 10px rgba(255,109,0,.22)}}
+
+/* Ana Sayfa Çerçevesi */
+.metro-shell{position:relative;z-index:15;max-width:1180px;margin:0 auto;padding:12px 16px 56px}
+.floor-view{display:none;animation:floorRise .42s cubic-bezier(.2,.85,.25,1)}
+.floor-view.active{display:block}
+@keyframes floorRise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+
+/* Butonlar */
+.btn-cyber{
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  padding:14px 28px;border-radius:14px;font-family:var(--font-display);font-size:17.5px;font-weight:800;
+  background:linear-gradient(135deg, var(--electric), var(--cyan));color:#fff;
+  box-shadow:0 12px 26px rgba(41,98,255,.28);text-decoration:none;transition:.18s;
+}
+.btn-cyber:hover{transform:translateY(-2px);filter:brightness(1.07)}
+.btn-sunset{
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  padding:12px 24px;border-radius:14px;font-family:var(--font-display);font-size:16px;font-weight:800;
+  background:linear-gradient(135deg, var(--sunset), var(--gold));color:#fff;
+  box-shadow:0 10px 22px rgba(255,109,0,.28);text-decoration:none;transition:.18s;
+}
+.btn-sunset:hover{transform:translateY(-2px);filter:brightness(1.06)}
+.btn-glass{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:9px 16px;border-radius:12px;font-size:14px;font-weight:700;
+  background:#fff;border:1.5px solid var(--line);color:var(--indigo-deep);transition:.15s;
+}
+.btn-glass:hover{border-color:var(--electric);background:var(--electric-soft)}
+
+/* Ortak Cam Panel & Yönerge */
+.glass-panel{
+  background:var(--glass);backdrop-filter:blur(14px);
+  border:2px solid #fff;border-radius:28px;box-shadow:var(--shadow);
+  padding:clamp(16px,2.8vw,28px);
+}
+.smart-guide{
+  display:flex;align-items:center;gap:12px;margin-bottom:16px;
+  padding:12px 16px;border-radius:16px;
+  background:linear-gradient(90deg, var(--electric-soft), #fff);
+  border:1.5px solid #C2D4FF;border-left:5px solid var(--electric);
+}
+.smart-guide p{flex:1;font-size:15.5px;font-weight:600;line-height:1.48;color:var(--indigo-deep)}
+.fb-glass{
+  margin-top:14px;padding:13px 18px;border-radius:16px;font-size:15px;font-weight:700;
+  display:none;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  animation:floorRise .25s ease;
+}
+.fb-glass.show{display:flex}
+.fb-glass.ok{background:var(--mint-soft);border:2px solid var(--mint);color:#055246}
+.fb-glass.err{background:var(--rose-soft);border:2px solid var(--rose);color:#8A0635}
+.fb-glass.info{background:var(--sunset-soft);border:2px solid var(--sunset);color:#8C3B00}
+
+/* Fotoğraf Yedeği */
+.city-fb{
+  width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:10px;text-align:center;color:#fff;
+  background:linear-gradient(135deg, var(--indigo-deep), var(--electric));
+}
+
+/* ==================== GİRİŞ EKRANI: KÜRESEL METROPOL LOBİSİ ==================== */
+.skyline-hero{
+  background:var(--glass);backdrop-filter:blur(14px);border:2px solid #fff;border-radius:30px;
+  box-shadow:var(--shadow);padding:clamp(20px,3.8vw,38px);
+  display:grid;grid-template-columns:1.05fr .95fr;gap:24px;align-items:center;
+}
+.metro-chip{
+  display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;
+  background:var(--indigo-deep);color:var(--cyan);font-family:var(--font-display);
+  font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;
+}
+.hero-speech{display:flex;align-items:flex-start;gap:12px;margin:14px 0 20px}
+.hero-speech p{font-size:16px;line-height:1.65;color:#2E3B59}
+.sky-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:22px}
+.ss-box{
+  background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:10px 12px;
+  border-bottom:4px solid var(--electric);
+}
+.ss-box strong{display:block;font-family:var(--font-display);font-size:18px;color:var(--indigo-deep)}
+.ss-box small{font-size:11.5px;color:var(--muted);font-weight:600}
+
+/* 6 Gerçek Fotoğraflı Modern İstanbul Cam Galerisi */
+.skyline-mosaic{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.sk-card{
+  position:relative;border-radius:16px;overflow:hidden;border:2px solid #fff;
+  background:var(--indigo-deep);aspect-ratio:1/1.05;
+  box-shadow:0 10px 24px rgba(13,19,61,.14);transition:transform .25s;
+}
+.sk-card:hover{transform:translateY(-4px) scale(1.04);z-index:4;border-color:var(--cyan)}
+.sk-card img{width:100%;height:100%;object-fit:cover;display:block}
+.sk-cap{
+  position:absolute;left:5px;right:5px;bottom:5px;padding:3px 6px;border-radius:8px;
+  background:rgba(13,19,61,.84);color:#fff;font-size:11px;font-weight:700;text-align:center;
+}
+
+/* Öğrenci Onurlandırma Bannerı */
+.metro-honor{
+  margin-top:20px;display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;
+  padding:14px 24px;border-radius:18px;text-decoration:none;
+  background:linear-gradient(90deg, var(--indigo-deep), var(--electric), var(--cyan), var(--indigo-deep));
+  background-size:240% 100%;border:2px solid #fff;color:#fff;
+  font-family:var(--font-display);font-size:16.5px;font-weight:700;
+  box-shadow:0 12px 28px rgba(41,98,255,.22);animation:chromeSweep 8s ease infinite;transition:.18s;
+}
+.metro-honor:hover{transform:translateY(-3px);box-shadow:0 16px 34px rgba(0,184,212,.3)}
+.mh-tag{background:var(--gold);color:var(--indigo-deep);font-family:var(--font-body);font-size:11.5px;font-weight:800;padding:4px 12px;border-radius:999px}
+
+/* ==================== AŞAMA 1: PANORAMİK ASANSÖR & SAYI YAZIMI EŞLEŞTİRME ==================== */
+.elev-stage-grid{display:grid;grid-template-columns:.42fr 1.58fr;gap:20px;align-items:stretch}
+.glass-shaft{
+  position:relative;min-height:320px;border-radius:22px;overflow:hidden;
+  border:2.5px solid var(--indigo);
+  background:linear-gradient(180deg, #1E3A8A 0%, #3B82F6 45%, #F59E0B 100%);
+  display:flex;flex-direction:column;justify-content:space-between;padding:12px;color:#fff;
+}
+.shaft-rails{
+  position:absolute;top:0;bottom:0;left:50%;width:6px;transform:translateX(-50%);
+  background:rgba(255,255,255,.28);
+}
+.elev-cabin{
+  position:absolute;left:50%;bottom:14px;transform:translateX(-50%);
+  width:78%;padding:10px 8px;border-radius:14px;text-align:center;
+  background:rgba(255,255,255,.94);color:var(--indigo-deep);border:2.5px solid var(--cyan);
+  box-shadow:0 0 24px rgba(0,184,212,.55);transition:bottom .75s cubic-bezier(.3,1.2,.4,1);
+  font-family:var(--font-display);font-weight:800;font-size:14px;
+}
+.match-board-1{
+  display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start;
+}
+.match-col{display:flex;flex-direction:column;gap:10px}
+.num-tile{
+  padding:13px 14px;border-radius:16px;background:#fff;border:2px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  font-weight:700;font-size:15.5px;color:var(--indigo-deep);
+  box-shadow:0 5px 14px rgba(13,19,61,.06);transition:.16s;text-align:left;
+}
+.num-tile:hover:not(.matched){border-color:var(--electric);transform:translateY(-2px)}
+.num-tile.selected{background:var(--electric-soft);border-color:var(--electric);box-shadow:0 0 0 4px rgba(41,98,255,.2)}
+.num-tile.matched{background:var(--mint-soft);border-color:var(--mint);color:#055246;cursor:default}
+
+/* ==================== AŞAMA 2: İFM KÜRESEL FİNANS EŞLEŞTİRME & VİDEO ==================== */
+.ifm-grid{display:grid;grid-template-columns:.84fr 1.16fr;gap:20px;align-items:start}
+.metro-tv{border-radius:20px;overflow:hidden;border:2px solid var(--indigo);background:var(--indigo-deep)}
+.mt-video{position:relative;aspect-ratio:16/10}
+.mt-video video{width:100%;height:100%;object-fit:cover;display:block}
+.mt-fb{
+  position:absolute;inset:0;display:none;flex-direction:column;justify-content:space-between;
+  padding:12px;background:var(--indigo-deep);color:#fff;
+}
+.mt-fb.active{display:flex}
+.mt-slide-img{height:112px;border-radius:10px;overflow:hidden;margin:6px 0;border:1.5px solid rgba(255,255,255,.22)}
+.mt-slide-img img{width:100%;height:100%;object-fit:cover;display:block}
+
+.fiber-board{
+  position:relative;background:var(--indigo-deep);border:2.5px solid var(--cyan);
+  border-radius:22px;padding:18px;color:#fff;
+}
+.fiber-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.fiber-cols{position:relative;z-index:2;display:grid;grid-template-columns:.85fr 1.15fr;gap:24px}
+.f-col{display:flex;flex-direction:column;gap:11px}
+.f-node{
+  padding:12px 13px;border-radius:14px;background:rgba(255,255,255,.08);
+  border:2px solid rgba(255,255,255,.18);color:#EEF4FF;font-size:14px;font-weight:700;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;transition:.16s;
+}
+.f-node:hover:not(.matched){border-color:var(--cyan);background:rgba(0,184,212,.18)}
+.f-node.selected{border-color:var(--gold);background:rgba(255,179,0,.22);box-shadow:0 0 16px rgba(255,179,0,.35)}
+.f-node.matched{border-color:var(--mint);background:rgba(0,191,165,.22);color:#A8FFF0;cursor:default}
+
+/* ==================== AŞAMA 3: 3D MODERN İSTANBUL SİLUETİ + TARİH–MODERN HARMANLAMA ==================== */
+.sky3d-wrap{
+  position:relative;width:100%;height:330px;border-radius:22px;overflow:hidden;
+  border:2.5px solid var(--indigo);background:linear-gradient(180deg, #60A5FA 0%, #DBEAFE 65%, #1E3A8A 100%);
+  margin-bottom:16px;transition:background .5s ease;
+}
+#three-skyline{width:100%;height:100%;display:block;cursor:grab}
+#three-skyline:active{cursor:grabbing}
+.sky-time-bar{
+  position:absolute;bottom:10px;left:12px;right:12px;display:flex;align-items:center;justify-content:space-between;
+  gap:10px;flex-wrap:wrap;z-index:5;
+}
+.sky-slider-pill{
+  display:flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;
+  background:rgba(13,19,61,.84);color:#fff;font-size:12px;font-weight:700;border:1px solid rgba(0,184,212,.5);
+}
+.blend-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+.blend-col-box{
+  background:var(--pearl);border:2px solid var(--line);border-radius:20px;padding:14px;
+  display:flex;flex-direction:column;gap:10px;
+}
+.photo-pair-btn{
+  display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:16px;
+  background:#fff;border:2px solid var(--line);text-align:left;transition:.16s;
+}
+.photo-pair-btn:hover:not(.matched){border-color:var(--sunset);transform:translateY(-2px)}
+.photo-pair-btn.selected{border-color:var(--electric);background:var(--electric-soft);box-shadow:0 0 0 3px rgba(41,98,255,.2)}
+.photo-pair-btn.matched{border-color:var(--mint);background:var(--mint-soft);opacity:.88;cursor:default}
+.pp-thumb{width:58px;height:48px;border-radius:10px;overflow:hidden;flex-shrink:0;background:var(--indigo-deep)}
+.pp-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+
+/* ==================== AŞAMA 4: 360° AKILLI ŞEHİR DRONE UÇUŞU (BÜYÜK HARF / KURUM ADLAR) ==================== */
+.drone-arcade{
+  border:2.5px solid var(--indigo);border-radius:24px;overflow:hidden;background:#0A102B;
+}
+.drone-hud{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  padding:10px 16px;background:linear-gradient(90deg, var(--indigo-deep), var(--electric));color:#fff;
+}
+.drone-canvas-box{position:relative;width:100%;height:375px;touch-action:none;user-select:none}
+#droneCanvas{width:100%;height:100%;display:block;cursor:crosshair}
+.drone-footer-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  padding:10px 16px;background:#fff;border-top:2px solid var(--line);font-size:13.5px;font-weight:700;color:var(--muted);
+}
+
+/* ==================== AŞAMA 5: GELECEĞİN İSTANBUL'U AKILLI ŞEHİR TASARIMI (-acak/-ecek) ==================== */
+.future-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:20px;align-items:start}
+.smart-blueprint{
+  background:linear-gradient(180deg, #0D1B44 0%, #1C3A7A 58%, #0E6A82 100%);
+  border:2.5px solid var(--cyan);border-radius:22px;padding:16px;color:#fff;
+  box-shadow:var(--shadow);
+}
+.smart-blueprint svg{width:100%;height:auto;display:block;border-radius:14px;background:rgba(255,255,255,.04)}
+.vision-deck{display:flex;flex-direction:column;gap:12px}
+.vision-card{
+  background:#fff;border:2px solid var(--line);border-radius:18px;padding:14px 16px;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+}
+.module-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mod-btn{
+  padding:13px 12px;border-radius:16px;background:#fff;border:2px solid var(--line);
+  text-align:left;display:flex;flex-direction:column;gap:4px;transition:.15s;
+}
+.mod-btn:hover:not(:disabled){border-color:var(--electric);background:var(--electric-soft);transform:translateY(-2px)}
+.mod-btn.installed{background:var(--mint-soft);border-color:var(--mint);color:#064E43}
+
+/* ==================== FİNAL: 15/15 BÜYÜK İSTANBUL SEYİR TERASI KUTLAMASI ==================== */
+.penthouse-finale{
+  background:linear-gradient(150deg, #0D133D 0%, #1C2B78 52%, #007C91 100%);
+  color:#fff;border:3px solid var(--cyan);border-radius:30px;
+  padding:clamp(24px,4.5vw,44px);text-align:center;box-shadow:var(--shadow);
+}
+.finale-gallery{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:22px 0;
+}
+.fg-card{
+  background:#fff;border:2px solid var(--cyan);border-radius:16px;overflow:hidden;color:var(--indigo-deep);
+}
+.fg-card img{width:100%;height:105px;object-fit:cover;display:block}
+.fg-card strong{display:block;padding:7px 6px;font-family:var(--font-display);font-size:13px}
+
+/* Konfeti */
+#confetti-layer{position:fixed;inset:0;pointer-events:none;z-index:220;overflow:hidden}
+.cf-h{position:absolute;top:-18px;width:11px;height:15px;border-radius:3px;animation:cfFall var(--d) linear forwards}
+@keyframes cfFall{to{transform:translate(var(--x),108vh) rotate(var(--r));opacity:.85}}
+
+@media(max-width:920px){
+  .fixed-logo{height:38px}
+  .elevator-console-wrap{padding:64px 12px 6px}
+  .skyline-hero,.elev-stage-grid,.ifm-grid,.blend-grid,.future-grid{grid-template-columns:1fr}
+  .glass-shaft{min-height:110px;flex-direction:row;align-items:center}
+  .shaft-rails{display:none}
+  .elev-cabin{position:static;transform:none;width:auto;padding:8px 16px}
+  .finale-gallery{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:600px){
+  .gt-btn span.c-txt{display:none}
+  .skyline-mosaic,.match-board-1,.fiber-cols,.module-cards{grid-template-columns:1fr}
+  .fiber-svg{display:none}
+  .sky-stats{grid-template-columns:1fr}
+  .drone-canvas-box{height:330px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+
+<div class="glass-beams" aria-hidden="true"></div>
+<div id="confetti-layer" aria-hidden="true"></div>
+
+<!-- Sabit Sol Üst Logo -->
+<div class="fixed-logo-wrap">
+  <img src="orjinal.svg" alt="Ülkem Yanımda Logo" class="fixed-logo" onerror="this.style.display='none'">
+</div>
+
+<!-- Sağ Üst Cam Kontrol Barı (Tam Ekran + Ses + Lobi) -->
+<div class="glass-tools" role="toolbar" aria-label="Oyun Kontrolleri">
+  <button class="gt-btn" id="fullBtn" title="Tam Ekran Aç / Kapat" aria-label="Tam Ekran">⛶ <span class="c-txt">Tam Ekran</span></button>
+  <button class="gt-btn" id="muteBtn" title="Sesi Aç / Kapat" aria-label="Ses">🔊 <span class="c-txt">Ses</span></button>
+  <button class="gt-btn" id="homeBtn" title="Gökdelen Lobisi" aria-label="Lobi">🏙️ <span class="c-txt">Lobi</span></button>
+</div>
+
+<!-- GÖKDELEN ASANSÖR KAT GÖSTERGESİ NAVİGASYONU -->
+<div class="elevator-console-wrap">
+  <nav class="elevator-panel" aria-label="Gökdelen Katları">
+    <span class="elev-screen" id="elevFloorDisplay">▲ LOBİ · İST 15</span>
+    <div class="floor-buttons">
+      <span class="floor-btn" data-f="1"><i class="f-num">10F</i>Sayılar</span>
+      <span class="floor-btn" data-f="2"><i class="f-num">25F</i>İFM Kavram</span>
+      <span class="floor-btn" data-f="3"><i class="f-num">40F</i>3D Siluet</span>
+      <span class="floor-btn" data-f="4"><i class="f-num">60F</i>Drone Uçuş</span>
+      <span class="floor-btn" data-f="5"><i class="f-num">TERAS</i>Gelecek</span>
+    </div>
+  </nav>
+</div>
+
+<main class="metro-shell">
+
+  <!-- ==================== GİRİŞ EKRANI: LOBİ ==================== -->
+  <section class="floor-view active" id="fv-intro">
+    <div class="skyline-hero">
+      <div>
+        <span class="metro-chip">🏙️ Ülkem Yanımda · İstanbul 15. ve Final Durağı</span>
+        <h1 class="holo-title" style="font-size:clamp(30px,4.5vw,52px);margin-top:12px">
+          Modern İstanbul ve <span class="chrome-shine">Küresel Metropol</span>
+        </h1>
+        <div class="hero-speech">
+          <button class="holo-tts" data-audio="giris_merhaba" data-text="Gökdelen Seyir Terası'na hoş geldin! İş merkezlerindeki devasa gökdelenler ve uluslararası sermayenin merkezi İstanbul Finans Merkezi, şehrin modern vizyonudur. Büyük nüfusuyla dev bir metropol olan İstanbul, binlerce yıllık tarihi mirasını küresel ekonomi ve modern büyükşehir dinamikleriyle harmanlar. Panoramik asansöre binip beş yüksek katlı göreve çıkmaya hazır mısın?" aria-label="Girişi dinle">🔊</button>
+          <p>
+            İş merkezlerindeki <strong>devasa gökdelenler</strong> ve uluslararası sermayenin merkezi <strong>İstanbul Finans Merkezi</strong>, şehrin modern vizyonudur. Nüfusuyla dev bir metropol olan kent, <strong>tarihi mirasını küresel ekonomi ve modern büyükşehir dinamikleriyle</strong> harmanlar.
+          </p>
+        </div>
+
+        <div class="sky-stats">
+          <div class="ss-box"><strong>16 Milyon+</strong><small>Dev Metropol Nüfusu</small></div>
+          <div class="ss-box" style="border-bottom-color:var(--cyan)"><strong>İFM · Ataşehir</strong><small>Küresel Finans Merkezi</small></div>
+          <div class="ss-box" style="border-bottom-color:var(--sunset)"><strong>Tarih + Modern</strong><small>İki Kıtada Dinamik Yaşam</small></div>
+        </div>
+
+        <button class="btn-cyber" id="startBtn">🛗 Panoramik Asansöre Bin ▶</button>
+      </div>
+
+      <!-- 6 GERÇEK FOTOĞRAFLI MODERN İSTANBUL GALERİSİ -->
+      <div class="skyline-mosaic">
+        <div class="sk-card">
+          <img src="gorseller/15/levent-gokdelenler.jpg" alt="Levent ve Maslak Gökdelenleri" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="city-fb" style="display:none"><span style="font-size:32px">🏙️</span><b>Levent Gökdelenleri</b></div>
+          <span class="sk-cap">Levent Gökdelenleri</span>
+        </div>
+        <div class="sk-card">
+          <img src="gorseller/15/finans-merkezi.jpg" alt="İstanbul Finans Merkezi" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="city-fb" style="display:none;background:linear-gradient(135deg,#00B8D4,#0D133D)"><span style="font-size:32px">🏦</span><b>Finans Merkezi</b></div>
+          <span class="sk-cap">İstanbul Finans Merkezi</span>
+        </div>
+        <div class="sk-card">
+          <img src="gorseller/15/gece-silueti.jpg" alt="Modern İstanbul Gece Silueti" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="city-fb" style="display:none;background:linear-gradient(135deg,#1A237E,#FF6D00)"><span style="font-size:32px">🌃</span><b>Gece Silueti</b></div>
+          <span class="sk-cap">Gece Işıkları</span>
+        </div>
+        <div class="sk-card">
+          <img src="gorseller/15/tarih-ve-modern.jpg" alt="Tarihi Miras ve Gökdelenler Yan Yana" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="city-fb" style="display:none;background:linear-gradient(135deg,#FF6D00,#1A237E)"><span style="font-size:32px">🕌🏙️</span><b>Tarih & Modern</b></div>
+          <span class="sk-cap">Tarih ve Modern</span>
+        </div>
+        <div class="sk-card">
+          <img src="gorseller/15/teknoloji-merkezi.jpg" alt="İstanbul Teknoloji ve İş Merkezi" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="city-fb" style="display:none;background:linear-gradient(135deg,#00BFA5,#0D133D)"><span style="font-size:32px">💻</span><b>Teknoloji</b></div>
+          <span class="sk-cap">Teknoloji & İnovasyon</span>
+        </div>
+        <div class="sk-card">
+          <img src="gorseller/15/modern-metro.jpg" alt="Modern İstanbul Raylı Ulaşım" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="city-fb" style="display:none;background:linear-gradient(135deg,#2962FF,#0D133D)"><span style="font-size:32px">🚆</span><b>Akıllı Ulaşım</b></div>
+          <span class="sk-cap">Büyükşehir Dinamiği</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Öğrenci Onurlandırma Bannerı -->
+    <a class="metro-honor" href="https://drive.google.com/file/d/17Dk26vtiP4aG8XdKKWrZC-flrDejXd1m/view?usp=drive_link" target="_blank" rel="noopener noreferrer">
+      <span class="mh-tag">⭐ ÖĞRENCİ ÇALIŞMASI</span>
+      <span>Sebastian Ömer Sloth'un çalışmasının tamamına ulaşmak için tıklayınız.</span>
+      <span aria-hidden="true">↗</span>
+    </a>
+  </section>
+
+  <!-- ==================== AŞAMA 1: 10. KAT — PANORAMİK ASANSÖR & SAYILARIN YAZIMI (EŞLEŞTİRME) ==================== -->
+  <section class="floor-view" id="fv-1">
+    <div class="glass-panel">
+      <div class="smart-guide">
+        <button class="holo-tts" data-audio="a1_yonerge" data-text="Onuncu kattayız! Türkçede sayılar yazıyla yazılırken her sözcük ayrı yazılır. Soldaki İstanbul veri kartını seç, sağdaki doğru yazılışıyla eşleştir! Her doğru eşleştirmede cam asansörümüz gökyüzüne doğru yükselecek!" aria-label="Yönergeyi dinle">🔊</button>
+        <p><strong>10. KAT · PANORAMİK ASANSÖR & SAYILARIN YAZIMI:</strong> Türkçede birden çok sözcüklü sayılar <strong>ayrı yazılır</strong> (<em>on altı, otuz dokuz</em>). Soldaki şehir verisini sağdaki doğru Türkçe yazılışıyla eşleştir, asansör yükselsin!</p>
+      </div>
+
+      <div class="elev-stage-grid">
+        <div class="glass-shaft">
+          <div style="text-align:center;font-family:var(--font-display);font-size:12px;font-weight:800;z-index:2">☁️ 60. KAT</div>
+          <div class="shaft-rails"></div>
+          <div class="elev-cabin" id="elevCabin">🛗 10. KAT</div>
+          <div style="text-align:center;font-family:var(--font-display);font-size:12px;font-weight:800;z-index:2">🏢 ZEMİN</div>
+        </div>
+
+        <div>
+          <div class="match-board-1">
+            <div class="match-col" id="numLeftCol"></div>
+            <div class="match-col" id="numRightCol"></div>
+          </div>
+          <div class="fb-glass" id="fb1"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== AŞAMA 2: 25. KAT — İFM KÜRESEL FİNANS EŞLEŞTİRME + VİDEO ==================== -->
+  <section class="floor-view" id="fv-2">
+    <div class="glass-panel">
+      <div class="smart-guide">
+        <button class="holo-tts" data-audio="a2_yonerge" data-text="Yirmi beşinci kat, İstanbul Finans Merkezi! Önce sol ekrandan Modern İstanbul tanıtımını izle. Sonra sağdaki fiber optik panoda soldaki modern şehir kavramlarını sağdaki sade Türkçe anlamlarıyla ışık çizgileri kurarak eşleştir!" aria-label="Yönergeyi dinle">🔊</button>
+        <p><strong>25. KAT · İSTANBUL FİNANS MERKEZİ & KAVRAM EŞLEŞTİRME:</strong> Soldaki <strong>modern metropol kavramına</strong> dokun, sağdaki doğru <strong>Türkçe açıklamasıyla</strong> fiber optik ışık bağlantısı kur!</p>
+      </div>
+
+      <div class="ifm-grid">
+        <div class="metro-tv">
+          <div class="mt-video">
+            <video id="modernVideo" controls playsinline preload="metadata">
+              <source src="videolar/15/modern-istanbul.mp4" type="video/mp4">
+            </video>
+            <div class="mt-fb" id="mtFb">
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <span class="fd" style="font-size:12px;color:var(--cyan)">📽️ MODERN İSTANBUL VİZYONU</span>
+                <button class="holo-tts sm" id="mtTts" aria-label="Anlatımı dinle">🔊</button>
+              </div>
+              <div class="mt-slide-img" id="mtSlideImg"></div>
+              <p id="mtSlideTxt" style="font-size:12.5px;line-height:1.45;color:#DCE8FF"></p>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-top:5px">
+                <button class="btn-glass" id="mtPrev" style="padding:4px 10px;font-size:12px">◀ Geri</button>
+                <span id="mtNum" style="font-size:12px;font-weight:700">1 / 3</span>
+                <button class="btn-glass" id="mtNext" style="padding:4px 10px;font-size:12px">İleri ▶</button>
+              </div>
+            </div>
+          </div>
+          <div style="padding:10px 14px;color:#C7D6F5;font-size:13px;line-height:1.45">
+            🏦 <strong>İstanbul Finans Merkezi (İFM)</strong>, ulusal ve uluslararası bankaları ve teknoloji ofislerini buluşturan modern küresel merkezdir.
+          </div>
+        </div>
+
+        <div class="fiber-board" id="fiberBoard">
+          <svg class="fiber-svg" id="fiberSvg"></svg>
+          <div class="fiber-cols">
+            <div class="f-col" id="fiberLeft"></div>
+            <div class="f-col" id="fiberRight"></div>
+          </div>
+          <div class="fb-glass" id="fb2"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== AŞAMA 3: 40. KAT — 3D MODERN SİLUET & TARİH–MODERN HARMANLAMA ==================== -->
+  <section class="floor-view" id="fv-3">
+    <div class="glass-panel">
+      <div class="smart-guide">
+        <button class="holo-tts" data-audio="a3_yonerge" data-text="Kırkıncı kat, üç boyutlu İstanbul Silueti! Üstteki çubukla gökyüzünü gündüz, gün batımı veya gece yapabilirsin. Aşağıda soldaki tarihi miras fotoğraflarını sağdaki modern İstanbul karşılıklarıyla eşleştir! Her eşleşmede üç boyutlu cam gökdelenler yükselecek!" aria-label="Yönergeyi dinle">🔊</button>
+        <p><strong>40. KAT · 3D İSTANBUL SİLUETİ & TARİH–MODERN EŞLEŞTİRME (`Hem... hem...`):</strong> Soldaki <strong>Tarihi Miras</strong> fotoğrafını sağdaki <strong>Modern Karşılığıyla</strong> eşleştir; 3D cam kuleler yükselsin!</p>
+      </div>
+
+      <div class="sky3d-wrap" id="sky3dWrap">
+        <canvas id="three-skyline" aria-label="3D Modern İstanbul Gökdelenleri ve Tarihi Siluet"></canvas>
+        <div class="sky-time-bar">
+          <span class="sky-slider-pill" id="towerRiseBadge">🏙️ Yükselen Cam Kule: 0 / 4</span>
+          <div class="sky-slider-pill">
+            <span>☀️ Gündüz</span>
+            <input type="range" id="skyTimeSlider" min="0" max="100" value="40" style="width:110px;accent-color:#00B8D4" aria-label="Gündüz Gece Işık Ayarı">
+            <span>🌃 Gece</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="blend-grid">
+        <div class="blend-col-box">
+          <strong class="fd" style="font-size:14px;color:var(--sunset)">🏛️ 1. Adım — Tarihi Miras Seç:</strong>
+          <div id="histCol" style="display:flex;flex-direction:column;gap:9px"></div>
+        </div>
+        <div class="blend-col-box">
+          <strong class="fd" style="font-size:14px;color:var(--electric)">🏙️ 2. Adım — Modern Karşılığını Eşle:</strong>
+          <div id="modCol" style="display:flex;flex-direction:column;gap:9px"></div>
+        </div>
+      </div>
+
+      <div class="fb-glass" id="fb3"></div>
+    </div>
+  </section>
+
+  <!-- ==================== AŞAMA 4: 60. KAT — 360° AKILLI ŞEHİR DRONE UÇUŞU (BÜYÜK HARF & KURUM ADLARI) ==================== -->
+  <section class="floor-view" id="fv-4">
+    <div class="glass-panel">
+      <div class="smart-guide">
+        <button class="holo-tts" data-audio="a4_yonerge" data-text="Altmışıncı kat, Akıllı Şehir Drone Uçuşu! Gökyüzünde istediğin yere dokunarak veya parmağınla sürükleyerek mavi dronumuzu uçur! Kurum ve yer adlarının büyük harfle doğru yazıldığı beş yeşil paketi topla; küçük harfli hatalı kırmızı paketlerden uzak dur!" aria-label="Yönergeyi dinle">🔊</button>
+        <p><strong>60. KAT · 360° DRONE UÇUŞU (BÜYÜK HARF & KURUM ADLARI):</strong> Ekranda istediğin yere <strong>dokun / sürükle</strong> (veya ok tuşlarını kullan)! <strong>Büyük harfle doğru yazılmış 5 kurum/yer adını</strong> topla, hatalılardan kaç!</p>
+      </div>
+
+      <div class="drone-arcade">
+        <div class="drone-hud">
+          <span class="fd" style="font-size:15px">🛸 İSTANBUL AKILLI ŞEHİR DRONU</span>
+          <span id="droneScorePill" style="background:var(--gold);color:var(--indigo-deep);padding:4px 12px;border-radius:999px;font-weight:800;font-size:13.5px">📦 Doğru Paket: 0 / 5</span>
+        </div>
+
+        <div class="drone-canvas-box">
+          <canvas id="droneCanvas" width="880" height="375" aria-label="Akıllı şehir gökyüzünde 360 derece drone uçuşu"></canvas>
+        </div>
+
+        <div class="drone-footer-bar">
+          <span>👆 Dokunduğun yere drone anında uçar!</span>
+          <span>⌨️ PC'de Ok Tuşları veya Fare ile yönlendir!</span>
+          <span style="color:var(--mint)">✅ Kurum ve yer adları BÜYÜK harfle başlar!</span>
+        </div>
+      </div>
+
+      <div class="fb-glass" id="fb4"></div>
+    </div>
+  </section>
+
+  <!-- ==================== AŞAMA 5: TERAS — GELECEĞİN İSTANBUL'U TASARIMI (GELECEK ZAMAN -acak/-ecek) ==================== -->
+  <section class="floor-view" id="fv-5">
+    <div class="glass-panel">
+      <div class="smart-guide">
+        <button class="holo-tts" data-audio="a5_yonerge" data-text="Teras katı, Geleceğin İstanbul'u Tasarım Stüdyosu! Dört akıllı şehir projesini kuracağız. Yukarıdaki vizyon cümlesini dinle ve gelecek zaman eki acak, ecek ile kurulu doğru projeyi seçerek şehrini aydınlat!" aria-label="Yönergeyi dinle">🔊</button>
+        <p><strong>TERAS KATI · GELECEĞİN İSTANBUL'U (GELECEK ZAMAN `-acak / -ecek`):</strong> Vizyon cümlesini dinle, doğru <strong>gelecek zaman (`-acak / -ecek`) akıllı şehir modülünü</strong> seçip gökdelen terasını tamamla!</p>
+      </div>
+
+      <div class="future-grid">
+        <div class="smart-blueprint">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:12.5px;font-weight:700">
+            <span style="color:var(--cyan)">🌆 AKILLI İSTANBUL 2050 PLANI</span>
+            <span id="modCountBadge" style="color:var(--gold)">Kurulan: 0 / 4</span>
+          </div>
+          <svg viewBox="0 0 540 310" aria-label="Geleceğin İstanbul'u canlı çizim">
+            <!-- Yıldızlar -->
+            <g fill="#fff" opacity=".6"><circle cx="60" cy="40" r="2"/><circle cx="150" cy="28" r="1.8"/><circle cx="380" cy="36" r="2.2"/><circle cx="480" cy="52" r="2"/></g>
+            <!-- Gökdelenler -->
+            <rect x="70" y="105" width="76" height="145" rx="6" fill="#284696" stroke="#00B8D4" stroke-width="2.5"/>
+            <rect x="172" y="65" width="90" height="185" rx="8" fill="#1F3B82" stroke="#00B8D4" stroke-width="2.5"/>
+            <rect x="290" y="92" width="84" height="158" rx="6" fill="#284696" stroke="#00B8D4" stroke-width="2.5"/>
+            <rect x="398" y="122" width="76" height="128" rx="6" fill="#1F3B82" stroke="#00B8D4" stroke-width="2.5"/>
+            <!-- Deniz & Zemin -->
+            <rect x="0" y="246" width="540" height="64" fill="#0B506B"/>
+            <path d="M20 278 Q120 268 220 278 T440 278 T530 274" stroke="#00B8D4" stroke-width="3" fill="none" opacity=".6"/>
+            <!-- 4 Dinamik Modül Katmanı -->
+            <g id="svgSolar" opacity="0" style="transition:opacity .5s">
+              <rect x="178" y="48" width="78" height="16" rx="4" fill="#FFB300" stroke="#fff" stroke-width="2"/>
+              <circle cx="217" cy="30" r="12" fill="#FFE082"/>
+            </g>
+            <g id="svgGreenRoof" opacity="0" style="transition:opacity .5s">
+              <circle cx="92" cy="96" r="16" fill="#00BFA5"/><circle cx="118" cy="94" r="18" fill="#10B981"/>
+              <circle cx="316" cy="84" r="16" fill="#00BFA5"/><circle cx="346" cy="82" r="18" fill="#10B981"/>
+            </g>
+            <g id="svgSmartRail" opacity="0" style="transition:opacity .5s">
+              <rect x="10" y="218" width="520" height="8" fill="#00E5FF"/>
+              <rect x="140" y="202" width="96" height="16" rx="8" fill="#FF6D00" stroke="#fff" stroke-width="2"/>
+            </g>
+            <g id="svgSeaTaxi" opacity="0" style="transition:opacity .5s">
+              <path d="M320 272 Q370 288 420 272 L408 260 H332 Z" fill="#FFB300" stroke="#fff" stroke-width="2"/>
+              <circle cx="370" cy="264" r="5" fill="#00E5FF"/>
+            </g>
+          </svg>
+        </div>
+
+        <div class="vision-deck">
+          <div class="vision-card">
+            <div>
+              <small id="visStepTag" style="color:var(--electric);font-weight:800;display:block">VİZYON 1 / 4 · GELECEK ZAMAN</small>
+              <p id="visPrompt" style="font-family:var(--font-display);font-size:19px;color:var(--indigo-deep);margin-top:3px"></p>
+            </div>
+            <button class="holo-tts sm" id="visTts" aria-label="Vizyonu dinle">🔊</button>
+          </div>
+
+          <div class="module-cards" id="moduleCards"></div>
+          <div class="fb-glass" id="fb5"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== FİNAL: 15/15 SEYİR TERASI BÜYÜK KUTLAMA ==================== -->
+  <section class="floor-view" id="fv-final">
+    <div class="penthouse-finale">
+      <span class="mh-tag" style="display:inline-block;margin-bottom:10px;font-size:13px">🌟 TEBRİKLER · MODERN İSTANBUL TAMAMLANDI!</span>
+      <h2 class="holo-title" style="font-size:clamp(30px,4.8vw,52px);color:#fff;margin-bottom:10px">
+        İstanbul’un <span class="chrome-shine">Gelecek Vizyoneri</span> Oldun!
+      </h2>
+      <div style="display:inline-flex;align-items:center;gap:12px;max-width:720px">
+        <button class="holo-tts" data-audio="final_tebrik" data-text="Muhteşemsin! Gökdelen asansöründe sayıların ayrı yazımını eşleştirdin, İstanbul Finans Merkezi'nde modern şehir kavramlarını bağladın, üç boyutlu siluette tarihle modernliği harmanladın, akıllı şehir dronuyla büyük harf kurallarını yakaladın ve geleceğin İstanbul'unu tasarladın! Seyir terasında ışık şovunu başlatıp İstanbul haritasına dönebilirsin!" aria-label="Tebriği dinle">🔊</button>
+        <p style="color:#DCE8FF;font-size:15.5px;text-align:left">
+          Tarihi mirasını küresel ekonomi ve modern büyükşehir dinamikleriyle harmanlayan İstanbul’un zirvesine ulaştın!
+        </p>
+      </div>
+
+      <div class="finale-gallery">
+        <div class="fg-card">
+          <img src="gorseller/15/levent-gokdelenler.jpg" alt="Levent Gökdelenleri" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="city-fb" style="display:none;height:105px"><span style="font-size:32px">🏙️</span></div>
+          <strong>İş Merkezleri</strong>
+        </div>
+        <div class="fg-card">
+          <img src="gorseller/15/finans-merkezi.jpg" alt="İstanbul Finans Merkezi" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="city-fb" style="display:none;height:105px"><span style="font-size:32px">🏦</span></div>
+          <strong>Finans Merkezi</strong>
+        </div>
+        <div class="fg-card">
+          <img src="gorseller/15/tarih-ve-modern.jpg" alt="Tarih ve Modern" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="city-fb" style="display:none;height:105px"><span style="font-size:32px">🕌</span></div>
+          <strong>Tarih & Modern</strong>
+        </div>
+        <div class="fg-card">
+          <img src="gorseller/15/gece-silueti.jpg" alt="Gece Silueti" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="city-fb" style="display:none;height:105px"><span style="font-size:32px">🌃</span></div>
+          <strong>Küresel Metropol</strong>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:10px">
+        <button class="btn-sunset" id="lightShowBtn">🎆 Boğaz & Gökdelen Işık Şovunu Başlat!</button>
+        <a class="btn-cyber" href="https://memleketim.github.io/34/index.html">🗺️ Haritaya Dön</a>
+        <button class="btn-glass" id="replayBtn">🔄 Asansörle Baştan Çık</button>
+      </div>
+    </div>
+
+    <a class="metro-honor" href="https://drive.google.com/file/d/17Dk26vtiP4aG8XdKKWrZC-flrDejXd1m/view?usp=drive_link" target="_blank" rel="noopener noreferrer">
+      <span class="mh-tag">⭐ ÖĞRENCİ ÇALIŞMASI</span>
+      <span>Sebastian Ömer Sloth'un çalışmasının tamamına ulaşmak için tıklayınız.</span>
+      <span aria-hidden="true">↗</span>
+    </a>
+  </section>
+
+</main>
+
+<script>
+(() => {
+'use strict';
+
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i = a.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+/* =========================================================
+   1. HİBRİT SES MOTORU (MP3 -> AI TTS YEDEK + FÜTÜRİSTİK SFX)
+   ========================================================= */
+let muted = false, curAudio = null, activeHolo = null, trVoice = null, ac = null;
+
+function initVoices(){
+  try{
+    const list = window.speechSynthesis ? speechSynthesis.getVoices() : [];
+    trVoice = list.find(v => /^tr/i.test(v.lang)) || null;
+  }catch(e){}
+}
+if('speechSynthesis' in window){ initVoices(); speechSynthesis.onvoiceschanged = initVoices; }
+
+function getAC(){
+  try{
+    if(!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+    if(ac.state === 'suspended') ac.resume();
+  }catch(e){}
+  return ac;
+}
+function playTone(f, d, dur, type='sine', vol=0.12, slide=null){
+  if(muted) return;
+  const ctx = getAC(); if(!ctx) return;
+  try{
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, ctx.currentTime + d);
+    if(slide) o.frequency.exponentialRampToValueAtTime(slide, ctx.currentTime + d + dur);
+    o.connect(g); g.connect(ctx.destination);
+    const t = ctx.currentTime + d;
+    g.gain.setValueAtTime(0.001, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.start(t); o.stop(t + dur + 0.04);
+  }catch(e){}
+}
+const sfx = {
+  elevDing(){ playTone(784, 0, .18, 'sine', .12); playTone(1046.5, .14, .28, 'sine', .12); },
+  link(){ playTone(520, 0, .09, 'triangle', .1, 880); playTone(1174, .06, .14, 'sine', .09); },
+  rise(){ playTone(280, 0, .22, 'triangle', .1, 660); },
+  dronePick(){ playTone(660, 0, .08, 'sine', .12, 1320); },
+  ok(){ [523,659,784,1046].forEach((f,i)=>playTone(f, i*.07, .24, 'triangle', .13)); },
+  err(){ playTone(250, 0, .14, 'sawtooth', .07); playTone(185, .1, .2, 'sawtooth', .06); },
+  fanfare(){ [523,659,784,1046,1318,1568].forEach((f,i)=>playTone(f, i*.08, .44, 'triangle', .14)); }
+};
+
+function stopVoice(){
+  if(curAudio){ try{ curAudio.pause(); curAudio.currentTime = 0; }catch(e){} curAudio = null; }
+  try{ if('speechSynthesis' in window) speechSynthesis.cancel(); }catch(e){}
+  if(activeHolo){ activeHolo.classList.remove('speaking'); activeHolo = null; }
+}
+function speakAI(txt, btn){
+  if(muted || !txt) return;
+  try{
+    if('speechSynthesis' in window){
+      const u = new SpeechSynthesisUtterance(txt);
+      u.lang = 'tr-TR'; if(trVoice) u.voice = trVoice;
+      u.rate = 0.89; u.pitch = 1.05;
+      u.onend = u.onerror = () => { if(btn) btn.classList.remove('speaking'); };
+      if(btn){ btn.classList.add('speaking'); activeHolo = btn; }
+      speechSynthesis.speak(u);
+    }
+  }catch(e){ if(btn) btn.classList.remove('speaking'); }
+}
+function playVoice(key, txt, btn=null){
+  stopVoice();
+  if(muted) return;
+  getAC();
+  if(!key){ speakAI(txt, btn); return; }
+  try{
+    const a = new Audio(`sesler/15/${key}.mp3`);
+    curAudio = a;
+    if(btn){ btn.classList.add('speaking'); activeHolo = btn; }
+    let fbDone = false;
+    const fb = () => { if(fbDone) return; fbDone = true; curAudio = null; speakAI(txt, btn); };
+    a.onerror = fb;
+    a.onended = () => { if(btn) btn.classList.remove('speaking'); curAudio = null; };
+    const p = a.play();
+    if(p && p.catch) p.catch(fb);
+  }catch(e){ speakAI(txt, btn); }
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('.holo-tts');
+  if(!b) return;
+  e.stopPropagation();
+  playVoice(b.dataset.audio || '', b.dataset.text || '', b);
+});
+
+/* Tam Ekran & Ses */
+const muteBtn = document.getElementById('muteBtn');
+muteBtn.addEventListener('click', () => {
+  muted = !muted;
+  if(muted) stopVoice();
+  muteBtn.classList.toggle('muted', muted);
+  muteBtn.innerHTML = muted ? '🔇 <span class="c-txt">Kapalı</span>' : '🔊 <span class="c-txt">Ses</span>';
+});
+
+const fullBtn = document.getElementById('fullBtn');
+const canFS = !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
+if(!canFS) fullBtn.style.display = 'none';
+fullBtn.addEventListener('click', () => {
+  sfx.elevDing();
+  try{
+    const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+    if(!fsEl){
+      const req = document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen;
+      if(req) req.call(document.documentElement).catch?.(()=>{});
+    } else {
+      const exit = document.exitFullscreen || document.webkitExitFullscreen;
+      if(exit) exit.call(document).catch?.(()=>{});
+    }
+  }catch(e){}
+});
+document.addEventListener('fullscreenchange', () => {
+  const isFS = !!document.fullscreenElement;
+  fullBtn.innerHTML = isFS ? '🗗 <span class="c-txt">Çık</span>' : '⛶ <span class="c-txt">Tam Ekran</span>';
+});
+
+/* =========================================================
+   2. KAT GEÇİŞİ, ASANSÖR EKRANI & KONFETİ
+   ========================================================= */
+const FLOOR_LABELS = { 0:'▲ LOBİ · İST 15', 1:'▲ 10. KAT', 2:'▲ 25. KAT · İFM', 3:'▲ 40. KAT · 3D', 4:'▲ 60. KAT · DRONE', 5:'▲ TERAS · 2050', 6:'★ SEYİR TERASI' };
+const doneFloor = {1:false, 2:false, 3:false, 4:false, 5:false};
+let curFloor = 0;
+
+function goFloor(id){
+  stopVoice();
+  droneRunning = false;
+  document.querySelectorAll('.floor-view').forEach(v => v.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({ top:0, behavior:'smooth' });
+
+  const m = id.match(/fv-(\d)/);
+  curFloor = m ? +m[1] : (id === 'fv-final' ? 6 : 0);
+  document.getElementById('elevFloorDisplay').textContent = FLOOR_LABELS[curFloor];
+  document.querySelectorAll('.floor-btn').forEach(b => {
+    const n = +b.dataset.f;
+    b.classList.toggle('active', n === curFloor);
+    b.classList.toggle('done', !!doneFloor[n]);
+  });
+
+  if(id === 'fv-1') initStage1();
+  if(id === 'fv-2') initStage2();
+  if(id === 'fv-3'){ initStage3(); setTimeout(initThreeSkyline, 80); }
+  if(id === 'fv-4') initStage4();
+  if(id === 'fv-5') initStage5();
+  if(id === 'fv-final') initFinal();
+}
+
+function setFB(id, type, html, audioKey='', txt=''){
+  const el = document.getElementById(id);
+  el.className = `fb-glass show ${type}`;
+  el.innerHTML = `<span>${html}</span>`;
+  if(txt) playVoice(audioKey, txt);
+}
+
+function confetti(n=70){
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const layer = document.getElementById('confetti-layer');
+  const cols = ['#2962FF','#00B8D4','#FF6D00','#FFB300','#00BFA5','#F50057'];
+  for(let i=0;i<n;i++){
+    const d = document.createElement('div');
+    d.className = 'cf-h';
+    d.style.left = Math.random()*100 + 'vw';
+    d.style.background = cols[i % cols.length];
+    d.style.setProperty('--d', (1.7 + Math.random()*1.5) + 's');
+    d.style.setProperty('--x', (Math.random()*220 - 110) + 'px');
+    d.style.setProperty('--r', (Math.random()*720 - 360) + 'deg');
+    d.style.animationDelay = (Math.random()*0.35) + 's';
+    layer.appendChild(d);
+    setTimeout(() => d.remove(), 3600);
+  }
+}
+
+document.getElementById('startBtn').addEventListener('click', () => { sfx.elevDing(); goFloor('fv-1'); });
+document.getElementById('homeBtn').addEventListener('click', () => { sfx.elevDing(); goFloor('fv-intro'); });
+
+/* =========================================================
+   3. AŞAMA 1 — PANORAMİK ASANSÖR & SAYILARIN AYRI YAZIMI (EŞLEŞTİRME)
+   ========================================================= */
+const NUM_PAIRS = [
+  { id:0, left:'👥 16 milyon nüfus', right:'on altı milyon', audio:'a1_n1' },
+  { id:1, left:'🗺️ 39 İstanbul ilçesi', right:'otuz dokuz ilçe', audio:'a1_n2' },
+  { id:2, left:'🏦 2023 yılı (İFM açılışı)', right:'iki bin yirmi üç', audio:'a1_n3' },
+  { id:3, left:'🌍 2 kıta (Asya ve Avrupa)', right:'iki kıta', audio:'a1_n4' }
+];
+let selNumL = null, matchedNums = new Set(), numRightOrder = [];
+
+function initStage1(){
+  if(!numRightOrder.length) numRightOrder = shuffle([0, 1, 2, 3]);
+  renderNumBoard();
+}
+
+function renderNumBoard(){
+  const pct = 6 + (matchedNums.size / NUM_PAIRS.length) * 68;
+  const cab = document.getElementById('elevCabin');
+  cab.style.bottom = pct + '%';
+  cab.textContent = `🛗 ${10 + matchedNums.size * 12}. KAT`;
+
+  const lCol = document.getElementById('numLeftCol');
+  const rCol = document.getElementById('numRightCol');
+
+  lCol.innerHTML = NUM_PAIRS.map(p => `
+    <div class="num-tile ${matchedNums.has(p.id)?'matched':''} ${selNumL===p.id?'selected':''}" data-lid="${p.id}" role="button" tabindex="0">
+      <span>${matchedNums.has(p.id)?'✅ ':''}${p.left}</span>
+      <button class="holo-tts sm" data-audio="${p.audio}" data-text="${p.left}" aria-label="Veriyi dinle">🔊</button>
+    </div>
+  `).join('');
+
+  rCol.innerHTML = numRightOrder.map(id => {
+    const p = NUM_PAIRS[id];
+    return `
+      <div class="num-tile ${matchedNums.has(id)?'matched':''}" data-rid="${id}" role="button" tabindex="0">
+        <span>${matchedNums.has(id)?'✨ ':''}${p.right}</span>
+        <button class="holo-tts sm" data-audio="a1_r${id+1}" data-text="${p.right}" aria-label="Yazılışı dinle">🔊</button>
+      </div>
+    `;
+  }).join('');
+
+  lCol.querySelectorAll('.num-tile').forEach(el => el.addEventListener('click', e => {
+    if(e.target.closest('.holo-tts')) return;
+    const id = +el.dataset.lid;
+    if(matchedNums.has(id)) return;
+    sfx.link(); selNumL = id; renderNumBoard();
+  }));
+
+  rCol.querySelectorAll('.num-tile').forEach(el => el.addEventListener('click', e => {
+    if(e.target.closest('.holo-tts')) return;
+    const rid = +el.dataset.rid;
+    if(matchedNums.has(rid)) return;
+    if(selNumL === null){
+      setFB('fb1', 'info', '👈 Önce soldan bir İstanbul veri kartına dokun, sonra sağdaki yazılışıyla eşleştir!', '', 'Önce soldaki bir veri kartını seç.');
+      return;
+    }
+    if(selNumL === rid){
+      sfx.elevDing();
+      matchedNums.add(rid);
+      const p = NUM_PAIRS[rid];
+      selNumL = null;
+      renderNumBoard();
+      if(matchedNums.size === NUM_PAIRS.length){
+        doneFloor[1] = true;
+        document.querySelector('.floor-btn[data-f="1"]').classList.add('done');
+        confetti(60);
+        setFB('fb1', 'ok',
+          '🛗 Asansör zirveye çıktı! Tüm sayıları ayrı ve doğru yazılışlarıyla eşleştirdin! <button class="btn-sunset" style="padding:8px 18px;font-size:14px" id="toF2">25. Kata Çık ▶</button>',
+          'a1_tamam', 'Harika! Birden fazla sözcüklü sayıların ayrı yazımını eşleştirerek panoramik asansörü yükselttin. Yirmi beşinci kata çıkabilirsin!');
+        document.getElementById('toF2').addEventListener('click', () => { sfx.elevDing(); goFloor('fv-2'); });
+      } else {
+        setFB('fb1', 'ok', `✅ Asansör yükseldi! "${p.right}" ayrı ve doğru yazılmıştır.`, '', `Doğru! ${p.right}.`);
+      }
+    } else {
+      sfx.err();
+      setFB('fb1', 'err', '🔢 Bu yazılış seçtiğin sayı verisiyle eşleşmiyor! Tekrar kontrol et.', 'tekrar_dene', 'Tekrar dene! Sayı ile Türkçe yazılışını dikkatlice eşleştir.');
+    }
+  }));
+}
+
+/* =========================================================
+   4. AŞAMA 2 — İFM KÜRESEL FİNANS EŞLEŞTİRME (FİBER OPTİK) + VİDEO
+   ========================================================= */
+const MT_SLIDES = [
+  { img:'gorseller/15/finans-merkezi.jpg', txt:'İstanbul Finans Merkezi (İFM), küresel sermaye ve uluslararası bankacılık hizmetlerinin yeni merkezidir.' },
+  { img:'gorseller/15/levent-gokdelenler.jpg', txt:'Levent ve Maslak hattındaki cam gökdelenler, modern iş yaşamının ve küresel şirketlerin buluşma noktasıdır.' },
+  { img:'gorseller/15/tarih-ve-modern.jpg', txt:'İstanbul’u dünyada benzersiz kılan şey, 8500 yıllık tarihini 21. yüzyılın modern dinamikleriyle bir arada yaşatmasıdır.' }
+];
+let mtIdx = 0, mtInit = false;
+
+const FIBER_PAIRS = [
+  { id:0, term:'🏙️ Metropol', def:'Çok büyük nüfuslu, ekonomi ve kültür merkezi olan dev şehir', audio:'a2_f1' },
+  { id:1, term:'🏦 Finans', def:'Para, bankacılık ve uluslararası ticaret yönetimi alanı', audio:'a2_f2' },
+  { id:2, term:'🏢 Gökdelen', def:'Çok yüksek katlı, modern cam ve çelik iş kulesi', audio:'a2_f3' },
+  { id:3, term:'🌍 Küresel', def:'Sadece tek bir şehri değil, tüm dünyayı kapsayan ve etkileyen', audio:'a2_f4' }
+];
+let selFiberL = null, matchedFibers = new Set(), fiberRightOrder = [];
+
+function initStage2(){
+  if(!mtInit){
+    mtInit = true;
+    const v = document.getElementById('modernVideo');
+    const fb = document.getElementById('mtFb');
+    const showFb = () => { v.style.display='none'; fb.classList.add('active'); renderMtSlide(); };
+    v.addEventListener('error', showFb, true);
+    const s = v.querySelector('source'); if(s) s.addEventListener('error', showFb);
+    setTimeout(() => { if(v.networkState === 3 || (v.readyState === 0 && v.error)) showFb(); }, 1100);
+  }
+  renderMtSlide();
+  if(!fiberRightOrder.length) fiberRightOrder = shuffle([0, 1, 2, 3]);
+  renderFiberBoard();
+}
+
+function renderMtSlide(){
+  const sl = MT_SLIDES[mtIdx];
+  document.getElementById('mtSlideImg').innerHTML = `
+    <img src="${sl.img}" alt="Modern İstanbul" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+    <div class="city-fb" style="display:none"><span style="font-size:32px">🏙️</span></div>
+  `;
+  document.getElementById('mtSlideTxt').textContent = sl.txt;
+  document.getElementById('mtNum').textContent = `${mtIdx+1} / ${MT_SLIDES.length}`;
+  const tb = document.getElementById('mtTts');
+  tb.dataset.audio = `a2_slayt${mtIdx+1}`;
+  tb.dataset.text = sl.txt;
+}
+document.getElementById('mtPrev').addEventListener('click', () => { sfx.link(); mtIdx = (mtIdx - 1 + MT_SLIDES.length)%MT_SLIDES.length; renderMtSlide(); });
+document.getElementById('mtNext').addEventListener('click', () => { sfx.link(); mtIdx = (mtIdx + 1)%MT_SLIDES.length; renderMtSlide(); });
+
+function renderFiberBoard(){
+  const lBox = document.getElementById('fiberLeft');
+  const rBox = document.getElementById('fiberRight');
+
+  lBox.innerHTML = FIBER_PAIRS.map(p => `
+    <div class="f-node ${matchedFibers.has(p.id)?'matched':''} ${selFiberL===p.id?'selected':''}" data-fl="${p.id}" role="button" tabindex="0">
+      <span>${p.term}</span>
+      <button class="holo-tts sm" data-audio="${p.audio}" data-text="${p.term}" aria-label="Kavramı dinle">🔊</button>
+    </div>
+  `).join('');
+
+  rBox.innerHTML = fiberRightOrder.map(id => {
+    const p = FIBER_PAIRS[id];
+    return `
+      <div class="f-node ${matchedFibers.has(id)?'matched':''}" data-fr="${id}" role="button" tabindex="0">
+        <span>${p.def}</span>
+        <button class="holo-tts sm" data-audio="a2_d${id+1}" data-text="${p.def}" aria-label="Açıklamayı dinle">🔊</button>
+      </div>
+    `;
+  }).join('');
+
+  lBox.querySelectorAll('.f-node').forEach(el => el.addEventListener('click', e => {
+    if(e.target.closest('.holo-tts')) return;
+    const id = +el.dataset.fl;
+    if(matchedFibers.has(id)) return;
+    sfx.link(); selFiberL = id; renderFiberBoard();
+  }));
+
+  rBox.querySelectorAll('.f-node').forEach(el => el.addEventListener('click', e => {
+    if(e.target.closest('.holo-tts')) return;
+    const rid = +el.dataset.fr;
+    if(matchedFibers.has(rid)) return;
+    if(selFiberL === null){
+      setFB('fb2', 'info', '👈 Önce soldan bir kavram seç, sonra sağdaki açıklamasıyla fiber bağlantısı kur!', '', 'Önce soldaki bir kavramı seç.');
+      return;
+    }
+    if(selFiberL === rid){
+      sfx.ok();
+      matchedFibers.add(rid);
+      const p = FIBER_PAIRS[rid];
+      selFiberL = null;
+      renderFiberBoard();
+      if(matchedFibers.size === FIBER_PAIRS.length){
+        doneFloor[2] = true;
+        document.querySelector('.floor-btn[data-f="2"]').classList.add('done');
+        confetti(65);
+        setFB('fb2', 'ok',
+          '⚡ İFM fiber ağı tamamen bağlandı! 4 küresel kavramı da çözdün! <button class="btn-sunset" style="padding:8px 18px;font-size:14px" id="toF3">40. Kat 3D Siluete Çık ▶</button>',
+          'a2_tamam', 'Harika! Metropol, finans, gökdelen ve küresel kavramlarını doğru eşleştirip İstanbul Finans Merkezi ağını kurdun. Kırkıncı kata çıkabilirsin!');
+        document.getElementById('toF3').addEventListener('click', () => { sfx.elevDing(); goFloor('fv-3'); });
+      } else {
+        setFB('fb2', 'ok', `⚡ Bağlandı! ${p.term}: ${p.def}.`, '', `${p.term}, ${p.def}.`);
+      }
+    } else {
+      sfx.err();
+      setFB('fb2', 'err', '🔌 Sinyal eşleşmedi! Kavramın anlamına dikkat edip diğer açıklamayı dene.', 'tekrar_dene', 'Tekrar dene! Bu açıklama başka bir kavrama ait.');
+    }
+  }));
+  requestAnimationFrame(drawFiberLines);
+}
+
+function drawFiberLines(){
+  const svg = document.getElementById('fiberSvg');
+  const board = document.getElementById('fiberBoard');
+  if(!svg || !board) return;
+  const br = board.getBoundingClientRect();
+  let paths = '';
+  const cols = ['#00E5FF', '#FFB300', '#00BFA5', '#FF6D00'];
+  matchedFibers.forEach(id => {
+    const lEl = board.querySelector(`[data-fl="${id}"]`);
+    const rEl = board.querySelector(`[data-fr="${id}"]`);
+    if(!lEl || !rEl) return;
+    const lr = lEl.getBoundingClientRect(), rr = rEl.getBoundingClientRect();
+    const x1 = lr.right - br.left, y1 = lr.top + lr.height/2 - br.top;
+    const x2 = rr.left - br.left, y2 = rr.top + rr.height/2 - br.top;
+    const cx = (x1 + x2)/2;
+    paths += `<path d="M ${x1} ${y1} C ${cx} ${y1}, ${cx} ${y2}, ${x2} ${y2}" stroke="${cols[id%4]}" stroke-width="4.5" fill="none" stroke-linecap="round"/>`;
+  });
+  svg.innerHTML = paths;
+}
+window.addEventListener('resize', drawFiberLines);
+
+/* =========================================================
+   5. AŞAMA 3 — 3D MODERN İSTANBUL SİLUETİ & TARİH–MODERN EŞLEŞTİRME
+   ========================================================= */
+let sky3dReady = false, skyGrp, glassTowers = [], skySunLight, skyAmbLight;
+function initThreeSkyline(){
+  if(sky3dReady || !window.THREE) return;
+  try{
+    const canvas = document.getElementById('three-skyline');
+    const w = canvas.parentElement.clientWidth || 760;
+    const h = 330;
+    const renderer = new THREE.WebGLRenderer({ canvas, alpha:true, antialias:true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(w, h);
+
+    const scene = new THREE.Scene();
+    const cam = new THREE.PerspectiveCamera(42, w/h, 0.1, 80);
+    cam.position.set(0, 3.2, 10.6);
+    cam.lookAt(0, 1.0, 0);
+
+    skyAmbLight = new THREE.AmbientLight(0xdbeafe, 0.85);
+    scene.add(skyAmbLight);
+    skySunLight = new THREE.DirectionalLight(0xffe0a3, 1.3);
+    skySunLight.position.set(7, 9, 6);
+    scene.add(skySunLight);
+
+    skyGrp = new THREE.Group();
+
+    // Boğaz Suyu + Şehir Platformu
+    const sea = new THREE.Mesh(
+      new THREE.BoxGeometry(14, 0.25, 6),
+      new THREE.MeshStandardMaterial({ color:0x1565C0, roughness:0.22, metalness:0.35 })
+    );
+    sea.position.y = -1.1; skyGrp.add(sea);
+
+    const land = new THREE.Mesh(
+      new THREE.BoxGeometry(10.5, 0.4, 3.4),
+      new THREE.MeshStandardMaterial({ color:0x334155, roughness:0.8 })
+    );
+    land.position.set(0, -0.8, -0.4); skyGrp.add(land);
+
+    // Ön Planda Tarihi Miras Silueti (Kubbe + Minare + Galata)
+    const stoneMat = new THREE.MeshStandardMaterial({ color:0xF5E6CA, roughness:0.7 });
+    const dome = new THREE.Mesh(new THREE.SphereGeometry(0.65, 20, 12, 0, Math.PI*2, 0, Math.PI/2), stoneMat);
+    dome.position.set(-2.2, -0.35, 0.85); skyGrp.add(dome);
+    const baseM = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.45, 1.2), stoneMat);
+    baseM.position.set(-2.2, -0.58, 0.85); skyGrp.add(baseM);
+    const min = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 1.6, 10), stoneMat);
+    min.position.set(-1.35, 0.15, 0.85); skyGrp.add(min);
+
+    // 4 MODERN CAM GÖKDELEN KÜMESİ (Eşleştirdikçe zeminden yükselir!)
+    const specs = [
+      { x:-3.4, h:3.4, w:0.9, col:0x00B8D4 },
+      { x:-0.7, h:4.5, w:1.05, col:0x2962FF },
+      { x:1.5, h:3.9, w:0.95, col:0xFFB300 },
+      { x:3.5, h:3.2, w:0.85, col:0x00BFA5 }
+    ];
+    glassTowers = [];
+    specs.forEach(sp => {
+      const grp = new THREE.Group();
+      const glassMat = new THREE.MeshStandardMaterial({
+        color:sp.col, emissive:sp.col, emissiveIntensity:0.25, roughness:0.15, metalness:0.65
+      });
+      const tower = new THREE.Mesh(new THREE.BoxGeometry(sp.w, sp.h, sp.w), glassMat);
+      tower.position.y = sp.h / 2;
+      grp.add(tower);
+
+      // Tepe anteni / taç ışığı
+      const spire = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.03, 0.06, 0.9, 8),
+        new THREE.MeshBasicMaterial({ color:0xFFFFFF })
+      );
+      spire.position.y = sp.h + 0.45;
+      grp.add(spire);
+
+      grp.position.set(sp.x, -0.65, -0.75);
+      grp.scale.set(1, 0.01, 1);
+      grp.userData = { mat:glassMat };
+      skyGrp.add(grp);
+      glassTowers.push(grp);
+    });
+
+    scene.add(skyGrp);
+
+    let drag = false, px = 0;
+    canvas.addEventListener('pointerdown', e => { drag = true; px = e.clientX; });
+    window.addEventListener('pointerup', () => drag = false);
+    window.addEventListener('pointermove', e => {
+      if(!drag) return;
+      skyGrp.rotation.y = Math.max(-0.65, Math.min(0.65, skyGrp.rotation.y + (e.clientX - px)*0.009));
+      px = e.clientX;
+    });
+
+    // Gündüz - Gün Batımı - Gece Işık Çubuğu
+    document.getElementById('skyTimeSlider').addEventListener('input', e => {
+      const v = +e.target.value;
+      const box = document.getElementById('sky3dWrap');
+      if(v < 35){
+        box.style.background = 'linear-gradient(180deg, #60A5FA 0%, #DBEAFE 65%, #1E3A8A 100%)';
+        skyAmbLight.intensity = 0.95; skySunLight.color.setHex(0xffffff);
+        glassTowers.forEach(t => t.userData.mat.emissiveIntensity = 0.15);
+      } else if(v < 70){
+        box.style.background = 'linear-gradient(180deg, #3B2F80 0%, #FF7A33 58%, #1E295E 100%)';
+        skyAmbLight.intensity = 0.78; skySunLight.color.setHex(0xffaa55);
+        glassTowers.forEach(t => t.userData.mat.emissiveIntensity = 0.45);
+      } else {
+        box.style.background = 'linear-gradient(180deg, #060B21 0%, #152254 65%, #071430 100%)';
+        skyAmbLight.intensity = 0.55; skySunLight.color.setHex(0x80d8ff);
+        glassTowers.forEach(t => t.userData.mat.emissiveIntensity = 0.78);
+      }
+    });
+
+    function animSky(){
+      requestAnimationFrame(animSky);
+      if(!drag) skyGrp.rotation.y = Math.sin(Date.now()*0.0005)*0.18;
+      glassTowers.forEach((grp, idx) => {
+        const targetY = idx < blendMatched.size ? 1 : 0.01;
+        grp.scale.y += (targetY - grp.scale.y) * 0.08;
+      });
+      renderer.render(scene, cam);
+    }
+    animSky();
+    sky3dReady = true;
+  }catch(e){}
+}
+
+const BLEND_PAIRS = [
+  {
+    id:0,
+    histTitle:'Tarihi Ticaret Hanları', histImg:'gorseller/9/tarihi-han.jpg', histEm:'🏺',
+    modTitle:'İstanbul Finans Merkezi', modImg:'gorseller/15/finans-merkezi.jpg', modEm:'🏦',
+    bridge:'İstanbul, hem tarihi hanlarını hem de modern Finans Merkezi’ni aynı şehirde yaşatır!', audio:'a3_b1'
+  },
+  {
+    id:1,
+    histTitle:'Taş Gözetleme Kuleleri', histImg:'gorseller/4/galata.jpg', histEm:'🗼',
+    modTitle:'Cam Gökdelenler (Levent)', modImg:'gorseller/15/levent-gokdelenler.jpg', modEm:'🏙️',
+    bridge:'Bir yandan tarihi kuleler, diğer yandan cam gökdelenler İstanbul siluetini süsler!', audio:'a3_b2'
+  },
+  {
+    id:2,
+    histTitle:'Nostaljik Cadde Tramvayı', histImg:'gorseller/10/tramvay.jpg', histEm:'🚋',
+    modTitle:'Hızlı Modern Metrolar', modImg:'gorseller/15/modern-metro.jpg', modEm:'🚆',
+    bridge:'Kentte hem nostaljik tramvay hem de hızlı akıllı metrolar yan yana çalışır!', audio:'a3_b3'
+  },
+  {
+    id:3,
+    histTitle:'Asırlık Zanaat Atölyeleri', histImg:'gorseller/12/ebru-sanati.jpg', histEm:'🎨',
+    modTitle:'Teknoloji ve Tasarım Merkezleri', modImg:'gorseller/15/teknoloji-merkezi.jpg', modEm:'💻',
+    bridge:'İstanbul, köklü zanaat kültürünü modern teknoloji merkezleriyle harmanlar!', audio:'a3_b4'
+  }
+];
+let selHistId = null, blendMatched = new Set(), modColOrder = [];
+
+function initStage3(){
+  if(!modColOrder.length) modColOrder = shuffle([0, 1, 2, 3]);
+  renderBlendCols();
+}
+
+function renderBlendCols(){
+  document.getElementById('towerRiseBadge').textContent = `🏙️ Yükselen Cam Kule: ${blendMatched.size} / ${BLEND_PAIRS.length}`;
+  const hCol = document.getElementById('histCol');
+  const mCol = document.getElementById('modCol');
+
+  hCol.innerHTML = BLEND_PAIRS.map(p => `
+    <div class="photo-pair-btn ${blendMatched.has(p.id)?'matched':''} ${selHistId===p.id?'selected':''}" data-hid="${p.id}" role="button" tabindex="0">
+      <div class="pp-thumb"><img src="${p.histImg}" alt="${p.histTitle}" onerror="this.style.display='none';this.parentElement.innerHTML='<div style=\\'display:grid;place-items:center;height:100%;font-size:24px\\'>${p.histEm}</div>'"></div>
+      <strong style="font-size:14px;color:var(--ink);flex:1">${blendMatched.has(p.id)?'✅ ':''}${p.histTitle}</strong>
+      <button class="holo-tts sm" data-audio="" data-text="${p.histTitle}" aria-label="Dinle">🔊</button>
+    </div>
+  `).join('');
+
+  mCol.innerHTML = modColOrder.map(id => {
+    const p = BLEND_PAIRS[id];
+    return `
+      <div class="photo-pair-btn ${blendMatched.has(id)?'matched':''}" data-mid="${id}" role="button" tabindex="0">
+        <div class="pp-thumb"><img src="${p.modImg}" alt="${p.modTitle}" onerror="this.style.display='none';this.parentElement.innerHTML='<div style=\\'display:grid;place-items:center;height:100%;font-size:24px\\'>${p.modEm}</div>'"></div>
+        <strong style="font-size:14px;color:var(--ink);flex:1">${blendMatched.has(id)?'✨ ':''}${p.modTitle}</strong>
+        <button class="holo-tts sm" data-audio="" data-text="${p.modTitle}" aria-label="Dinle">🔊</button>
+      </div>
+    `;
+  }).join('');
+
+  hCol.querySelectorAll('.photo-pair-btn').forEach(el => el.addEventListener('click', e => {
+    if(e.target.closest('.holo-tts')) return;
+    const id = +el.dataset.hid;
+    if(blendMatched.has(id)) return;
+    sfx.link(); selHistId = id; renderBlendCols();
+  }));
+
+  mCol.querySelectorAll('.photo-pair-btn').forEach(el => el.addEventListener('click', e => {
+    if(e.target.closest('.holo-tts')) return;
+    const mid = +el.dataset.mid;
+    if(blendMatched.has(mid)) return;
+    if(selHistId === null){
+      setFB('fb3', 'info', '👈 Önce soldan bir Tarihi Miras kartı seç, sonra sağdaki modern karşılığına dokun!', '', 'Önce soldaki bir tarihi miras kartı seç.');
+      return;
+    }
+    if(selHistId === mid){
+      sfx.rise();
+      setTimeout(() => sfx.ok(), 160);
+      blendMatched.add(mid);
+      const p = BLEND_PAIRS[mid];
+      selHistId = null;
+      renderBlendCols();
+      if(blendMatched.size === BLEND_PAIRS.length){
+        doneFloor[3] = true;
+        document.querySelector('.floor-btn[data-f="3"]').classList.add('done');
+        confetti(65);
+        setFB('fb3', 'ok',
+          '🏙️ 3D Modern İstanbul siluetinin tüm cam kuleleri yükseldi! <button class="btn-sunset" style="padding:8px 18px;font-size:14px" id="toF4">60. Kat Drone Uçuşuna Çık ▶</button>',
+          'a3_tamam', 'Harika! Tarihi mirası modern İstanbul ile eşleştirip üç boyutlu cam gökdelenlerin tümünü yükselttin. Altmışıncı kata çıkabilirsin!');
+        document.getElementById('toF4').addEventListener('click', () => { sfx.elevDing(); goFloor('fv-4'); });
+      } else {
+        setFB('fb3', 'ok', `🏙️ Kule yükseldi! ${p.bridge}`, p.audio, p.bridge);
+      }
+    } else {
+      sfx.err();
+      setFB('fb3', 'err', '🏙️ İpucu: Ticaret → Finans, Kule → Gökdelen, Tramvay → Metro, Zanaat → Teknoloji!', 'tekrar_dene', 'Tekrar dene! Aynı alandaki tarihi ve modern çifti eşleştir.');
+    }
+  }));
+}
+
+/* =========================================================
+   6. AŞAMA 4 — 360° AKILLI ŞEHİR DRONE UÇUŞU (BÜYÜK HARF / KURUM ADLARI)
+   ========================================================= */
+const DRONE_GOOD = [
+  'İstanbul Finans Merkezi',
+  'Avrupa Yakası',
+  'Türkiye',
+  'Levent',
+  'Marmara Denizi',
+  'Anadolu Yakası'
+];
+const DRONE_BAD = [
+  'istanbul finans merkezi',
+  'türkiye',
+  'avrupa yakası',
+  'levent'
+];
+
+let droneRunning = false, droneInited = false;
+let drX = 160, drY = 185, drTx = 160, drTy = 185, droneCaught = 0;
+let droneTargets = [], droneFloats = [], droneKeys = {u:0,d:0,l:0,r:0};
+
+function initStage4(){
+  droneCaught = 0;
+  drX = 160; drY = 185; drTx = 160; drTy = 185;
+  droneTargets = [];
+  droneFloats = [];
+  document.getElementById('droneScorePill').textContent = '📦 Doğru Paket: 0 / 5';
+  document.getElementById('fb4').className = 'fb-glass';
+
+  // Başlangıçta ekrana 3 doğru + 2 hatalı yüzen paket yerleştir
+  for(let i=0;i<5;i++) spawnDronePkg(i < 3);
+
+  if(!droneInited){
+    droneInited = true;
+    setupDroneControls();
+  }
+  droneRunning = true;
+  requestAnimationFrame(droneLoop);
+}
+
+function spawnDronePkg(forceGood=null){
+  const good = forceGood !== null ? forceGood : (Math.random() < 0.65);
+  const pool = good ? DRONE_GOOD : DRONE_BAD;
+  const txt = pool[Math.floor(Math.random()*pool.length)];
+  droneTargets.push({
+    x: 220 + Math.random()*580,
+    y: 55 + Math.random()*255,
+    vx: (Math.random()-0.5)*1.4,
+    vy: (Math.random()-0.5)*1.2,
+    txt, good
+  });
+}
+
+function setupDroneControls(){
+  const c = document.getElementById('droneCanvas');
+  function setTarget(clientX, clientY){
+    const r = c.getBoundingClientRect();
+    drTx = Math.max(44, Math.min(c.width - 44, (clientX - r.left)*(c.width/r.width)));
+    drTy = Math.max(40, Math.min(c.height - 44, (clientY - r.top)*(c.height/r.height)));
+  }
+  let ptrDown = false;
+  c.addEventListener('pointerdown', e => { ptrDown = true; setTarget(e.clientX, e.clientY); });
+  c.addEventListener('pointermove', e => { if(ptrDown) setTarget(e.clientX, e.clientY); });
+  window.addEventListener('pointerup', () => ptrDown = false);
+
+  window.addEventListener('keydown', e => {
+    if(curFloor !== 4) return;
+    if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)) e.preventDefault();
+    if(e.key === 'ArrowUp') droneKeys.u = 1;
+    if(e.key === 'ArrowDown') droneKeys.d = 1;
+    if(e.key === 'ArrowLeft') droneKeys.l = 1;
+    if(e.key === 'ArrowRight') droneKeys.r = 1;
+  });
+  window.addEventListener('keyup', e => {
+    if(e.key === 'ArrowUp') droneKeys.u = 0;
+    if(e.key === 'ArrowDown') droneKeys.d = 0;
+    if(e.key === 'ArrowLeft') droneKeys.l = 0;
+    if(e.key === 'ArrowRight') droneKeys.r = 0;
+  });
+}
+
+function droneLoop(){
+  if(!droneRunning || curFloor !== 4) return;
+  requestAnimationFrame(droneLoop);
+
+  const c = document.getElementById('droneCanvas');
+  const ctx = c.getContext('2d');
+  const W = c.width, H = c.height;
+
+  if(droneKeys.l) drTx = Math.max(44, drTx - 8);
+  if(droneKeys.r) drTx = Math.min(W - 44, drTx + 8);
+  if(droneKeys.u) drTy = Math.max(40, drTy - 8);
+  if(droneKeys.d) drTy = Math.min(H - 44, drTy + 8);
+  drX += (drTx - drX) * 0.14;
+  drY += (drTy - drY) * 0.14;
+
+  // Gün Batımı Akıllı Şehir Gökdelen Arka Planı
+  const bg = ctx.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, '#0D1B4C'); bg.addColorStop(0.62, '#2B4C9B'); bg.addColorStop(1, '#FF8A4C');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+  // Arka planda modern cam kule siluetleri
+  const bHeights = [110, 175, 130, 210, 155, 190, 125, 165, 140];
+  bHeights.forEach((bh, i) => {
+    const bx = i * 102;
+    ctx.fillStyle = 'rgba(13, 19, 61, 0.58)';
+    ctx.fillRect(bx, H - bh, 82, bh);
+    ctx.fillStyle = 'rgba(0, 229, 255, 0.22)';
+    for(let wy = H - bh + 14; wy < H - 14; wy += 20){
+      ctx.fillRect(bx + 12, wy, 58, 5);
+    }
+  });
+
+  // Paketleri güncelle & çiz
+  while(droneTargets.length < 5){
+    const goodNow = droneTargets.filter(t => t.good).length;
+    spawnDronePkg(goodNow < 2 ? true : null);
+  }
+
+  for(let i = droneTargets.length - 1; i >= 0; i--){
+    const t = droneTargets[i];
+    t.x += t.vx; t.y += t.vy;
+    if(t.x < 105 || t.x > W - 105) t.vx *= -1;
+    if(t.y < 36 || t.y > H - 36) t.vy *= -1;
+
+    ctx.font = 'bold 14px "DM Sans", sans-serif';
+    const boxW = Math.max(115, ctx.measureText(t.txt).width + 36);
+    ctx.fillStyle = t.good ? 'rgba(255,255,255,0.95)' : 'rgba(255,225,236,0.95)';
+    ctx.strokeStyle = t.good ? '#00BFA5' : '#F50057';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.roundRect(t.x - boxW/2, t.y - 20, boxW, 40, 20);
+    ctx.fill(); ctx.stroke();
+
+    ctx.fillStyle = '#101730'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(`📦 ${t.txt}`, t.x, t.y);
+
+    // Drone ile çarpışma
+    if(Math.abs(t.x - drX) < boxW/2 + 24 && Math.abs(t.y - drY) < 38){
+      droneTargets.splice(i, 1);
+      if(t.good){
+        sfx.dronePick();
+        droneCaught++;
+        document.getElementById('droneScorePill').textContent = `📦 Doğru Paket: ${droneCaught} / 5`;
+        droneFloats.push({ x:drX, y:drY - 26, txt:`✅ ${t.txt}`, col:'#8AFCE9', life:1 });
+        playVoice('', t.txt);
+        if(droneCaught >= 5){
+          droneRunning = false;
+          doneFloor[4] = true;
+          document.querySelector('.floor-btn[data-f="4"]').classList.add('done');
+          confetti(70);
+          sfx.ok();
+          setFB('fb4', 'ok',
+            '🛸 Süper Pilot! Büyük harfle doğru yazılmış 5 kurum ve yer adını başarıyla topladın! <button class="btn-sunset" style="padding:8px 18px;font-size:14px" id="toF5">Teras Katına Çık ▶</button>',
+            'a4_tamam', 'Süper pilot! Kurum ve yer adlarının büyük harf yazımını hatasız yakalayarak drone görevini tamamladın. Şimdi teras katına çıkabilirsin!');
+          document.getElementById('toF5').addEventListener('click', () => { sfx.elevDing(); goFloor('fv-5'); });
+          break;
+        }
+      } else {
+        sfx.err();
+        droneFloats.push({ x:drX, y:drY - 26, txt:'❌ Büyük harfle başlamalı!', col:'#FF80AB', life:1 });
+      }
+    }
+  }
+
+  // Hedef çizgisi (parmak/fare noktasına ince rehber)
+  if(Math.hypot(drTx - drX, drTy - drY) > 12){
+    ctx.strokeStyle = 'rgba(0,229,255,0.4)'; ctx.lineWidth = 2; ctx.setLineDash([5, 5]);
+    ctx.beginPath(); ctx.moveTo(drX, drY); ctx.lineTo(drTx, drTy); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  // Akıllı Şehir Dronu Çizimi
+  const tilt = Math.max(-0.22, Math.min(0.22, (drTx - drX)*0.004));
+  const spin = Math.sin(Date.now()*0.05)*14;
+  ctx.save(); ctx.translate(drX, drY); ctx.rotate(tilt);
+  // Pervane kolları
+  ctx.strokeStyle = '#E0F2FE'; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.moveTo(-30, -8); ctx.lineTo(30, -8); ctx.stroke();
+  // Dönen pervaneler
+  ctx.strokeStyle = '#00E5FF'; ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(-30 - spin, -14); ctx.lineTo(-30 + spin, -14);
+  ctx.moveTo(30 - spin, -14); ctx.lineTo(30 + spin, -14);
+  ctx.stroke();
+  // Gövde
+  ctx.fillStyle = '#FFFFFF'; ctx.strokeStyle = '#00B8D4'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.roundRect(-24, -10, 48, 22, 11); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#FF6D00';
+  ctx.beginPath(); ctx.arc(0, 1, 6, 0, Math.PI*2); ctx.fill();
+  ctx.restore();
+
+  // Uçan geri bildirimler
+  droneFloats.forEach(f => {
+    f.y -= 1.3; f.life -= 0.02;
+    ctx.globalAlpha = Math.max(0, f.life);
+    ctx.font = 'bold 17px "Exo 2", sans-serif';
+    ctx.fillStyle = f.col; ctx.textAlign = 'center';
+    ctx.fillText(f.txt, f.x, f.y);
+    ctx.globalAlpha = 1;
+  });
+  droneFloats = droneFloats.filter(f => f.life > 0);
+}
+
+/* =========================================================
+   7. AŞAMA 5 — TERAS: GELECEĞİN İSTANBUL'U (GELECEK ZAMAN -acak/-ecek)
+   ========================================================= */
+const VISIONS = [
+  {
+    id:'svgSolar',
+    prompt:'Gökdelenlerin çatıları temiz güneş enerjisiyle kendi elektriğini ___!',
+    correct:'üretecek', opts:['üretecek', 'üretti', 'üretiyor'],
+    modName:'☀️ Güneş Panelli Kule', audio:'a5_v1'
+  },
+  {
+    id:'svgGreenRoof',
+    prompt:'Modern iş merkezlerinin teraslarında yemyeşil bahçeler ___!',
+    correct:'açacak', opts:['açtı', 'açacak', 'açıyor'],
+    modName:'🌿 Yeşil Çatı Bahçesi', audio:'a5_v2'
+  },
+  {
+    id:'svgSmartRail',
+    prompt:'Sürücüsüz akıllı metrolar şehrin tüm semtlerini birbirine ___!',
+    correct:'bağlayacak', opts:['bağladı', 'bağlıyor', 'bağlayacak'],
+    modName:'🚆 Akıllı Metro Hattı', audio:'a5_v3'
+  },
+  {
+    id:'svgSeaTaxi',
+    prompt:'Elektrikli sessiz deniz taksileri Boğaz sularında hızla ___!',
+    correct:'süzülecek', opts:['süzülecek', 'süzüldü', 'süzülüyor'],
+    modName:'🚤 Elektrikli Deniz Taksisi', audio:'a5_v4'
+  }
+];
+let visIdx = 0, visBusy = false;
+
+function initStage5(){
+  loadVision();
+}
+
+function loadVision(){
+  visBusy = false;
+  document.getElementById('modCountBadge').textContent = `Kurulan: ${visIdx} / ${VISIONS.length}`;
+  VISIONS.forEach((v, i) => {
+    const el = document.getElementById(v.id);
+    if(el) el.setAttribute('opacity', i < visIdx ? '1' : '0');
+  });
+
+  if(visIdx >= VISIONS.length) return;
+  const v = VISIONS[visIdx];
+  document.getElementById('visStepTag').textContent = `VİZYON ${visIdx+1} / ${VISIONS.length} · ${v.modName}`;
+  document.getElementById('visPrompt').textContent = v.prompt;
+  const tb = document.getElementById('visTts');
+  tb.dataset.audio = v.audio;
+  tb.dataset.text = v.prompt.replace('___', 'boşluk');
+
+  const mixed = shuffle(v.opts);
+  const box = document.getElementById('moduleCards');
+  box.innerHTML = mixed.map(o => `
+    <button class="mod-btn" data-o="${o}">
+      <strong class="fd" style="font-size:19px;color:var(--electric)">⚡ ${o}</strong>
+      <small style="color:var(--muted);font-size:12px">Projeyi terasta kur</small>
+    </button>
+  `).join('');
+
+  box.querySelectorAll('.mod-btn').forEach(btn => btn.addEventListener('click', () => {
+    if(visBusy) return;
+    if(btn.dataset.o === v.correct){
+      visBusy = true;
+      sfx.rise();
+      setTimeout(() => sfx.ok(), 130);
+      btn.classList.add('installed');
+      document.getElementById(v.id).setAttribute('opacity', '1');
+      visIdx++;
+      document.getElementById('modCountBadge').textContent = `Kurulan: ${visIdx} / ${VISIONS.length}`;
+
+      if(visIdx >= VISIONS.length){
+        doneFloor[5] = true;
+        document.querySelector('.floor-btn[data-f="5"]').classList.add('done');
+        confetti(110);
+        sfx.fanfare();
+        setFB('fb5', 'ok',
+          '🌆 Geleceğin akıllı ve yeşil İstanbul’u tamamlandı! <button class="btn-cyber" style="padding:9px 20px;font-size:15px" id="toFinal">🎆 Seyir Terasına Çık ▶</button>',
+          'a5_tamam', 'Muhteşem! Gelecek zaman ekleriyle akıllı ve yeşil İstanbul vizyonunu tamamladın. Şimdi büyük kutlama için seyir terasına çıkabilirsin!');
+        document.getElementById('toFinal').addEventListener('click', () => { sfx.fanfare(); goFloor('fv-final'); });
+      } else {
+        const full = v.prompt.replace('___', v.correct);
+        setFB('fb5', 'ok', `✨ Kuruldu! "${full}"`, '', `Harika! ${full}`);
+        setTimeout(() => loadVision(), 1950);
+      }
+    } else {
+      sfx.err();
+      setFB('fb5', 'err', '🚀 Gelecek zaman eki "-acak / -ecek" ile biter! Henüz gerçekleşmemiş, gelecekte olacak eylemi seç.', 'tekrar_dene', 'Tekrar dene! Acak veya ecek eki alan gelecek zaman eylemini seç.');
+    }
+  }));
+  document.getElementById('fb5').className = 'fb-glass';
+}
+
+/* =========================================================
+   8. FİNAL — BOĞAZ & GÖKDELEN IŞIK ŞOVU + TEKRAR OYNA
+   ========================================================= */
+function initFinal(){
+  confetti(105);
+  sfx.fanfare();
+}
+
+document.getElementById('lightShowBtn').addEventListener('click', () => {
+  sfx.fanfare();
+  confetti(125);
+  setTimeout(() => confetti(85), 550);
+  playVoice('final_isik', 'İstanbul gökdelenleri ve Boğaz ışıl ışıl! Tebrikler genç gelecek vizyoneri!');
+});
+
+document.getElementById('replayBtn').addEventListener('click', () => {
+  sfx.elevDing();
+  Object.keys(doneFloor).forEach(k => doneFloor[k] = false);
+  selNumL = null; matchedNums.clear(); numRightOrder = [];
+  selFiberL = null; matchedFibers.clear(); fiberRightOrder = [];
+  selHistId = null; blendMatched.clear(); modColOrder = [];
+  droneCaught = 0;
+  visIdx = 0;
+  goFloor('fv-intro');
+});
+
+})();
+</script>
+</body>
+</html>

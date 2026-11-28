@@ -1,0 +1,1829 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>İmparatorluk Yönetimi ve Saraylar — İstanbul Saray Atölyesi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+<style>
+:root{
+  --cream:#FFF8EB;
+  --cream-2:#FDECC8;
+  --paper:#FFFFFF;
+  --ink:#1B2438;
+  --muted:#4D5B78;
+  --emerald:#1D8A6B;
+  --emerald-soft:#C9F2E4;
+  --crimson:#E0484F;
+  --crimson-soft:#FFD7D9;
+  --gold:#F5BC38;
+  --gold-soft:#FFF1BF;
+  --azure:#2294BA;
+  --azure-soft:#D2F1FA;
+  --violet:#7864E6;
+  --violet-soft:#E7E2FF;
+  --b:3px solid var(--ink);
+  --sh:4px 4px 0 var(--ink);
+  --sh-sm:3px 3px 0 var(--ink);
+  --cur-arrow:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'><path d='M5 3 L5 24 L11 18.5 L15 28 L19 26.3 L15 17 L23 17 Z' fill='%23F5BC38' stroke='%231B2438' stroke-width='2.2' stroke-linejoin='round'/></svg>") 5 3, auto;
+  --cur-hand:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='34' height='34' viewBox='0 0 34 34'><path d='M5 3 L5 24 L11 18.5 L15 28 L19 26.3 L15 17 L23 17 Z' fill='%23E0484F' stroke='%23ffffff' stroke-width='2.2' stroke-linejoin='round'/><circle cx='27' cy='7' r='3.2' fill='%23F5BC38' stroke='%231B2438' stroke-width='1.6'/></svg>") 5 3, pointer;
+  --font-body:'Atkinson Hyperlegible', system-ui, sans-serif;
+  --font-display:'Fredoka', system-ui, sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{min-height:100%;background:var(--cream);color:var(--ink);font-family:var(--font-body);overflow-x:hidden;cursor:var(--cur-arrow)}
+button,a,.clk,[role="button"],input[type="range"]{cursor:var(--cur-hand)}
+input[type="text"]{cursor:text}
+button{font-family:inherit;border:none;background:none;color:inherit}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--violet);outline-offset:3px}
+h1,h2,h3,h4,.fd{font-family:var(--font-display);font-weight:700}
+
+/* Canlı Desenli Arka Plan & 3D Yıldız Katmanı (Tıklamayı engellemez) */
+#three-bg{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.bg-pattern{
+  position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(circle at 12% 14%, rgba(245,188,56,.28), transparent 36%),
+    radial-gradient(circle at 88% 18%, rgba(34,148,186,.22), transparent 38%),
+    radial-gradient(circle at 82% 85%, rgba(29,138,107,.22), transparent 40%),
+    linear-gradient(145deg, #FFF8EB 0%, #F5F1E3 50%, #E7F5F2 100%);
+}
+.bg-pattern::after{
+  content:"";position:absolute;inset:0;opacity:.06;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%231B2438' stroke-width='1.5'%3E%3Crect x='14' y='14' width='36' height='36'/%3E%3Crect x='14' y='14' width='36' height='36' transform='rotate(45 32 32)'/%3E%3C/g%3E%3C/svg%3E");
+}
+.float-stickers{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.float-stickers span{position:absolute;font-size:2.4rem;opacity:.26;animation:floatBob 7s ease-in-out infinite alternate}
+@keyframes floatBob{from{transform:translateY(0) rotate(-7deg)}to{transform:translateY(-18px) rotate(9deg)}}
+
+/* Sabit Sol Üst Logo */
+.fixed-logo-wrap{position:fixed;top:10px;left:14px;z-index:140;pointer-events:none;display:flex;align-items:center}
+.fixed-logo{height:50px;width:auto;max-width:136px;object-fit:contain;filter:drop-shadow(0 3px 0 rgba(27,36,56,.22));pointer-events:auto}
+
+/* Üst Canlı HUD Barı */
+.hud-bar{
+  position:sticky;top:0;z-index:100;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  padding:10px 18px 10px 156px;
+  background:rgba(255,255,255,.88);backdrop-filter:blur(8px);
+  border-bottom:var(--b);
+}
+.stage-track{
+  display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+  background:#fff;border:var(--b);border-radius:999px;padding:4px 10px;box-shadow:var(--sh-sm);
+}
+.st-dot{
+  padding:4px 11px;border-radius:999px;font-family:var(--font-display);font-size:13px;font-weight:600;
+  background:var(--cream);border:2px solid var(--ink);color:var(--muted);transition:.2s;
+}
+.st-dot.active{background:var(--gold);color:var(--ink);transform:scale(1.06)}
+.st-dot.done{background:var(--emerald);color:#fff}
+.hud-right{display:flex;align-items:center;gap:8px}
+.hud-pill{
+  display:inline-flex;align-items:center;gap:5px;padding:6px 13px;border-radius:999px;
+  background:#fff;border:var(--b);box-shadow:var(--sh-sm);font-family:var(--font-display);font-size:14px;font-weight:700;
+}
+.hud-pill.bump{animation:pillBump .45s ease}
+@keyframes pillBump{40%{transform:scale(1.2);background:var(--gold)}}
+.hud-icon{
+  width:40px;height:40px;border-radius:50%;background:var(--gold);border:var(--b);box-shadow:var(--sh-sm);
+  display:inline-flex;align-items:center;justify-content:center;font-size:17px;transition:.12s;
+}
+.hud-icon:active{transform:translateY(2px);box-shadow:none}
+.hud-icon.muted{background:var(--crimson-soft)}
+
+/* Seslendirme (TTS / MP3) Butonu */
+.spk{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:40px;height:40px;min-width:40px;border-radius:50%;
+  background:var(--gold);color:var(--ink);border:var(--b);box-shadow:var(--sh-sm);
+  font-size:17px;flex-shrink:0;transition:transform .14s,background .2s;
+}
+.spk:hover{transform:scale(1.1) rotate(-6deg)}
+.spk:active{transform:translateY(2px);box-shadow:none}
+.spk.sm{width:32px;height:32px;min-width:32px;font-size:14px;border-width:2px;box-shadow:2px 2px 0 var(--ink)}
+.spk.playing{background:var(--crimson);color:#fff;animation:spkPulse .6s infinite alternate}
+@keyframes spkPulse{to{transform:scale(1.14)}}
+
+/* Ana İçerik */
+.shell{position:relative;z-index:10;max-width:1180px;margin:0 auto;padding:20px 16px 46px}
+.screen{display:none;animation:scrPop .38s cubic-bezier(.2,.85,.3,1)}
+.screen.active{display:block}
+@keyframes scrPop{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* Taktil Butonlar */
+.tbtn{
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  padding:13px 26px;border-radius:18px;border:var(--b);box-shadow:0 5px 0 var(--ink);
+  font-family:var(--font-display);font-size:18px;font-weight:700;text-decoration:none;
+  transition:transform .09s,box-shadow .09s,filter .15s;
+}
+.tbtn:hover{filter:brightness(1.06)}
+.tbtn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+.tbtn-red{background:var(--crimson);color:#fff}
+.tbtn-green{background:var(--emerald);color:#fff}
+.tbtn-gold{background:var(--gold);color:var(--ink)}
+.tbtn-blue{background:var(--azure);color:#fff}
+.tbtn-white{background:#fff;color:var(--ink)}
+.tbtn-sm{padding:8px 16px;font-size:14.5px;border-radius:14px;box-shadow:0 3px 0 var(--ink)}
+
+/* Kartlar & Yönerge Şeridi */
+.neo-card{background:var(--paper);border:var(--b);border-radius:24px;box-shadow:var(--sh);padding:20px}
+.directive-strip{
+  display:flex;align-items:center;gap:12px;margin-bottom:18px;
+  padding:12px 16px;border-radius:18px;background:var(--gold-soft);border:var(--b);box-shadow:var(--sh-sm);
+}
+.d-badge{
+  background:var(--crimson);color:#fff;padding:5px 12px;border-radius:12px;border:2px solid var(--ink);
+  font-family:var(--font-display);font-size:13px;font-weight:700;white-space:nowrap;
+}
+.directive-strip p{flex:1;font-size:15.5px;font-weight:700;line-height:1.4}
+.fb-strip{
+  margin-top:14px;padding:12px 16px;border-radius:16px;border:var(--b);font-weight:700;font-size:15px;
+  display:none;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  animation:scrPop .25s ease;
+}
+.fb-strip.show{display:flex}
+.fb-strip.ok{background:var(--emerald-soft)}
+.fb-strip.err{background:var(--crimson-soft)}
+.fb-strip.info{background:var(--gold-soft)}
+
+/* ==================== GİRİŞ EKRANI ==================== */
+.intro-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:20px;align-items:stretch}
+.intro-hero{
+  background:linear-gradient(145deg,#FFFFFF,#FFF5D6);
+  display:flex;flex-direction:column;justify-content:center;gap:16px;padding:clamp(22px,3.5vw,38px);
+}
+.sticker-row{display:flex;gap:10px}
+.st-circle{
+  width:52px;height:52px;border-radius:50%;border:var(--b);box-shadow:var(--sh-sm);
+  display:flex;align-items:center;justify-content:center;font-size:25px;
+}
+.intro-hero h1{
+  font-size:clamp(30px,4.5vw,52px);line-height:1.06;color:var(--ink);
+  text-shadow:3px 3px 0 var(--gold);
+}
+.intro-hero h1 small{display:block;font-size:.42em;text-shadow:none;color:var(--emerald);margin-top:6px}
+.intro-desc{
+  display:flex;align-items:flex-start;gap:12px;background:#fff;border:var(--b);
+  border-radius:18px;padding:14px 16px;box-shadow:var(--sh-sm);font-size:15.5px;line-height:1.55;
+}
+.palace-collage{
+  display:grid;grid-template-columns:1fr 1fr;gap:10px;
+  background:linear-gradient(155deg,#E2F6FA,#FFF3CE);
+}
+.pc-box{
+  position:relative;border-radius:16px;overflow:hidden;border:var(--b);background:#1b2438;min-height:145px;
+}
+.pc-box img{width:100%;height:100%;object-fit:cover;display:block}
+.pc-tag{
+  position:absolute;left:8px;right:8px;bottom:8px;
+  background:#fff;border:2px solid var(--ink);border-radius:10px;
+  padding:3px 8px;font-family:var(--font-display);font-size:12.5px;font-weight:700;text-align:center;
+}
+.art-fb{
+  width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:10px;text-align:center;color:#fff;background:linear-gradient(135deg,#1D8A6B,#2294BA);
+}
+.art-fb svg{width:56px;height:56px;margin-bottom:4px}
+.intro-tiles{
+  display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:16px;
+}
+.mini-tile{
+  background:#fff;border:var(--b);border-radius:18px;box-shadow:var(--sh-sm);
+  padding:10px 12px;display:flex;align-items:center;gap:9px;
+}
+.mini-tile span{font-size:26px}
+.mini-tile b{display:block;font-family:var(--font-display);font-size:14px;line-height:1.1}
+.mini-tile small{font-size:11.5px;color:var(--muted)}
+
+/* Öğrenci Onurlandırma Bannerı */
+.honor-strip{
+  margin-top:20px;display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;
+  padding:14px 22px;border-radius:20px;text-decoration:none;
+  background:linear-gradient(90deg,#FFF1BF,#C9F2E4,#D2F1FA,#FFF1BF);background-size:240% 100%;
+  border:var(--b);box-shadow:var(--sh);color:var(--ink);font-family:var(--font-display);font-size:16.5px;font-weight:700;
+  animation:stripMove 7s ease infinite;transition:.15s;
+}
+.honor-strip:hover{transform:translateY(-3px);box-shadow:6px 6px 0 var(--ink)}
+.honor-pill{background:var(--crimson);color:#fff;padding:4px 12px;border-radius:999px;border:2px solid var(--ink);font-size:12px}
+@keyframes stripMove{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+
+/* ==================== AŞAMA 1: SARAY KAPILARI & EŞYA YERLEŞTİRME ==================== */
+.palace-doors-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+.door-card{
+  position:relative;border:var(--b);border-radius:22px;box-shadow:var(--sh-sm);
+  overflow:hidden;background:#fff;transition:transform .2s;display:flex;flex-direction:column;
+}
+.door-card:hover{transform:translateY(-4px)}
+.door-photo-wrap{position:relative;height:155px;background:#1b2438;overflow:hidden}
+.door-photo-wrap img{width:100%;height:100%;object-fit:cover;display:block}
+.door-curtain{
+  position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+  color:#fff;font-family:var(--font-display);font-size:18px;font-weight:700;
+  transition:transform .5s cubic-bezier(.4,1.3,.4,1),opacity .4s;
+}
+.door-card.opened .door-curtain{transform:translateY(-102%);opacity:0;pointer-events:none}
+.door-body{padding:12px;display:flex;flex-direction:column;gap:8px;flex:1}
+.door-dropzone{
+  min-height:46px;border:2.5px dashed var(--ink);border-radius:14px;padding:6px 10px;
+  background:var(--cream);display:flex;align-items:center;justify-content:center;gap:6px;
+  font-family:var(--font-display);font-size:13.5px;font-weight:700;text-align:center;transition:.2s;
+}
+.door-dropzone.highlight{background:var(--gold-soft);border-style:solid;transform:scale(1.03)}
+.door-dropzone.packed{background:var(--emerald-soft);border-style:solid;color:#0b5c43}
+.artifact-tray{
+  background:var(--violet-soft);border:var(--b);border-radius:20px;box-shadow:var(--sh-sm);
+  padding:14px 18px;
+}
+.tray-chips{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:10px}
+.pack-chip{
+  display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;
+  background:#fff;border:var(--b);box-shadow:var(--sh-sm);
+  font-family:var(--font-display);font-size:15.5px;font-weight:700;touch-action:none;transition:.15s;
+}
+.pack-chip:hover{transform:translateY(-2px);background:var(--gold-soft)}
+.pack-chip.selected{background:var(--gold);transform:scale(1.06)}
+.pack-chip.packed{display:none}
+.pack-chip.off{opacity:.45;pointer-events:none}
+
+/* ==================== AŞAMA 2: VİDEO + DİVAN MÜREKKEP TEZGÂHI (YAPIM EKLERİ) ==================== */
+.forge-layout{display:grid;grid-template-columns:.95fr 1.05fr;gap:20px;align-items:start}
+.cinema-box{border:var(--b);border-radius:22px;overflow:hidden;box-shadow:var(--sh-sm);background:#151d2e}
+.cinema-screen{position:relative;aspect-ratio:16/9;background:#111929}
+.cinema-screen video{width:100%;height:100%;object-fit:cover;display:block}
+.postcard-fb{
+  position:absolute;inset:0;display:none;flex-direction:column;justify-content:space-between;
+  padding:14px;background:linear-gradient(135deg,#1D8A6B,#1B2438);color:#fff;
+}
+.postcard-fb.active{display:flex}
+.forge-desk{
+  background:linear-gradient(160deg,#FFF8E6,#FDECC8);border:var(--b);border-radius:22px;
+  box-shadow:var(--sh-sm);padding:18px;display:flex;flex-direction:column;gap:14px;
+}
+.decree-bubble{
+  background:#fff;border:var(--b);border-radius:18px;padding:14px;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+}
+.anvil-row{
+  display:grid;grid-template-columns:1fr auto 1fr auto;gap:10px;align-items:center;
+  background:#fff;border:var(--b);border-radius:18px;padding:14px;
+}
+.anvil-slot{
+  min-height:56px;border:2.5px dashed var(--ink);border-radius:14px;background:var(--cream);
+  display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-size:19px;font-weight:700;
+}
+.anvil-slot.filled{border-style:solid;background:var(--azure-soft)}
+.anvil-slot.suf-filled{border-style:solid;background:var(--gold-soft)}
+.stone-bank{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.bank-col{background:rgba(255,255,255,.75);border:2px solid var(--ink);border-radius:16px;padding:10px}
+.bank-col h4{font-size:13.5px;margin-bottom:8px;color:var(--muted)}
+.word-pebbles{display:flex;flex-wrap:wrap;gap:8px}
+.pebble{
+  padding:8px 14px;border-radius:12px;border:2.5px solid var(--ink);box-shadow:2px 2px 0 var(--ink);
+  background:#fff;font-family:var(--font-display);font-size:16px;font-weight:700;transition:.12s;
+}
+.pebble:hover{background:var(--gold-soft);transform:translateY(-2px)}
+.pebble.picked{background:var(--emerald);color:#fff}
+
+/* ==================== AŞAMA 3: 3D MİMARİ DÖNÜŞÜM + KARŞILAŞTIRMA BANDI ==================== */
+.morph-grid{display:grid;grid-template-columns:.95fr 1.05fr;gap:20px;align-items:start}
+.three-stage-card{
+  position:relative;border:var(--b);border-radius:22px;overflow:hidden;box-shadow:var(--sh-sm);
+  background:linear-gradient(180deg,#BCEBF7 0%,#E8F8F5 65%,#F5DCA4 100%);
+}
+#three-palace{width:100%;height:310px;display:block;cursor:grab}
+#three-palace:active{cursor:grabbing}
+.morph-slider-bar{
+  padding:12px 16px;background:#fff;border-top:var(--b);
+  display:flex;flex-direction:column;gap:8px;
+}
+.morph-labels{display:flex;justify-content:space-between;font-family:var(--font-display);font-size:13.5px;font-weight:700}
+.sort-station{
+  background:#fff;border:var(--b);border-radius:22px;box-shadow:var(--sh-sm);padding:18px;
+  display:flex;flex-direction:column;gap:14px;
+}
+.active-blueprint{
+  background:var(--azure-soft);border:var(--b);border-radius:18px;padding:16px;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:100px;
+}
+.bp-photo{width:82px;height:82px;border-radius:14px;overflow:hidden;border:2.5px solid var(--ink);flex-shrink:0;background:#1b2438}
+.bp-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.folders-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.folder-bin{
+  padding:16px 12px;border-radius:18px;border:var(--b);box-shadow:0 5px 0 var(--ink);
+  display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;transition:.12s;
+}
+.folder-bin:hover{transform:translateY(-2px)}
+.folder-bin:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.folder-classic{background:var(--gold-soft)}
+.folder-west{background:var(--emerald-soft)}
+.sorted-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;justify-content:center}
+.sorted-tag{
+  font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:999px;background:#fff;border:1.5px solid var(--ink);
+}
+
+/* ==================== AŞAMA 4: POSTA KUŞU & NOKTALAMA PULLARI ==================== */
+.pigeon-layout{display:grid;grid-template-columns:.8fr 1.2fr;gap:20px;align-items:start}
+.postcard-preview{
+  border:var(--b);border-radius:22px;overflow:hidden;box-shadow:var(--sh-sm);background:#fff;
+}
+.postcard-preview img{width:100%;height:210px;object-fit:cover;display:block}
+.letter-paper{
+  background:repeating-linear-gradient(#FFFDF7,#FFFDF7 34px,#E5EEF5 35px);
+  border:var(--b);border-radius:22px;box-shadow:var(--sh-sm);padding:22px;
+}
+.letter-sentence{
+  font-family:var(--font-display);font-size:clamp(20px,2.5vw,27px);line-height:1.85;
+  color:var(--ink);margin:14px 0 20px;
+}
+.punc-hole{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-width:44px;height:44px;padding:0 10px;margin:0 4px;vertical-align:middle;
+  border-radius:12px;border:3px dashed var(--crimson);background:var(--gold-soft);
+  font-size:24px;font-weight:800;color:var(--crimson);transition:.2s;
+}
+.punc-hole.active-hole{background:var(--gold);transform:scale(1.1);border-style:solid}
+.punc-hole.filled{border:3px solid var(--ink);background:var(--emerald-soft);color:#0b5c43}
+.stamp-tray{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+.p-stamp{
+  width:68px;height:68px;border-radius:18px;border:var(--b);box-shadow:0 5px 0 var(--ink);
+  background:#fff;font-family:var(--font-display);font-size:32px;font-weight:800;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;transition:.12s;
+}
+.p-stamp small{font-size:10px;font-weight:700;color:var(--muted)}
+.p-stamp:hover{background:var(--gold-soft);transform:translateY(-2px)}
+.p-stamp.selected{background:var(--gold);transform:scale(1.08)}
+
+/* ==================== AŞAMA 5: KENDİ SARAYINI TASARLA (YARATICI ÜRETİM) ==================== */
+.builder-layout{display:grid;grid-template-columns:1.15fr .85fr;gap:20px;align-items:start}
+.palace-canvas-box{
+  background:#fff;border:var(--b);border-radius:24px;box-shadow:var(--sh);padding:14px;
+}
+.palace-canvas-box svg{width:100%;height:auto;display:block;border-radius:16px;border:2px solid var(--ink)}
+.custom-sentence-card{
+  margin-top:12px;background:var(--emerald-soft);border:var(--b);border-radius:16px;padding:12px 14px;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:15.5px;font-weight:700;line-height:1.45;
+}
+.controls-stack{display:flex;flex-direction:column;gap:12px}
+.ctrl-box{background:#fff;border:var(--b);border-radius:18px;box-shadow:var(--sh-sm);padding:12px 14px}
+.ctrl-box h4{font-size:15px;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.ctrl-num{
+  width:24px;height:24px;border-radius:50%;background:var(--crimson);color:#fff;border:2px solid var(--ink);
+  display:inline-flex;align-items:center;justify-content:center;font-size:12px;
+}
+.swatch-row{display:flex;gap:8px;flex-wrap:wrap}
+.sw-btn{
+  width:40px;height:40px;border-radius:50%;border:3px solid var(--ink);transition:.15s;
+}
+.sw-btn.on{transform:scale(1.16);box-shadow:0 0 0 4px var(--gold)}
+.style-btns{display:flex;gap:8px;flex-wrap:wrap}
+.st-btn{
+  padding:7px 12px;border-radius:12px;border:2px solid var(--ink);background:var(--cream);
+  font-family:var(--font-display);font-size:13.5px;font-weight:700;transition:.14s;
+}
+.st-btn.on{background:var(--gold);box-shadow:2px 2px 0 var(--ink)}
+.palace-input{
+  width:100%;padding:10px 14px;border-radius:12px;border:var(--b);font-family:var(--font-display);
+  font-size:16px;font-weight:700;background:#fff;color:var(--ink);
+}
+
+/* ==================== FİNAL & SERTİFİKA ==================== */
+.final-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:22px;align-items:center}
+.cert-box{background:var(--gold);padding:10px;border-radius:22px;border:var(--b);box-shadow:var(--sh)}
+#certCanvas{width:100%;height:auto;border-radius:14px;display:block;border:2px solid var(--ink)}
+.return-box{
+  margin-top:14px;padding:16px;border-radius:18px;background:var(--azure-soft);border:var(--b);box-shadow:var(--sh-sm);
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+}
+
+/* Konfeti */
+#confetti-layer{position:fixed;inset:0;pointer-events:none;z-index:200;overflow:hidden}
+.cf{position:absolute;top:-20px;width:12px;height:16px;border-radius:3px;animation:cfFall var(--d) linear forwards}
+@keyframes cfFall{to{transform:translate(var(--x),108vh) rotate(var(--r));opacity:.85}}
+.shake{animation:shk .38s ease}
+@keyframes shk{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+
+@media(max-width:960px){
+  .hud-bar{padding:8px 12px 8px 86px}
+  .fixed-logo{height:38px}
+  .intro-grid,.forge-layout,.morph-grid,.pigeon-layout,.builder-layout,.final-grid{grid-template-columns:1fr}
+  .palace-doors-grid{grid-template-columns:repeat(2,1fr)}
+  .intro-tiles{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:560px){
+  .stage-track{display:none}
+  .palace-doors-grid{grid-template-columns:1fr}
+  .anvil-row{grid-template-columns:1fr 1fr}
+  .stone-bank,.folders-row{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+
+<div class="bg-pattern" aria-hidden="true"></div>
+<canvas id="three-bg" aria-hidden="true"></canvas>
+<div class="float-stickers" aria-hidden="true">
+  <span style="left:4%;top:22%">🏰</span>
+  <span style="left:92%;top:18%;animation-delay:-2s">👑</span>
+  <span style="left:6%;top:78%;animation-delay:-4s">📜</span>
+  <span style="left:91%;top:76%;animation-delay:-1s">🌷</span>
+  <span style="left:48%;top:88%;animation-delay:-3s">✨</span>
+</div>
+<div id="confetti-layer" aria-hidden="true"></div>
+
+<!-- Sabit Sol Üst Logo -->
+<div class="fixed-logo-wrap">
+  <img src="orjinal.svg" alt="Ülkem Yanımda Logo" class="fixed-logo" onerror="this.style.display='none'">
+</div>
+
+<!-- Üst Canlı HUD -->
+<header class="hud-bar">
+  <div class="stage-track" id="stageTrack" aria-label="Aşamalar">
+    <span class="st-dot" data-s="1">1. Kapılar</span>
+    <span class="st-dot" data-s="2">2. Kâtip Tezgâhı</span>
+    <span class="st-dot" data-s="3">3. 3D Dönüşüm</span>
+    <span class="st-dot" data-s="4">4. Posta Kuşu</span>
+    <span class="st-dot" data-s="5">5. Saray Tasarla</span>
+  </div>
+  <div class="hud-right">
+    <span class="hud-pill" id="scorePill">⭐ <b id="scoreVal">0</b></span>
+    <button class="hud-icon" id="muteBtn" title="Sesi Aç / Kapat" aria-label="Ses">🔊</button>
+    <button class="hud-icon" id="homeBtn" title="Giriş Ekranı" aria-label="Ana Sayfa">🏠</button>
+  </div>
+</header>
+
+<main class="shell">
+
+  <!-- ==================== GİRİŞ EKRANI ==================== -->
+  <section class="screen active" id="sc-intro">
+    <div class="intro-grid">
+      <div class="neo-card intro-hero">
+        <div class="sticker-row" aria-hidden="true">
+          <div class="st-circle" style="background:var(--gold);transform:rotate(-8deg)">🏰</div>
+          <div class="st-circle" style="background:var(--azure-soft);transform:rotate(5deg)">📜</div>
+          <div class="st-circle" style="background:var(--crimson-soft);transform:rotate(-4deg)">👑</div>
+          <div class="st-circle" style="background:var(--emerald-soft);transform:rotate(7deg)">🌷</div>
+        </div>
+        <h1>İmparatorluk Yönetimi ve Saraylar<small>Topkapı · Dolmabahçe · Yıldız · Beylerbeyi</small></h1>
+        <div class="intro-desc">
+          <button class="spk" data-audio="giris_merhaba" data-text="Merhaba! Osmanlı devlet aklının merkezi Topkapı ile Batı mimarisinin etkisindeki Dolmabahçe Sarayı idari gücün simgeleridir. Yıldız ve Beylerbeyi sarayları da eklendiğinde, imparatorluğun asırlar içindeki bürokratik ve mimari dönüşümü tam olarak anlaşılır. Beş eğlenceli atölyede test çözmeden, dokunup tasarlayarak keşfetmeye hazır mısın?" aria-label="Girişi dinle">🔊</button>
+          <p>
+            Osmanlı devlet aklının merkezi <strong>Topkapı</strong> ile Batı mimarisinin etkisindeki <strong>Dolmabahçe Sarayı</strong> idari gücün simgeleridir. <strong>Yıldız</strong> ve <strong>Beylerbeyi</strong> sarayları da eklendiğinde, imparatorluğun asırlar içindeki bürokratik ve mimari dönüşümü tam olarak anlaşılır.
+          </p>
+        </div>
+        <div>
+          <button class="tbtn tbtn-red" id="startBtn">🏰 Saray Turuna Başla ▶</button>
+        </div>
+      </div>
+
+      <div class="neo-card palace-collage">
+        <div class="pc-box">
+          <img src="gorseller/3/topkapi.jpg" alt="Topkapı Sarayı" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="art-fb" style="display:none"><svg viewBox="0 0 80 80" fill="none"><rect x="14" y="42" width="52" height="24" fill="#F5BC38"/><polygon points="40,12 48,42 32,42" fill="#E0484F"/><path d="M32 66 V52 A8 8 0 0 1 48 52 V66 Z" fill="#1B2438"/></svg><b>Topkapı</b></div>
+          <span class="pc-tag">Topkapı Sarayı</span>
+        </div>
+        <div class="pc-box">
+          <img src="gorseller/3/dolmabahce.jpg" alt="Dolmabahçe Sarayı" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="art-fb" style="display:none;background:linear-gradient(135deg,#2294BA,#7864E6)"><svg viewBox="0 0 80 80" fill="none"><rect x="10" y="34" width="60" height="32" fill="#FFF8EB"/><rect x="24" y="24" width="32" height="12" fill="#F5BC38"/><path d="M10 70 Q40 76 70 70" stroke="#D2F1FA" stroke-width="4"/></svg><b>Dolmabahçe</b></div>
+          <span class="pc-tag">Dolmabahçe Sarayı</span>
+        </div>
+        <div class="pc-box">
+          <img src="gorseller/3/yildiz.jpg" alt="Yıldız Sarayı" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="art-fb" style="display:none;background:linear-gradient(135deg,#1D8A6B,#4C9B78)"><svg viewBox="0 0 80 80" fill="none"><circle cx="24" cy="40" r="14" fill="#C9F2E4"/><rect x="34" y="38" width="34" height="26" fill="#FFF1BF"/><polygon points="30,38 51,22 72,38" fill="#E0484F"/></svg><b>Yıldız</b></div>
+          <span class="pc-tag">Yıldız Sarayı</span>
+        </div>
+        <div class="pc-box">
+          <img src="gorseller/3/beylerbeyi.jpg" alt="Beylerbeyi Sarayı" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="art-fb" style="display:none;background:linear-gradient(135deg,#E0484F,#F5BC38)"><svg viewBox="0 0 80 80" fill="none"><rect x="14" y="34" width="52" height="28" fill="#FFF8EB"/><path d="M10 66 Q40 74 70 66" stroke="#2294BA" stroke-width="5"/></svg><b>Beylerbeyi</b></div>
+          <span class="pc-tag">Beylerbeyi Sarayı</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="intro-tiles">
+      <div class="mini-tile"><span>🚪</span><div><b>1. Saray Kapıları</b><small>Aç & eşyayı yerleştir</small></div></div>
+      <div class="mini-tile"><span>🖋️</span><div><b>2. Kâtip Tezgâhı</b><small>Yapım ekiyle sözcük üret</small></div></div>
+      <div class="mini-tile"><span>🏛️</span><div><b>3. 3D Dönüşüm</b><small>Doğu–Batı mimari bandı</small></div></div>
+      <div class="mini-tile"><span>🕊️</span><div><b>4. Posta Kuşu</b><small>Noktalama pulları bas</small></div></div>
+      <div class="mini-tile"><span>🎨</span><div><b>5. Sarayını Kur</b><small>Tasarım & cümle atölyesi</small></div></div>
+    </div>
+
+    <!-- Öğrenci Onurlandırma Bannerı -->
+    <a class="honor-strip" href="https://drive.google.com/file/d/16VkxHNumx3ZTPumNQlsLBikNcrBEj-Tj/view?usp=drive_link" target="_blank" rel="noopener noreferrer">
+      <span class="honor-pill">⭐ ÖĞRENCİ ÇALIŞMASI</span>
+      <span>Batu Shakir / Öztürk'ün çalışmasının tamamına ulaşmak için tıklayınız.</span>
+      <span aria-hidden="true">↗</span>
+    </a>
+  </section>
+
+  <!-- ==================== AŞAMA 1: SARAY KAPILARI & EŞYA YERLEŞTİRME ==================== -->
+  <section class="screen" id="sc-1">
+    <div class="directive-strip">
+      <span class="d-badge">🚪 1. GÖREV</span>
+      <p>Önce 4 renkli saray kapısına dokunup gerçek sarayları tanı! Sonra aşağıdaki 4 simge eşyayı (sürükleyerek veya dokunarak) doğru sarayın avlusuna yerleştir!</p>
+      <button class="spk" data-audio="a1_yonerge" data-text="Birinci görev! Önce dört renkli saray kapısına dokunup sarayları tanı. Hepsi açılınca aşağıdaki dört simge eşyayı doğru sarayın avlusuna yerleştir!" aria-label="Yönergeyi dinle">🔊</button>
+    </div>
+
+    <div class="palace-doors-grid" id="doorsGrid"></div>
+
+    <div class="artifact-tray">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+        <strong class="fd" id="trayTitle1" style="font-size:17px">🔒 Önce 4 saray kapısını açıp dinle (0 / 4)</strong>
+        <span style="font-size:13px;font-weight:700;color:var(--muted)">İpucu: Türkçede <u>-sı / -si / -ı</u> eki o eşyanın hangi saraya ait olduğunu gösterir!</span>
+      </div>
+      <div class="tray-chips" id="packTray"></div>
+      <div class="fb-strip" id="fb1"></div>
+    </div>
+  </section>
+
+  <!-- ==================== AŞAMA 2: VİDEO + KÂTİP MÜREKKEP TEZGÂHI (YAPIM EKLERİ) ==================== -->
+  <section class="screen" id="sc-2">
+    <div class="directive-strip">
+      <span class="d-badge">🖋️ 2. GÖREV</span>
+      <p>Soldaki saray sinemasını izle! Sonra Divan kâtibi olarak <strong>Kök + Yapım Eki</strong> taşlarını örse yerleştirip <strong>Mühür Koluna Bas</strong> ve yeni Türkçe sözcükler üret!</p>
+      <button class="spk" data-audio="a2_yonerge" data-text="İkinci görev! Önce İstanbul sarayları gösterimini izle. Sonra Divan kâtibi masasında bir kök sözcük ve bir yapım eki seçip mühür koluna basarak yeni meslek ve mekân adları üret!" aria-label="Yönergeyi dinle">🔊</button>
+    </div>
+
+    <div class="forge-layout">
+      <div class="cinema-box">
+        <div class="cinema-screen">
+          <video id="palaceVideo" controls playsinline preload="metadata">
+            <source src="videolar/3/istanbul-saraylari.mp4" type="video/mp4">
+          </video>
+          <div class="postcard-fb" id="postcardFb">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <span class="fd" style="font-size:13px;color:var(--gold)">🎬 SARAYLAR KARTPOSTAL GÖSTERİMİ</span>
+              <button class="spk sm" id="pcTts" aria-label="Kartpostalı dinle">🔊</button>
+            </div>
+            <div id="pcBody" style="background:rgba(0,0,0,.28);border-radius:14px;padding:14px;margin:auto 0"></div>
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <button class="tbtn tbtn-white tbtn-sm" id="pcPrev">◀ Önceki</button>
+              <span class="fd" id="pcNum">1 / 4</span>
+              <button class="tbtn tbtn-gold tbtn-sm" id="pcNext">Sonraki ▶</button>
+            </div>
+          </div>
+        </div>
+        <div style="padding:12px 14px;background:#fff;border-top:var(--b);font-size:13.5px;font-weight:700;color:var(--muted)">
+          📘 <strong>Yapım Eki Kuralı:</strong> Kelimenin anlamını değiştiren eklerdir (Örnek: <em>kitap → kitap+lık</em>).
+        </div>
+      </div>
+
+      <div class="forge-desk">
+        <div class="decree-bubble">
+          <div>
+            <span class="fd" id="forgeCounter" style="font-size:12.5px;color:var(--crimson)">FERMAN 1 / 4</span>
+            <p id="forgeClue" style="font-size:16.5px;font-weight:700;margin-top:3px"></p>
+          </div>
+          <button class="spk sm" id="forgeTts" aria-label="Ferman ipucunu dinle">🔊</button>
+        </div>
+
+        <div class="anvil-row">
+          <div class="anvil-slot" id="slotRoot">Kök Seç</div>
+          <span class="fd" style="font-size:24px;text-align:center">+</span>
+          <div class="anvil-slot" id="slotSuf">Ek Seç</div>
+          <button class="tbtn tbtn-red tbtn-sm" id="pressLeverBtn">🔨 Mühürle!</button>
+        </div>
+
+        <div class="stone-bank">
+          <div class="bank-col">
+            <h4>🪨 KÖK SÖZCÜKLER</h4>
+            <div class="word-pebbles" id="rootBank"></div>
+          </div>
+          <div class="bank-col">
+            <h4>✨ YAPIM EKLERİ</h4>
+            <div class="word-pebbles" id="sufBank"></div>
+          </div>
+        </div>
+
+        <div class="fb-strip" id="fb2"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== AŞAMA 3: 3D MİMARİ DÖNÜŞÜM + KARŞILAŞTIRMA BANDI ==================== -->
+  <section class="screen" id="sc-3">
+    <div class="directive-strip">
+      <span class="d-badge">🏛️ 3. GÖREV</span>
+      <p>3D saray maketindeki <strong>Zaman Çubuğunu</strong> kaydırıp Topkapı'dan Dolmabahçe'ye mimari dönüşümü izle! Sonra gelen mimari kartları doğru dönem klasörüne ayır!</p>
+      <button class="spk" data-audio="a3_yonerge" data-text="Üçüncü görev! Sol taraftaki üç boyutlu sarayın zaman çubuğunu kaydırarak Topkapı'dan Dolmabahçe'ye geçişi izle. Sağdaki mimari kartları ise Klasik Osmanlı mı yoksa Batı Etkili Dönem mi olduğunu bularak doğru klasöre ayır!" aria-label="Yönergeyi dinle">🔊</button>
+    </div>
+
+    <div class="morph-grid">
+      <div class="three-stage-card">
+        <canvas id="three-palace" aria-label="3D Topkapı ve Dolmabahçe dönüşüm maketi"></canvas>
+        <div class="morph-slider-bar">
+          <div class="morph-labels">
+            <span style="color:var(--crimson)">🏰 1478 · Topkapı (Avlulu Köşkler)</span>
+            <span style="color:var(--emerald)">✨ 1856 · Dolmabahçe (Simetrik Cephe)</span>
+          </div>
+          <input type="range" id="morphSlider" min="0" max="100" value="0" style="width:100%;accent-color:var(--crimson)" aria-label="Saray mimari dönüşüm çubuğu">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+            <small id="morphDesc" style="font-weight:700;color:var(--muted)">Topkapı: Avlular, kubbeler ve Adalet Kulesi (3D maketi sürükleyip döndür!)</small>
+            <button class="spk sm" id="morphTts" data-audio="a3_donusum" data-text="Topkapı Sarayı avlular ve köşklerden oluşur. Dolmabahçe Sarayı ise Batı mimarisi etkisiyle tek parça simetrik bir saray olarak yapılmıştır." aria-label="Dönüşümü dinle">🔊</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="sort-station">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <strong class="fd" style="font-size:17px">📐 Mimari Kartları Dönemine Göre Ayır</strong>
+          <span class="hud-pill" id="sortCount">0 / 6</span>
+        </div>
+
+        <div class="active-blueprint" id="activeBp"></div>
+
+        <div class="folders-row">
+          <button class="folder-bin folder-classic" id="binClassic">
+            <span style="font-size:32px">🏰</span>
+            <strong class="fd" style="font-size:16px">KLASİK OSMANLI</strong>
+            <small style="color:var(--muted)">Topkapı · Avlulu Düzen</small>
+            <div class="sorted-list" id="listClassic"></div>
+          </button>
+          <button class="folder-bin folder-west" id="binWest">
+            <span style="font-size:32px">✨</span>
+            <strong class="fd" style="font-size:16px">BATI ETKİLİ DÖNEM</strong>
+            <small style="color:var(--muted)">Dolmabahçe · Yıldız · Beylerbeyi</small>
+            <div class="sorted-list" id="listWest"></div>
+          </button>
+        </div>
+
+        <div class="fb-strip" id="fb3"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== AŞAMA 4: POSTA KUŞU & NOKTALAMA PULLARI ==================== -->
+  <section class="screen" id="sc-4">
+    <div class="directive-strip">
+      <span class="d-badge">🕊️ 4. GÖREV</span>
+      <p>Saraydan saraya uçan posta kuşu 4 mektup getirdi ama noktalama işaretleri düşmüş! Aşağıdan doğru <strong>Noktalama Pulunu</strong> seçip mektuptaki boşluğa bas!</p>
+      <button class="spk" data-audio="a4_yonerge" data-text="Dördüncü görev! Posta kuşu saraylardan dört mektup getirdi ama noktalama işaretleri eksik. Aşağıdan nokta, soru işareti, ünlem veya virgül pulunu seçip mektuptaki boşluğa bas!" aria-label="Yönergeyi dinle">🔊</button>
+    </div>
+
+    <div class="pigeon-layout">
+      <div class="postcard-preview">
+        <img id="pigeonImg" src="gorseller/3/topkapi.jpg" alt="Saray Posta Kartı" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+        <div class="art-fb" style="display:none;height:210px"><span style="font-size:52px">🕊️</span><b id="pigeonFbTitle">Saray Postası</b></div>
+        <div style="padding:14px;display:flex;justify-content:space-between;align-items:center;border-top:var(--b)">
+          <strong class="fd" id="pigeonTitle" style="font-size:16px">Mektup 1 / 4</strong>
+          <button class="spk sm" id="pigeonTts" aria-label="Mektubu dinle">🔊</button>
+        </div>
+      </div>
+
+      <div class="letter-paper">
+        <span class="fd" style="font-size:13px;color:var(--crimson)">📮 SARAY POSTA SERVİSİ — NOKTALAMA PULU BAS</span>
+        <div class="letter-sentence" id="letterSentence"></div>
+
+        <p style="font-size:13.5px;font-weight:700;color:var(--muted);text-align:center;margin-bottom:10px">
+          👇 Pul seç, ardından mektuptaki kırmızı boşluğa dokun (veya doğrudan pula tıkla):
+        </p>
+        <div class="stamp-tray" id="stampTray"></div>
+        <div class="fb-strip" id="fb4"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== AŞAMA 5: KENDİ SARAYINI TASARLA ==================== -->
+  <section class="screen" id="sc-5">
+    <div class="directive-strip">
+      <span class="d-badge">🎨 5. GÖREV</span>
+      <p>Şimdi sıra sende baş mimar! Kendi İstanbul sarayını tasarla, renklerini ve bahçesini seç, adını koy ve Türkçe tanıtım cümlesini oluşturup açılış kurdelesini kes!</p>
+      <button class="spk" data-audio="a5_yonerge" data-text="Final görevi! Artık baş mimar sensin. Sağdaki seçeneklerle kendi İstanbul sarayını tasarla, bahçesini süsle, sarayına bir ad ver ve açılış kurdelesini kes!" aria-label="Yönergeyi dinle">🔊</button>
+    </div>
+
+    <div class="builder-layout">
+      <div class="palace-canvas-box">
+        <svg viewBox="0 0 640 390" id="customPalaceSvg" aria-label="Tasarlanan Saray Önizlemesi">
+          <defs>
+            <linearGradient id="pSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#8DD8F8"/><stop offset="100%" stop-color="#FFF5D9"/></linearGradient>
+          </defs>
+          <rect width="640" height="390" fill="url(#pSky)"/>
+          <circle cx="558" cy="64" r="34" fill="#F5BC38" stroke="#1B2438" stroke-width="3"/>
+          <g fill="#fff" opacity=".95"><ellipse cx="112" cy="66" rx="46" ry="18"/><ellipse cx="144" cy="54" rx="28" ry="20"/><ellipse cx="420" cy="82" rx="38" ry="14"/></g>
+          <!-- Boğaz Denizi -->
+          <path d="M0 320 Q160 306 320 320 T640 318 V390 H0 Z" fill="#2294BA"/>
+          <path d="M20 352 Q80 344 140 352 M240 364 Q310 356 380 364 M470 348 Q540 340 610 348" stroke="#D2F1FA" stroke-width="4" stroke-linecap="round" fill="none"/>
+          <!-- Zemin / Bahçe -->
+          <path d="M0 284 Q320 262 640 284 V328 H0 Z" fill="#5CC489" stroke="#1B2438" stroke-width="3"/>
+          <!-- Saray Gövdesi -->
+          <g id="svgPalaceBody">
+            <rect id="pWall" x="150" y="156" width="340" height="136" rx="8" fill="#FFF4DC" stroke="#1B2438" stroke-width="4"/>
+            <!-- Mimari Stil Katmanı -->
+            <g id="pRoofGroup"></g>
+            <!-- Pencereler -->
+            <g fill="#D2F1FA" stroke="#1B2438" stroke-width="3">
+              <rect x="176" y="182" width="36" height="44" rx="18"/>
+              <rect x="230" y="182" width="36" height="44" rx="18"/>
+              <rect x="374" y="182" width="36" height="44" rx="18"/>
+              <rect x="428" y="182" width="36" height="44" rx="18"/>
+            </g>
+            <!-- Ana Taç Kapı -->
+            <path d="M286 292 V214 Q320 184 354 214 V292 Z" fill="#F5BC38" stroke="#1B2438" stroke-width="4"/>
+            <path d="M298 292 V224 Q320 206 342 224 V292 Z" fill="#1D8A6B" stroke="#1B2438" stroke-width="3"/>
+            <!-- Tabela -->
+            <rect x="210" y="138" width="220" height="32" rx="12" fill="#1B2438"/>
+            <text id="pSignText" x="320" y="159" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="16" font-weight="700" fill="#F5BC38">HAYAL SARAYIM</text>
+          </g>
+          <!-- Bahçe Özelliği -->
+          <g id="pGardenGroup"></g>
+        </svg>
+
+        <div class="custom-sentence-card">
+          <p id="customSentenceText"></p>
+          <button class="spk sm" id="customSentenceTts" aria-label="Kendi saray cümleni dinle">🔊</button>
+        </div>
+      </div>
+
+      <div class="controls-stack">
+        <div class="ctrl-box">
+          <h4><span class="ctrl-num">1</span> Mimari Çatı Stili</h4>
+          <div class="style-btns" id="roofBtns">
+            <button class="st-btn on" data-roof="topkapi">🏰 Topkapı Kulesi</button>
+            <button class="st-btn" data-roof="dolmabahce">✨ Barok Kubbe</button>
+            <button class="st-btn" data-roof="yildiz">🌲 Yıldız Köşkü</button>
+          </div>
+        </div>
+
+        <div class="ctrl-box">
+          <h4><span class="ctrl-num">2</span> Saray Cephe Rengi</h4>
+          <div class="swatch-row" id="wallSwatches"></div>
+        </div>
+
+        <div class="ctrl-box">
+          <h4><span class="ctrl-num">3</span> Bahçe ve Boğaz Süsü</h4>
+          <div class="style-btns" id="gardenBtns">
+            <button class="st-btn on" data-garden="lale">🌷 Lale Bahçesi</button>
+            <button class="st-btn" data-garden="havuz">⛲ Mermer Havuz</button>
+            <button class="st-btn" data-garden="kayik">⛵ Boğaz Kayığı</button>
+          </div>
+        </div>
+
+        <div class="ctrl-box">
+          <h4><span class="ctrl-num">4</span> Sarayını Niteleyen Sıfat & Adı</h4>
+          <div class="style-btns" id="adjDesignBtns" style="margin-bottom:10px">
+            <button class="st-btn on" data-adj="görkemli">görkemli</button>
+            <button class="st-btn" data-adj="zarif">zarif</button>
+            <button class="st-btn" data-adj="huzurlu">huzurlu</button>
+            <button class="st-btn" data-adj="ışıl ışıl">ışıl ışıl</button>
+          </div>
+          <input type="text" id="palaceNameInput" class="palace-input" maxlength="20" placeholder="Sarayına bir ad ver... (Örn: Gül Sarayı)" autocomplete="off">
+        </div>
+
+        <button class="tbtn tbtn-green" id="openPalaceBtn" style="width:100%">🎀 Kurdeleyi Kes ve Sarayı Aç!</button>
+        <div class="fb-strip" id="fb5"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== FİNAL & SERTİFİKA ==================== -->
+  <section class="screen" id="sc-final">
+    <div class="neo-card">
+      <div style="text-align:center;margin-bottom:20px">
+        <span class="d-badge" style="background:var(--emerald);font-size:14px">👑 TÜM SARAY GÖREVLERİ TAMAMLANDI!</span>
+        <h2 style="font-size:clamp(28px,4vw,42px);margin:10px 0;text-shadow:2px 2px 0 var(--gold)">İstanbul Saray Baş Mimarı Oldun!</h2>
+        <div style="display:inline-flex;align-items:center;gap:10px;max-width:720px">
+          <button class="spk" data-audio="final_tebrik" data-text="Tebrikler Baş Mimar! Topkapı, Dolmabahçe, Yıldız ve Beylerbeyi saraylarını keşfettin; yapım ekleri, mimari karşılaştırma, noktalama işaretleri ve kendi saray tasarımınla tüm görevleri tamamladın! Adını yazıp başarı sertifikanı indirebilirsin." aria-label="Tebriği dinle">🔊</button>
+          <p style="font-size:15.5px;color:var(--muted)">Toplam Puanın: <strong id="finalScore" style="color:var(--crimson)">0</strong> ⭐ — Şimdi adını yazıp kişisel JPG sertifikanı indirebilirsin!</p>
+        </div>
+      </div>
+
+      <div class="final-grid">
+        <div class="cert-box">
+          <canvas id="certCanvas" width="900" height="620" aria-label="Saray Başarı Sertifikası"></canvas>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <label for="certName" class="fd" style="font-size:16px">✍️ Sertifikada Görünecek Adın:</label>
+          <input type="text" id="certName" class="palace-input" maxlength="32" placeholder="Adını buraya yaz..." autocomplete="off">
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button class="tbtn tbtn-gold" id="dlCertBtn">📥 Sertifikayı JPG İndir</button>
+            <button class="tbtn tbtn-white" id="replayBtn">🔄 Baştan Oyna</button>
+          </div>
+          <p id="certMsg" style="font-size:13.5px;font-weight:700;color:var(--emerald);min-height:20px"></p>
+
+          <div class="return-box">
+            <div>
+              <strong class="fd" style="display:block;font-size:16px">İstanbul Haritasına Dön!</strong>
+              <small style="color:var(--muted)">Diğer kültürel hazineler seni bekliyor.</small>
+            </div>
+            <a class="tbtn tbtn-blue tbtn-sm" href="https://memleketim.github.io/34/index.html">🗺️ Haritaya Dön</a>
+          </div>
+        </div>
+      </div>
+
+      <a class="honor-strip" href="https://drive.google.com/file/d/16VkxHNumx3ZTPumNQlsLBikNcrBEj-Tj/view?usp=drive_link" target="_blank" rel="noopener noreferrer">
+        <span class="honor-pill">⭐ ÖĞRENCİ ÇALIŞMASI</span>
+        <span>Batu Shakir / Öztürk'ün çalışmasının tamamına ulaşmak için tıklayınız.</span>
+        <span aria-hidden="true">↗</span>
+      </a>
+    </div>
+  </section>
+
+</main>
+
+<script>
+(() => {
+'use strict';
+
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i = a.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+/* =========================================================
+   1. HİBRİT SES MOTORU (MP3 -> AI TTS YEDEK + WEB AUDIO SFX)
+   ========================================================= */
+let muted = false, curAudio = null, activeSpk = null, trVoice = null, ac = null;
+
+function loadVoices(){
+  try{
+    const list = window.speechSynthesis ? speechSynthesis.getVoices() : [];
+    trVoice = list.find(v => /^tr/i.test(v.lang)) || null;
+  }catch(e){}
+}
+if('speechSynthesis' in window){ loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
+
+function getAC(){
+  try{
+    if(!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+    if(ac.state === 'suspended') ac.resume();
+  }catch(e){}
+  return ac;
+}
+function playTone(f, d, dur, type='triangle', vol=0.14){
+  if(muted) return;
+  const ctx = getAC(); if(!ctx) return;
+  try{
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type; o.frequency.value = f;
+    o.connect(g); g.connect(ctx.destination);
+    const t = ctx.currentTime + d;
+    g.gain.setValueAtTime(0.001, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.start(t); o.stop(t + dur + 0.04);
+  }catch(e){}
+}
+const sfx = {
+  click(){ playTone(680, 0, .07, 'triangle', .12); playTone(940, .035, .07, 'sine', .08); },
+  door(){ playTone(320, 0, .1, 'sine', .1); playTone(520, .07, .14, 'triangle', .12); },
+  stamp(){ playTone(180, 0, .09, 'square', .09); playTone(760, .06, .16, 'triangle', .14); },
+  ok(){ [523,659,784,1046].forEach((f,i)=>playTone(f, i*.075, .24, 'triangle', .14)); },
+  err(){ playTone(260, 0, .14, 'sawtooth', .08); playTone(195, .1, .2, 'sawtooth', .07); },
+  fanfare(){ [523,659,784,1046,1318,1568].forEach((f,i)=>playTone(f, i*.085, .42, 'triangle', .15)); }
+};
+
+function stopVoice(){
+  if(curAudio){ try{ curAudio.pause(); curAudio.currentTime = 0; }catch(e){} curAudio = null; }
+  try{ if('speechSynthesis' in window) speechSynthesis.cancel(); }catch(e){}
+  if(activeSpk){ activeSpk.classList.remove('playing'); activeSpk = null; }
+}
+function speakAI(txt, btn){
+  if(muted || !txt) return;
+  try{
+    if('speechSynthesis' in window){
+      const u = new SpeechSynthesisUtterance(txt);
+      u.lang = 'tr-TR'; if(trVoice) u.voice = trVoice;
+      u.rate = 0.88; u.pitch = 1.06;
+      u.onend = u.onerror = () => { if(btn) btn.classList.remove('playing'); };
+      if(btn){ btn.classList.add('playing'); activeSpk = btn; }
+      speechSynthesis.speak(u);
+    }
+  }catch(e){ if(btn) btn.classList.remove('playing'); }
+}
+function playVoice(key, txt, btn=null){
+  stopVoice();
+  if(muted) return;
+  getAC();
+  if(!key){ speakAI(txt, btn); return; }
+  try{
+    const a = new Audio(`sesler/3/${key}.mp3`);
+    curAudio = a;
+    if(btn){ btn.classList.add('playing'); activeSpk = btn; }
+    let fbDone = false;
+    const fb = () => { if(fbDone) return; fbDone = true; curAudio = null; speakAI(txt, btn); };
+    a.onerror = fb;
+    a.onended = () => { if(btn) btn.classList.remove('playing'); curAudio = null; };
+    const p = a.play();
+    if(p && p.catch) p.catch(fb);
+  }catch(e){ speakAI(txt, btn); }
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('.spk');
+  if(!b) return;
+  e.stopPropagation();
+  playVoice(b.dataset.audio || '', b.dataset.text || '', b);
+});
+document.getElementById('muteBtn').addEventListener('click', () => {
+  muted = !muted;
+  if(muted) stopVoice();
+  const b = document.getElementById('muteBtn');
+  b.classList.toggle('muted', muted);
+  b.textContent = muted ? '🔇' : '🔊';
+});
+
+/* =========================================================
+   2. THREE.JS ARKA PLAN & 3D DÖNÜŞEN SARAY MAKETİ
+   ========================================================= */
+function initBgThree(){
+  if(!window.THREE) return;
+  try{
+    const c = document.getElementById('three-bg');
+    const r = new THREE.WebGLRenderer({ canvas:c, alpha:true, antialias:true });
+    r.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    r.setSize(window.innerWidth, window.innerHeight);
+    const sc = new THREE.Scene();
+    const cam = new THREE.PerspectiveCamera(45, window.innerWidth/window.innerHeight, 0.1, 100);
+    cam.position.z = 10;
+
+    const grp = new THREE.Group();
+    const cols = [0xF5BC38, 0x1D8A6B, 0x2294BA, 0xE0484F];
+    for(let i=0; i<14; i++){
+      const geo = i%2===0 ? new THREE.OctahedronGeometry(0.28, 0) : new THREE.TorusGeometry(0.26, 0.07, 8, 20);
+      const mat = new THREE.MeshBasicMaterial({ color:cols[i%4], transparent:true, opacity:0.2 });
+      const m = new THREE.Mesh(geo, mat);
+      m.position.set((Math.random()-0.5)*15, (Math.random()-0.5)*9, (Math.random()-0.5)*4 - 2);
+      m.userData = { spd: 0.005 + Math.random()*0.008, ph: Math.random()*6 };
+      grp.add(m);
+    }
+    sc.add(grp);
+    window.addEventListener('resize', () => {
+      cam.aspect = window.innerWidth/window.innerHeight;
+      cam.updateProjectionMatrix();
+      r.setSize(window.innerWidth, window.innerHeight);
+    });
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function anim(){
+      requestAnimationFrame(anim);
+      if(!reduce){
+        const t = Date.now()*0.001;
+        grp.children.forEach(m => {
+          m.rotation.x += m.userData.spd;
+          m.rotation.y += m.userData.spd;
+          m.position.y += Math.sin(t + m.userData.ph)*0.003;
+        });
+      }
+      r.render(sc, cam);
+    }
+    anim();
+  }catch(e){}
+}
+window.addEventListener('load', initBgThree);
+
+let palace3dReady = false, topkapiGrp, dolmaGrp, palaceRoot;
+function initThreePalace(){
+  if(palace3dReady || !window.THREE) return;
+  try{
+    const canvas = document.getElementById('three-palace');
+    const w = canvas.parentElement.clientWidth || 420;
+    const h = 310;
+    const renderer = new THREE.WebGLRenderer({ canvas, alpha:true, antialias:true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(w, h);
+
+    const scene = new THREE.Scene();
+    const cam = new THREE.PerspectiveCamera(42, w/h, 0.1, 60);
+    cam.position.set(0, 2.7, 7.2);
+    cam.lookAt(0, 0.4, 0);
+
+    scene.add(new THREE.AmbientLight(0xffffff, 0.85));
+    const sun = new THREE.DirectionalLight(0xfff1c9, 1.15);
+    sun.position.set(5, 8, 5);
+    scene.add(sun);
+
+    palaceRoot = new THREE.Group();
+    // Ortak Avlu / Rıhtım Tabanı
+    const base = new THREE.Mesh(
+      new THREE.BoxGeometry(5.6, 0.35, 3.2),
+      new THREE.MeshStandardMaterial({ color:0xE8D8B5, roughness:0.75 })
+    );
+    base.position.y = -0.7;
+    palaceRoot.add(base);
+
+    // 1) TOPKAPI GRUBU (Avlulu köşkler + Adalet Kulesi)
+    topkapiGrp = new THREE.Group();
+    const wallMat = new THREE.MeshStandardMaterial({ color:0xFFF2D6, roughness:0.6 });
+    const roofMat = new THREE.MeshStandardMaterial({ color:0x3C4C63, roughness:0.5 });
+    const redMat = new THREE.MeshStandardMaterial({ color:0xD9434E, roughness:0.5 });
+    // Köşk 1 & 2
+    const k1 = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.9, 1.2), wallMat);
+    k1.position.set(-1.3, -0.05, 0.3); topkapiGrp.add(k1);
+    const d1 = new THREE.Mesh(new THREE.SphereGeometry(0.68, 20, 12, 0, Math.PI*2, 0, Math.PI/2), roofMat);
+    d1.position.set(-1.3, 0.4, 0.3); topkapiGrp.add(d1);
+
+    const k2 = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.85, 1.1), wallMat);
+    k2.position.set(1.25, -0.08, 0.35); topkapiGrp.add(k2);
+    const d2 = new THREE.Mesh(new THREE.SphereGeometry(0.62, 20, 12, 0, Math.PI*2, 0, Math.PI/2), roofMat);
+    d2.position.set(1.25, 0.34, 0.35); topkapiGrp.add(d2);
+
+    // Adalet Kulesi
+    const tower = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.36, 1.9, 16), wallMat);
+    tower.position.set(0, 0.45, -0.35); topkapiGrp.add(tower);
+    const cone = new THREE.Mesh(new THREE.ConeGeometry(0.42, 1.15, 16), redMat);
+    cone.position.set(0, 1.95, -0.35); topkapiGrp.add(cone);
+
+    // Avlu ağaçları
+    [-0.1, -1.9, 1.9].forEach(x => {
+      const tr = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.9, 10), new THREE.MeshStandardMaterial({ color:0x1D8A6B }));
+      tr.position.set(x, 0.05, 0.95); topkapiGrp.add(tr);
+    });
+    palaceRoot.add(topkapiGrp);
+
+    // 2) DOLMABAHÇE GRUBU (Simetrik tek parça Batı cepheli saray + Kristal kubbe)
+    dolmaGrp = new THREE.Group();
+    const marbleMat = new THREE.MeshStandardMaterial({ color:0xFFFFFF, roughness:0.35, metalness:0.1 });
+    const goldMat = new THREE.MeshStandardMaterial({ color:0xF5BC38, roughness:0.3, metalness:0.6 });
+    const mainBlock = new THREE.Mesh(new THREE.BoxGeometry(4.5, 1.15, 1.35), marbleMat);
+    mainBlock.position.set(0, 0.08, 0); dolmaGrp.add(mainBlock);
+
+    const centerHall = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.65, 1.65), marbleMat);
+    centerHall.position.set(0, 0.32, 0); dolmaGrp.add(centerHall);
+
+    const centerRoof = new THREE.Mesh(new THREE.BoxGeometry(1.72, 0.22, 1.75), goldMat);
+    centerRoof.position.set(0, 1.22, 0); dolmaGrp.add(centerRoof);
+
+    // Simetrik sütunlar
+    for(let sx=-1.8; sx<=1.8; sx+=0.6){
+      const col = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 1.1, 10), goldMat);
+      col.position.set(sx, 0.06, 0.72); dolmaGrp.add(col);
+    }
+    // Parlayan Kristal Avize küresi (sembolik)
+    const crystal = new THREE.Mesh(new THREE.OctahedronGeometry(0.32, 0), new THREE.MeshStandardMaterial({ color:0x7AE7FF, emissive:0x2294BA, emissiveIntensity:0.5 }));
+    crystal.position.set(0, 1.72, 0); dolmaGrp.add(crystal);
+
+    dolmaGrp.scale.set(0.01, 0.01, 0.01);
+    palaceRoot.add(dolmaGrp);
+
+    scene.add(palaceRoot);
+
+    let drag = false, px = 0;
+    canvas.addEventListener('pointerdown', e => { drag = true; px = e.clientX; });
+    window.addEventListener('pointerup', () => drag = false);
+    window.addEventListener('pointermove', e => {
+      if(!drag) return;
+      palaceRoot.rotation.y += (e.clientX - px) * 0.014;
+      px = e.clientX;
+    });
+
+    document.getElementById('morphSlider').addEventListener('input', e => {
+      const v = +e.target.value / 100;
+      const s1 = Math.max(0.001, 1 - v);
+      const s2 = Math.max(0.001, v);
+      topkapiGrp.scale.set(s1, s1, s1);
+      dolmaGrp.scale.set(s2, s2, s2);
+      document.getElementById('morphDesc').textContent = v < 0.5
+        ? '🏰 Topkapı (1478): Avlular, köşkler ve Adalet Kulesiyle klasik Osmanlı düzeni.'
+        : '✨ Dolmabahçe (1856): Batı mimarisi etkisiyle tek parça simetrik Boğaz sarayı.';
+    });
+
+    function animPal(){
+      requestAnimationFrame(animPal);
+      if(!drag) palaceRoot.rotation.y += 0.0045;
+      renderer.render(scene, cam);
+    }
+    animPal();
+    palace3dReady = true;
+  }catch(e){}
+}
+
+/* =========================================================
+   3. SKOR, KONFETİ VE EKRAN GEÇİŞLERİ
+   ========================================================= */
+let score = 0;
+const stageDone = {1:false, 2:false, 3:false, 4:false, 5:false};
+let curStage = 0;
+
+function addScore(pts){
+  score += pts;
+  document.getElementById('scoreVal').textContent = score;
+  const p = document.getElementById('scorePill');
+  p.classList.remove('bump'); void p.offsetWidth; p.classList.add('bump');
+}
+
+function showScreen(id){
+  stopVoice();
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({ top:0, behavior:'smooth' });
+
+  const m = id.match(/sc-(\d)/);
+  curStage = m ? +m[1] : 0;
+  document.querySelectorAll('.st-dot').forEach(d => {
+    const n = +d.dataset.s;
+    d.classList.toggle('active', n === curStage);
+    d.classList.toggle('done', !!stageDone[n]);
+  });
+
+  if(id === 'sc-1') initStage1();
+  if(id === 'sc-2') initStage2();
+  if(id === 'sc-3'){ initStage3(); setTimeout(initThreePalace, 80); }
+  if(id === 'sc-4') initStage4();
+  if(id === 'sc-5') initStage5();
+  if(id === 'sc-final') initFinal();
+}
+
+function setFB(id, type, html, audioKey='', txt=''){
+  const el = document.getElementById(id);
+  el.className = `fb-strip show ${type}`;
+  el.innerHTML = `<span>${html}</span>`;
+  if(txt) playVoice(audioKey, txt);
+}
+
+function confetti(n=55){
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const layer = document.getElementById('confetti-layer');
+  const cols = ['#F5BC38','#1D8A6B','#E0484F','#2294BA','#7864E6','#FFF8EB'];
+  for(let i=0;i<n;i++){
+    const d = document.createElement('div');
+    d.className = 'cf';
+    d.style.left = Math.random()*100 + 'vw';
+    d.style.background = cols[i % cols.length];
+    d.style.setProperty('--d', (1.7 + Math.random()*1.5) + 's');
+    d.style.setProperty('--x', (Math.random()*220 - 110) + 'px');
+    d.style.setProperty('--r', (Math.random()*720 - 360) + 'deg');
+    d.style.animationDelay = (Math.random()*0.35) + 's';
+    layer.appendChild(d);
+    setTimeout(() => d.remove(), 3600);
+  }
+}
+
+document.getElementById('startBtn').addEventListener('click', () => { sfx.click(); showScreen('sc-1'); });
+document.getElementById('homeBtn').addEventListener('click', () => { sfx.click(); showScreen('sc-intro'); });
+
+/* =========================================================
+   4. AŞAMA 1 — SARAY KAPILARI TURU + SÜRÜKLE/DOKUN EŞYA YERLEŞTİRME
+   ========================================================= */
+const PALACES_S1 = [
+  {
+    id:'topkapi', name:'Topkapı Sarayı', color:'#E0484F', img:'gorseller/3/topkapi.jpg',
+    info:'Osmanlı devlet aklının 400 yıllık yönetim merkezi! Divan toplantıları burada yapılırdı.',
+    item:'📜 Divan Defteri', possessive:"Topkapı'nın Divan Defteri", audio:'a1_topkapi'
+  },
+  {
+    id:'dolmabahce', name:'Dolmabahçe Sarayı', color:'#2294BA', img:'gorseller/3/dolmabahce.jpg',
+    info:'Batı mimarisi etkisiyle Boğaz kıyısında yapıldı. Dev kristal avizesiyle ünlüdür.',
+    item:'💎 Kristal Avize', possessive:"Dolmabahçe'nin Kristal Avizesi", audio:'a1_dolmabahce'
+  },
+  {
+    id:'yildiz', name:'Yıldız Sarayı', color:'#1D8A6B', img:'gorseller/3/yildiz.jpg',
+    info:'Geniş yeşil koru içinde doğayla iç içe köşklerden ve çini porselen atölyesinden oluşur.',
+    item:'🏺 Yıldız Porseleni', possessive:"Yıldız'ın Porseleni", audio:'a1_yildiz'
+  },
+  {
+    id:'beylerbeyi', name:'Beylerbeyi Sarayı', color:'#7864E6', img:'gorseller/3/beylerbeyi.jpg',
+    info:'Anadolu yakasında Boğaz kıyısındaki zarif yazlık saray ve devlet konukevidir.',
+    item:'⛵ Yazlık Boğaz Kayığı', possessive:"Beylerbeyi'nin Boğaz Kayığı", audio:'a1_beylerbeyi'
+  }
+];
+let openedDoors = new Set();
+let packedDoors = new Set();
+let selectedPackId = null;
+let shuffledPackOrder = [];
+
+function initStage1(){
+  if(!shuffledPackOrder.length) shuffledPackOrder = shuffle(PALACES_S1.map(p => p.id));
+  renderStage1();
+}
+
+function renderStage1(){
+  const allOpen = openedDoors.size === PALACES_S1.length;
+  const grid = document.getElementById('doorsGrid');
+  grid.innerHTML = PALACES_S1.map(p => {
+    const isOpen = openedDoors.has(p.id);
+    const isPacked = packedDoors.has(p.id);
+    return `
+      <div class="door-card ${isOpen?'opened':''}" data-pid="${p.id}">
+        <div class="door-photo-wrap clk" data-open="${p.id}">
+          <img src="${p.img}" alt="${p.name}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="art-fb" style="display:none;background:${p.color}"><b>🏰 ${p.name}</b></div>
+          <div class="door-curtain" style="background:${p.color}">
+            <span style="font-size:38px">🚪</span>
+            <span>${p.name}</span>
+            <span style="font-size:12px;background:#fff;color:var(--ink);padding:3px 10px;border-radius:999px;border:2px solid var(--ink)">Kapıyı Aç!</span>
+          </div>
+        </div>
+        <div class="door-body">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
+            <strong class="fd" style="font-size:15.5px">${p.name}</strong>
+            ${isOpen ? `<button class="spk sm" data-audio="${p.audio}" data-text="${p.name}. ${p.info}" aria-label="Sarayı dinle">🔊</button>` : ''}
+          </div>
+          <p style="font-size:13px;line-height:1.4;color:var(--muted);flex:1">${isOpen ? p.info : 'Önce yukarıdaki kapıya dokunup bu sarayı tanı!'}</p>
+          <div class="door-dropzone ${selectedPackId && !isPacked && allOpen ? 'highlight':''} ${isPacked?'packed':''}" data-drop="${p.id}">
+            ${isPacked ? `✅ ${p.possessive}` : (allOpen ? '👇 Eşyayı buraya bırak' : '🔒 Kapıyı aç')}
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  // Kapı açma olayları
+  grid.querySelectorAll('[data-open]').forEach(el => {
+    el.addEventListener('click', () => {
+      const pid = el.dataset.open;
+      if(openedDoors.has(pid)) return;
+      openedDoors.add(pid);
+      sfx.door();
+      addScore(10);
+      const p = PALACES_S1.find(x => x.id === pid);
+      playVoice(p.audio, `${p.name}. ${p.info}`);
+      renderStage1();
+    });
+  });
+
+  // Dropzone tıklama ve sürükle-bırak
+  grid.querySelectorAll('[data-drop]').forEach(dz => {
+    dz.addEventListener('dragover', e => e.preventDefault());
+    dz.addEventListener('drop', e => {
+      e.preventDefault();
+      if(selectedPackId) tryPack(selectedPackId, dz.dataset.drop, dz);
+    });
+    dz.addEventListener('click', () => {
+      if(!allOpen || packedDoors.has(dz.dataset.drop)) return;
+      if(!selectedPackId){
+        setFB('fb1', 'info', '👇 Önce aşağıdaki mor tepsiden bir eşya seç, sonra sarayın kutusuna dokun!', '', 'Önce aşağıdan bir eşya seç.');
+        return;
+      }
+      tryPack(selectedPackId, dz.dataset.drop, dz);
+    });
+  });
+
+  // Tepsi
+  document.getElementById('trayTitle1').textContent = allOpen
+    ? `🎒 Harika! Şimdi eşyaları ait oldukları saraya yerleştir (${packedDoors.size} / 4)`
+    : `🔒 Önce 4 saray kapısını açıp dinle (${openedDoors.size} / 4)`;
+
+  const tray = document.getElementById('packTray');
+  tray.innerHTML = shuffledPackOrder.map(id => {
+    const p = PALACES_S1.find(x => x.id === id);
+    return `
+      <div class="pack-chip ${!allOpen?'off':''} ${packedDoors.has(id)?'packed':''} ${selectedPackId===id?'selected':''}" data-chip="${id}" draggable="true" role="button" tabindex="0">
+        <span>${p.item}</span>
+        <button class="spk sm" data-audio="a1_item_${id}" data-text="${p.item}" aria-label="Eşyayı dinle">🔊</button>
+      </div>
+    `;
+  }).join('');
+
+  tray.querySelectorAll('.pack-chip').forEach(ch => {
+    ch.addEventListener('click', e => {
+      if(e.target.closest('.spk') || !allOpen) return;
+      sfx.click();
+      selectedPackId = ch.dataset.chip;
+      renderStage1();
+    });
+    ch.addEventListener('dragstart', e => {
+      selectedPackId = ch.dataset.chip;
+      e.dataTransfer.setData('text/plain', selectedPackId);
+    });
+  });
+}
+
+function tryPack(itemId, palaceId, el){
+  if(itemId === palaceId){
+    sfx.ok();
+    addScore(15);
+    packedDoors.add(palaceId);
+    const p = PALACES_S1.find(x => x.id === palaceId);
+    selectedPackId = null;
+    renderStage1();
+    if(packedDoors.size === PALACES_S1.length){
+      stageDone[1] = true;
+      confetti(60);
+      setFB('fb1', 'ok',
+        '🎉 Harika! 4 sarayı da tanıdın ve iyelik ekli tamlamaları yerleştirdin! <button class="tbtn tbtn-green tbtn-sm" id="goS2">2. Göreve Geç ▶</button>',
+        'a1_tamam', 'Harika! Dört sarayı da tanıdın ve eşyaları doğru yerleştirdin. İkinci göreve geçebilirsin!');
+      document.getElementById('goS2').addEventListener('click', () => { sfx.click(); showScreen('sc-2'); });
+    } else {
+      setFB('fb1', 'ok', `✅ Doğru! "${p.possessive}" yerine yerleşti!`, '', `Doğru! ${p.possessive}.`);
+    }
+  } else {
+    sfx.err();
+    el.classList.add('shake');
+    setTimeout(() => el.classList.remove('shake'), 400);
+    setFB('fb1', 'err', '❌ Bu eşya başka bir saraya ait! Sarayların kısa bilgilerine tekrar göz at.', 'tekrar_dene', 'Tekrar dene! Bu eşya hangi sarayın özelliğine uyuyor?');
+  }
+}
+
+/* =========================================================
+   5. AŞAMA 2 — SARAY SİNEMASI & DİVAN KÂTİBİ (YAPIM EKLERİ)
+   ========================================================= */
+const POSTCARDS = [
+  { title:'Topkapı · Devletin Kalbi', txt:'Divan-ı Hümayun burada toplanır; kâtipler, mimarlar ve devlet yöneticileri imparatorluğu yönetirdi.' },
+  { title:'Dolmabahçe · Boğaz’da Yeni Dönem', txt:'19. yüzyılda devlet yönetimi Batı mimarisiyle yapılan görkemli Dolmabahçe Sarayı’na taşındı.' },
+  { title:'Yıldız · Koru İçinde Yönetim', txt:'Yıldız Sarayı yüksek tepedeki ağaçlık bahçesi, marangozhanesi ve porselen atölyesiyle öne çıkar.' },
+  { title:'Beylerbeyi · Anadolu Yakasının İncisi', txt:'Boğaz’ın Anadolu kıyısındaki Beylerbeyi Sarayı yabancı devlet konuklarını ağırlardı.' }
+];
+let pcIdx = 0, vidInit = false;
+
+const FORGE_TASKS = [
+  { clue:'Sarayda kitapların düzenli saklandığı oda nasıl adlandırılır?', root:'kitap', suf:'-lık', result:'kitaplık', audio:'a2_f1' },
+  { clue:'Dolmabahçe’nin ünlü saatlerini onaran ve kuran usta kimdir?', root:'saat', suf:'-çi', result:'saatçi', audio:'a2_f2' },
+  { clue:'Yıldız Sarayı atölyesinde eşsiz porselenler yapan kişi kimdir?', root:'sanat', suf:'-çı', result:'sanatçı', audio:'a2_f3' },
+  { clue:'Boğaz’da saray kayıklarını güvenle kullanan görevli kimdir?', root:'deniz', suf:'-ci', result:'denizci', audio:'a2_f4' }
+];
+let forgeIdx = 0, pickedRoot = null, pickedSuf = null;
+let rootBankOrder = [], sufBankOrder = [];
+
+function initStage2(){
+  if(!vidInit){
+    vidInit = true;
+    const v = document.getElementById('palaceVideo');
+    const fb = document.getElementById('postcardFb');
+    const showFb = () => { v.style.display='none'; fb.classList.add('active'); renderPostcard(); };
+    v.addEventListener('error', showFb, true);
+    const s = v.querySelector('source'); if(s) s.addEventListener('error', showFb);
+    setTimeout(() => { if(v.networkState === 3 || (v.readyState === 0 && v.error)) showFb(); }, 1100);
+  }
+  renderPostcard();
+  if(!rootBankOrder.length){
+    rootBankOrder = shuffle(['kitap', 'saat', 'sanat', 'deniz']);
+    sufBankOrder = shuffle(['-lık', '-çi', '-çı', '-ci']);
+  }
+  renderForge();
+}
+
+function renderPostcard(){
+  const p = POSTCARDS[pcIdx];
+  document.getElementById('pcBody').innerHTML = `<strong class="fd" style="color:var(--gold);font-size:17px;display:block;margin-bottom:6px">${p.title}</strong><p style="font-size:14px;line-height:1.5">${p.txt}</p>`;
+  document.getElementById('pcNum').textContent = `${pcIdx+1} / ${POSTCARDS.length}`;
+  const b = document.getElementById('pcTts');
+  b.dataset.audio = `a2_kart${pcIdx+1}`;
+  b.dataset.text = `${p.title}. ${p.txt}`;
+}
+document.getElementById('pcPrev').addEventListener('click', () => { sfx.click(); pcIdx = (pcIdx - 1 + POSTCARDS.length)%POSTCARDS.length; renderPostcard(); });
+document.getElementById('pcNext').addEventListener('click', () => { sfx.click(); pcIdx = (pcIdx + 1)%POSTCARDS.length; renderPostcard(); });
+
+function renderForge(){
+  const t = FORGE_TASKS[forgeIdx];
+  document.getElementById('forgeCounter').textContent = `FERMAN ${forgeIdx+1} / ${FORGE_TASKS.length}`;
+  document.getElementById('forgeClue').textContent = t.clue;
+  const tb = document.getElementById('forgeTts');
+  tb.dataset.audio = t.audio;
+  tb.dataset.text = t.clue;
+
+  const sr = document.getElementById('slotRoot');
+  sr.textContent = pickedRoot || 'Kök Seç';
+  sr.classList.toggle('filled', !!pickedRoot);
+
+  const ss = document.getElementById('slotSuf');
+  ss.textContent = pickedSuf || 'Ek Seç';
+  ss.classList.toggle('suf-filled', !!pickedSuf);
+
+  document.getElementById('rootBank').innerHTML = rootBankOrder.map(r => `
+    <button class="pebble ${pickedRoot===r?'picked':''}" data-r="${r}">${r}</button>
+  `).join('');
+  document.getElementById('sufBank').innerHTML = sufBankOrder.map(s => `
+    <button class="pebble ${pickedSuf===s?'picked':''}" data-s="${s}">${s}</button>
+  `).join('');
+
+  document.querySelectorAll('#rootBank .pebble').forEach(b => b.addEventListener('click', () => {
+    sfx.click(); pickedRoot = b.dataset.r; renderForge();
+  }));
+  document.querySelectorAll('#sufBank .pebble').forEach(b => b.addEventListener('click', () => {
+    sfx.click(); pickedSuf = b.dataset.s; renderForge();
+  }));
+}
+
+document.getElementById('pressLeverBtn').addEventListener('click', () => {
+  if(!pickedRoot || !pickedSuf){
+    setFB('fb2', 'info', '👆 Önce bir Kök Sözcük, ardından bir Yapım Eki seçip Mühürle butonuna bas!', '', 'Önce bir kök ve bir yapım eki seç.');
+    return;
+  }
+  const t = FORGE_TASKS[forgeIdx];
+  if(pickedRoot === t.root && pickedSuf === t.suf){
+    sfx.stamp();
+    addScore(20);
+    if(forgeIdx < FORGE_TASKS.length - 1){
+      setFB('fb2', 'ok', `📜 Mühür basıldı! <b>${t.root} + ${t.suf} = ${t.result}</b>! Sıradaki ferman geliyor...`, '', `Harika! ${t.result}.`);
+      forgeIdx++;
+      pickedRoot = null; pickedSuf = null;
+      setTimeout(() => { if(curStage === 2){ renderForge(); document.getElementById('fb2').className='fb-strip'; } }, 1700);
+    } else {
+      stageDone[2] = true;
+      confetti(60);
+      setFB('fb2', 'ok',
+        `🎉 Tüm saray sözcüklerini (${t.result} dahil) başarıyla ürettin! <button class="tbtn tbtn-green tbtn-sm" id="goS3">3. Göreve Geç ▶</button>`,
+        'a2_tamam', 'Harika kâtip! Yapım ekleriyle tüm saray sözcüklerini doğru ürettin. Üçüncü göreve geçebilirsin!');
+      document.getElementById('goS3').addEventListener('click', () => { sfx.click(); showScreen('sc-3'); });
+    }
+  } else {
+    sfx.err();
+    setFB('fb2', 'err', `❌ "${pickedRoot}${pickedSuf.replace('-','')}" olmadı! Hem doğru kökü hem de ses uyumuna (sert/yumuşak ünsüz) uygun eki seç!`, 'tekrar_dene', 'Tekrar dene! Doğru kök ve ses uyumuna uygun yapım ekini seç.');
+  }
+});
+
+/* =========================================================
+   6. AŞAMA 3 — 3D MİMARİ DÖNÜŞÜM + KARŞILAŞTIRMA BANDI
+   ========================================================= */
+const BP_CARDS = [
+  { id:0, text:'Avlular ve ayrı köşklerden oluşan klasik düzen', bin:'classic', img:'gorseller/3/topkapi.jpg', short:'Avlulu düzen' },
+  { id:1, text:'Batı mimarisi etkisiyle tek parça simetrik bina', bin:'west', img:'gorseller/3/dolmabahce.jpg', short:'Simetrik cephe' },
+  { id:2, text:'400 yıl boyunca Divan-ı Hümayun devlet merkezi', bin:'classic', img:'gorseller/3/topkapi.jpg', short:'Divan merkezi' },
+  { id:3, text:'Boğaz kıyısında dev kristal avizeli tören salonu', bin:'west', img:'gorseller/3/avize.jpg', short:'Kristal avize' },
+  { id:4, text:'Adalet Kulesi ile şehirden yükselen yönetim simgesi', bin:'classic', img:'gorseller/3/topkapi.jpg', short:'Adalet Kulesi' },
+  { id:5, text:'Anadolu yakasındaki yazlık konuk sarayı Beylerbeyi', bin:'west', img:'gorseller/3/beylerbeyi.jpg', short:'Beylerbeyi yazlığı' }
+];
+let sortQueue = [], sortedClassic = [], sortedWest = [];
+
+function initStage3(){
+  if(!sortQueue.length && !stageDone[3]){
+    sortQueue = shuffle(BP_CARDS);
+  }
+  renderStage3();
+}
+
+function renderStage3(){
+  const doneCnt = sortedClassic.length + sortedWest.length;
+  document.getElementById('sortCount').textContent = `${doneCnt} / ${BP_CARDS.length}`;
+  document.getElementById('listClassic').innerHTML = sortedClassic.map(s => `<span class="sorted-tag">✅ ${s}</span>`).join('');
+  document.getElementById('listWest').innerHTML = sortedWest.map(s => `<span class="sorted-tag">✅ ${s}</span>`).join('');
+
+  const box = document.getElementById('activeBp');
+  if(sortQueue.length === 0){
+    box.innerHTML = `<strong class="fd" style="font-size:18px;color:var(--emerald)">🎉 Tüm mimari özellikler doğru dönemlere ayrıldı!</strong>`;
+    return;
+  }
+  const cur = sortQueue[0];
+  box.innerHTML = `
+    <div class="bp-photo">
+      <img src="${cur.img}" alt="${cur.short}" onerror="this.style.display='none';this.parentElement.innerHTML='<div style=\\'display:grid;place-items:center;height:100%;font-size:32px;color:#fff\\'>🏛️</div>'">
+    </div>
+    <div style="flex:1">
+      <small class="fd" style="color:var(--azure)">MİMARİ KART (${doneCnt+1}/${BP_CARDS.length})</small>
+      <p style="font-size:16px;font-weight:700;line-height:1.35;margin-top:4px">${cur.text}</p>
+    </div>
+    <button class="spk sm" data-audio="a3_bp${cur.id+1}" data-text="${cur.text}" aria-label="Kartı dinle">🔊</button>
+  `;
+}
+
+function sortCard(targetBin){
+  if(!sortQueue.length) return;
+  const cur = sortQueue[0];
+  if(cur.bin === targetBin){
+    sfx.ok();
+    addScore(15);
+    if(targetBin === 'classic') sortedClassic.push(cur.short); else sortedWest.push(cur.short);
+    sortQueue.shift();
+    // 3D sarayı seçilen döneme kaydırarak görsel ödül ver
+    const sl = document.getElementById('morphSlider');
+    sl.value = targetBin === 'classic' ? 0 : 100;
+    sl.dispatchEvent(new Event('input'));
+    renderStage3();
+
+    if(sortQueue.length === 0){
+      stageDone[3] = true;
+      confetti(65);
+      setFB('fb3', 'ok',
+        '🏛️ Müthiş! Klasik dönem ile Batı etkili saray dönüşümünü tamamen ayırdın! <button class="tbtn tbtn-green tbtn-sm" id="goS4">4. Göreve Geç ▶</button>',
+        'a3_tamam', 'Müthiş! Klasik Osmanlı sarayları ile Batı etkili saraylar arasındaki dönüşümü harika ayırdın. Dördüncü göreve geçebilirsin!');
+      document.getElementById('goS4').addEventListener('click', () => { sfx.click(); showScreen('sc-4'); });
+    } else {
+      setFB('fb3', 'ok', `✅ Doğru klasör! "${cur.short}" eklendi.`, '', `Doğru! ${cur.short}.`);
+    }
+  } else {
+    sfx.err();
+    setFB('fb3', 'err', '💡 İpucu: Topkapı avlulu ve klasik; Dolmabahçe, Yıldız ve Beylerbeyi ise Batı etkili dönem saraylarıdır!', 'tekrar_dene', 'Tekrar dene! Bu özellik hangi döneme ait?');
+  }
+}
+document.getElementById('binClassic').addEventListener('click', () => sortCard('classic'));
+document.getElementById('binWest').addEventListener('click', () => sortCard('west'));
+
+/* =========================================================
+   7. AŞAMA 4 — POSTA KUŞU & NOKTALAMA PULLARI
+   ========================================================= */
+const LETTERS = [
+  {
+    title:'Mektup 1 / 4 · Topkapı Sarayı', img:'gorseller/3/topkapi.jpg',
+    before:"Topkapı Sarayı'nda asırlarca devlet işleri görüşülür", after:'',
+    correct:'.', explain:'Tamamlanmış düz bir bilgi cümlesinin sonuna NOKTA (.) konur.',
+    full:"Topkapı Sarayı'nda asırlarca devlet işleri görüşülür.", audio:'a4_m1'
+  },
+  {
+    title:'Mektup 2 / 4 · Dolmabahçe Sarayı', img:'gorseller/3/dolmabahce.jpg',
+    before:"Dolmabahçe Sarayı'nın dev kristal avizesini gördün mü", after:'',
+    correct:'?', explain:'Soru anlamı taşıyan cümlelerin sonuna SORU İŞARETİ (?) konur.',
+    full:"Dolmabahçe Sarayı'nın dev kristal avizesini gördün mü?", audio:'a4_m2'
+  },
+  {
+    title:'Mektup 3 / 4 · Yıldız Sarayı', img:'gorseller/3/yildiz.jpg',
+    before:"Yıldız Sarayı'nın korusunda ağaçlar", after:" çiçekler ve zarif köşkler vardır.",
+    correct:',', explain:'Sıralanan eş görevli sözcüklerin arasına VİRGÜL (,) konur.',
+    full:"Yıldız Sarayı'nın korusunda ağaçlar, çiçekler ve zarif köşkler vardır.", audio:'a4_m3'
+  },
+  {
+    title:'Mektup 4 / 4 · Beylerbeyi Sarayı', img:'gorseller/3/beylerbeyi.jpg',
+    before:"Yaşasın, Boğaz kıyısındaki Beylerbeyi Sarayı'na vardık", after:'',
+    correct:'!', explain:'Sevinç ve heyecan bildiren cümlelerin sonuna ÜNLEM (!) konur.',
+    full:"Yaşasın, Boğaz kıyısındaki Beylerbeyi Sarayı'na vardık!", audio:'a4_m4'
+  }
+];
+const STAMPS = [
+  { sym:'.', name:'Nokta' },
+  { sym:'?', name:'Soru' },
+  { sym:',', name:'Virgül' },
+  { sym:'!', name:'Ünlem' }
+];
+let letIdx = 0, selectedStamp = null, stampOrder = [];
+
+function initStage4(){
+  stampOrder = shuffle(STAMPS);
+  renderLetter();
+}
+
+function renderLetter(){
+  const L = LETTERS[letIdx];
+  const img = document.getElementById('pigeonImg');
+  img.style.display = 'block';
+  img.nextElementSibling.style.display = 'none';
+  img.src = L.img;
+  document.getElementById('pigeonTitle').textContent = L.title;
+  document.getElementById('pigeonFbTitle').textContent = L.title;
+  const tb = document.getElementById('pigeonTts');
+  tb.dataset.audio = L.audio;
+  tb.dataset.text = L.full;
+
+  document.getElementById('letterSentence').innerHTML = `
+    ${L.before}<button class="punc-hole ${selectedStamp?'active-hole':''}" id="puncHole" aria-label="Noktalama boşluğu">${selectedStamp || '?'}</button>${L.after}
+  `;
+
+  document.getElementById('puncHole').addEventListener('click', () => {
+    if(!selectedStamp){
+      setFB('fb4', 'info', '👇 Önce aşağıdan bir noktalama pulu seç!', '', 'Önce aşağıdan bir pul seç.');
+      return;
+    }
+    applyStamp(selectedStamp);
+  });
+
+  const tray = document.getElementById('stampTray');
+  tray.innerHTML = stampOrder.map(st => `
+    <button class="p-stamp ${selectedStamp===st.sym?'selected':''}" data-sym="${st.sym}">
+      <span>${st.sym}</span><small>${st.name}</small>
+    </button>
+  `).join('');
+
+  tray.querySelectorAll('.p-stamp').forEach(btn => btn.addEventListener('click', () => {
+    sfx.click();
+    const sym = btn.dataset.sym;
+    // Tek tıkla doğrudan basma kolaylığı da sağla: zaten seçiliyse bas, değilse seç ve önizle -> hatta doğrudan basmak çocuklar için çok akıcı!
+    applyStamp(sym);
+  }));
+}
+
+function applyStamp(sym){
+  const L = LETTERS[letIdx];
+  const hole = document.getElementById('puncHole');
+  if(sym === L.correct){
+    sfx.stamp();
+    addScore(20);
+    hole.textContent = sym;
+    hole.classList.add('filled');
+    if(letIdx < LETTERS.length - 1){
+      setFB('fb4', 'ok', `🕊️ Posta kuşu yola çıktı! ${L.explain}`, '', `Harika! ${L.explain}`);
+      letIdx++;
+      stampOrder = shuffle(STAMPS);
+      setTimeout(() => { if(curStage === 4){ renderLetter(); document.getElementById('fb4').className='fb-strip'; } }, 2100);
+    } else {
+      stageDone[4] = true;
+      confetti(65);
+      setFB('fb4', 'ok',
+        '📮 Süper! 4 saray mektubunun tüm noktalama pulları basıldı! <button class="tbtn tbtn-green tbtn-sm" id="goS5">Final Atölyesine Geç ▶</button>',
+        'a4_tamam', 'Süper! Dört saray mektubunun da noktalama işaretlerini doğru bastın. Şimdi kendi sarayını tasarlamaya geçebilirsin!');
+      document.getElementById('goS5').addEventListener('click', () => { sfx.click(); showScreen('sc-5'); });
+    }
+  } else {
+    sfx.err();
+    hole.classList.add('shake');
+    setTimeout(() => hole.classList.remove('shake'), 400);
+    setFB('fb4', 'err', '❌ Bu pul o cümleye uymadı! Cümlenin anlamını (soru mu, heyecan mı, sıralama mı, düz bilgi mi) tekrar dinle!', 'tekrar_dene', 'Tekrar dene! Cümlenin anlamına dikkat et.');
+  }
+}
+
+/* =========================================================
+   8. AŞAMA 5 — KENDİ SARAYINI TASARLA (YARATICI ÜRETİM)
+   ========================================================= */
+const WALL_COLORS = ['#FFF4DC', '#FFD7D9', '#D2F1FA', '#C9F2E4', '#E7E2FF', '#FFE6A8'];
+let myPalace = { roof:'topkapi', wall:'#FFF4DC', garden:'lale', adj:'görkemli', name:'' };
+
+function initStage5(){
+  const sw = document.getElementById('wallSwatches');
+  sw.innerHTML = WALL_COLORS.map(c => `<button class="sw-btn ${myPalace.wall===c?'on':''}" style="background:${c}" data-c="${c}" aria-label="Renk seç"></button>`).join('');
+  sw.querySelectorAll('.sw-btn').forEach(b => b.addEventListener('click', () => {
+    sfx.click(); myPalace.wall = b.dataset.c;
+    sw.querySelectorAll('.sw-btn').forEach(x => x.classList.toggle('on', x===b));
+    drawCustomPalace();
+  }));
+  drawCustomPalace();
+}
+
+document.querySelectorAll('#roofBtns .st-btn').forEach(b => b.addEventListener('click', () => {
+  sfx.click(); myPalace.roof = b.dataset.roof;
+  document.querySelectorAll('#roofBtns .st-btn').forEach(x => x.classList.toggle('on', x===b));
+  drawCustomPalace();
+}));
+document.querySelectorAll('#gardenBtns .st-btn').forEach(b => b.addEventListener('click', () => {
+  sfx.click(); myPalace.garden = b.dataset.garden;
+  document.querySelectorAll('#gardenBtns .st-btn').forEach(x => x.classList.toggle('on', x===b));
+  drawCustomPalace();
+}));
+document.querySelectorAll('#adjDesignBtns .st-btn').forEach(b => b.addEventListener('click', () => {
+  sfx.click(); myPalace.adj = b.dataset.adj;
+  document.querySelectorAll('#adjDesignBtns .st-btn').forEach(x => x.classList.toggle('on', x===b));
+  drawCustomPalace();
+}));
+document.getElementById('palaceNameInput').addEventListener('input', e => {
+  myPalace.name = e.target.value.trim();
+  drawCustomPalace();
+});
+
+function drawCustomPalace(){
+  document.getElementById('pWall').setAttribute('fill', myPalace.wall);
+  const title = (myPalace.name || 'HAYAL SARAYIM').toLocaleUpperCase('tr-TR');
+  document.getElementById('pSignText').textContent = title;
+
+  const roofG = document.getElementById('pRoofGroup');
+  if(myPalace.roof === 'topkapi'){
+    roofG.innerHTML = `
+      <path d="M168 156 Q220 100 272 156 Z" fill="#465975" stroke="#1B2438" stroke-width="4"/>
+      <path d="M368 156 Q420 100 472 156 Z" fill="#465975" stroke="#1B2438" stroke-width="4"/>
+      <rect x="296" y="76" width="48" height="68" fill="#FFF8EB" stroke="#1B2438" stroke-width="4"/>
+      <polygon points="320,22 350,80 290,80" fill="#E0484F" stroke="#1B2438" stroke-width="4"/>
+    `;
+  } else if(myPalace.roof === 'dolmabahce'){
+    roofG.innerHTML = `
+      <rect x="142" y="140" width="356" height="18" rx="6" fill="#F5BC38" stroke="#1B2438" stroke-width="4"/>
+      <path d="M244 140 Q320 58 396 140 Z" fill="#2294BA" stroke="#1B2438" stroke-width="4"/>
+      <circle cx="320" cy="64" r="10" fill="#F5BC38" stroke="#1B2438" stroke-width="3"/>
+    `;
+  } else {
+    roofG.innerHTML = `
+      <polygon points="130,158 320,76 510,158" fill="#1D8A6B" stroke="#1B2438" stroke-width="4"/>
+      <circle cx="90" cy="210" r="36" fill="#1D8A6B" stroke="#1B2438" stroke-width="3"/>
+      <rect x="84" y="242" width="12" height="44" fill="#8C5B32" stroke="#1B2438" stroke-width="3"/>
+      <circle cx="550" cy="210" r="36" fill="#1D8A6B" stroke="#1B2438" stroke-width="3"/>
+      <rect x="544" y="242" width="12" height="44" fill="#8C5B32" stroke="#1B2438" stroke-width="3"/>
+    `;
+  }
+
+  const gardG = document.getElementById('pGardenGroup');
+  let gardTxt = 'renkli laleler açar';
+  if(myPalace.garden === 'lale'){
+    gardTxt = 'renkli laleler açar';
+    gardG.innerHTML = [68,104,536,572].map((x,i) => `
+      <path d="M${x} 312 V284" stroke="#1D8A6B" stroke-width="4"/>
+      <path d="M${x-10} 284 Q${x} 266 ${x+10} 284 Q${x} 296 ${x-10} 284 Z" fill="${i%2===0?'#E0484F':'#F5BC38'}" stroke="#1B2438" stroke-width="2.5"/>
+    `).join('');
+  } else if(myPalace.garden === 'havuz'){
+    gardTxt = 'mermer bir havuz parlar';
+    gardG.innerHTML = `
+      <ellipse cx="96" cy="300" rx="52" ry="16" fill="#D2F1FA" stroke="#1B2438" stroke-width="3.5"/>
+      <path d="M96 300 Q82 268 74 294 M96 300 Q110 268 118 294" stroke="#2294BA" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+      <ellipse cx="544" cy="300" rx="52" ry="16" fill="#D2F1FA" stroke="#1B2438" stroke-width="3.5"/>
+    `;
+  } else {
+    gardTxt = 'Boğaz kayığı süzülür';
+    gardG.innerHTML = `
+      <path d="M440 342 Q500 364 560 342 L546 358 H454 Z" fill="#F5BC38" stroke="#1B2438" stroke-width="3.5"/>
+      <path d="M500 342 V304 L534 334 Z" fill="#FFFFFF" stroke="#1B2438" stroke-width="3"/>
+    `;
+  }
+
+  const roofName = myPalace.roof === 'topkapi' ? 'Topkapı kuleli' : (myPalace.roof === 'dolmabahce' ? 'Barok kubbeli' : 'Yıldız köşkü tarzındaki');
+  const displayP = myPalace.name || 'Hayal Sarayım';
+  const sentence = `Benim ${myPalace.adj}, ${roofName} "${displayP}" Boğaz kıyısında yükselir ve bahçesinde ${gardTxt}!`;
+  document.getElementById('customSentenceText').textContent = sentence;
+  const tb = document.getElementById('customSentenceTts');
+  tb.dataset.audio = '';
+  tb.dataset.text = sentence;
+}
+
+document.getElementById('openPalaceBtn').addEventListener('click', () => {
+  sfx.fanfare();
+  addScore(30);
+  stageDone[5] = true;
+  confetti(95);
+  const sentence = document.getElementById('customSentenceText').textContent;
+  setFB('fb5', 'ok',
+    '🎀 Harika! Sarayının açılış kurdelesi kesildi! <button class="tbtn tbtn-gold tbtn-sm" id="goFinal">🏆 Sertifikanı Al ▶</button>',
+    '', `Harika! Kurdele kesildi! ${sentence}`);
+  document.getElementById('goFinal').addEventListener('click', () => { sfx.click(); showScreen('sc-final'); });
+});
+
+/* =========================================================
+   9. FİNAL — JPG SERTİFİKA
+   ========================================================= */
+function drawCert(name){
+  const c = document.getElementById('certCanvas');
+  const ctx = c.getContext('2d');
+  const W = c.width, H = c.height;
+
+  ctx.fillStyle = '#FFF8EB';
+  ctx.fillRect(0, 0, W, H);
+
+  // Kalın modern-geleneksel çerçeve
+  ctx.strokeStyle = '#1B2438';
+  ctx.lineWidth = 14;
+  ctx.strokeRect(18, 18, W-36, H-36);
+
+  ctx.strokeStyle = '#1D8A6B';
+  ctx.lineWidth = 6;
+  ctx.strokeRect(36, 36, W-72, H-72);
+
+  ctx.fillStyle = '#F5BC38';
+  ctx.fillRect(46, 46, W-92, 68);
+  ctx.strokeStyle = '#1B2438';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(46, 46, W-92, 68);
+
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#1B2438';
+  ctx.font = 'bold 22px Fredoka, sans-serif';
+  ctx.fillText('ÜLKEM YANIMDA · İSTANBUL SARAYLAR ATÖLYESİ', W/2, 88);
+
+  ctx.fillStyle = '#E0484F';
+  ctx.font = 'bold 46px Fredoka, sans-serif';
+  ctx.fillText('BAŞARI SERTİFİKASI', W/2, 182);
+
+  const student = (name && name.trim()) ? name.trim().toLocaleUpperCase('tr-TR') : 'GENÇ BAŞ MİMAR';
+  ctx.fillStyle = '#1B2438';
+  ctx.font = 'bold 42px Fredoka, sans-serif';
+  ctx.fillText(student, W/2, 266);
+
+  ctx.fillStyle = '#2294BA';
+  ctx.fillRect(W/2 - 210, 282, 420, 4);
+
+  const pName = myPalace.name ? `"${myPalace.name}" tasarımı ve ` : '';
+  ctx.fillStyle = '#31405C';
+  ctx.font = '700 21px "Atkinson Hyperlegible", sans-serif';
+  ctx.fillText('İmparatorluk Yönetimi ve Saraylar etkinliğinde;', W/2, 338);
+  ctx.fillText(`${pName}iyelik ekleri, yapım ekleri, mimari dönüşüm`, W/2, 372);
+  ctx.fillText('ve noktalama görevlerini üstün başarıyla tamamlamıştır.', W/2, 406);
+
+  // Altın Kraliyet Mührü
+  ctx.fillStyle = '#F5BC38';
+  ctx.beginPath(); ctx.arc(W/2, 498, 48, 0, Math.PI*2); ctx.fill();
+  ctx.strokeStyle = '#1B2438';
+  ctx.lineWidth = 4; ctx.stroke();
+  ctx.fillStyle = '#1B2438';
+  ctx.font = 'bold 16px Fredoka, sans-serif';
+  ctx.fillText('SARAY', W/2, 494);
+  ctx.fillText('MİMARI', W/2, 514);
+
+  const today = new Date().toLocaleDateString('tr-TR');
+  ctx.fillStyle = '#4D5B78';
+  ctx.font = 'bold 17px "Atkinson Hyperlegible", sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText(`Tarih: ${today}`, 74, 540);
+  ctx.textAlign = 'right';
+  ctx.fillText(`Puan: ${score} ⭐ · 3. Etkinlik`, W-74, 540);
+}
+
+function initFinal(){
+  document.getElementById('finalScore').textContent = score;
+  confetti(100);
+  sfx.fanfare();
+  drawCert(document.getElementById('certName').value);
+}
+
+document.getElementById('certName').addEventListener('input', e => drawCert(e.target.value));
+document.getElementById('dlCertBtn').addEventListener('click', () => {
+  sfx.click();
+  const msg = document.getElementById('certMsg');
+  try{
+    const c = document.getElementById('certCanvas');
+    drawCert(document.getElementById('certName').value);
+    const a = document.createElement('a');
+    a.href = c.toDataURL('image/jpeg', 0.92);
+    a.download = 'istanbul-saraylar-basari-sertifikasi.jpg';
+    document.body.appendChild(a); a.click(); a.remove();
+    msg.textContent = '✅ Sertifikan JPG olarak indirildi!';
+  }catch(e){
+    msg.textContent = 'ℹ️ Sertifika görseline sağ tıklayıp "Resmi Farklı Kaydet" seçeneğini kullanabilirsin.';
+  }
+});
+
+document.getElementById('replayBtn').addEventListener('click', () => {
+  sfx.click();
+  score = 0; document.getElementById('scoreVal').textContent = '0';
+  Object.keys(stageDone).forEach(k => stageDone[k] = false);
+  openedDoors.clear(); packedDoors.clear(); selectedPackId = null; shuffledPackOrder = [];
+  forgeIdx = 0; pickedRoot = null; pickedSuf = null; rootBankOrder = []; sufBankOrder = [];
+  sortQueue = []; sortedClassic = []; sortedWest = [];
+  letIdx = 0; selectedStamp = null;
+  showScreen('sc-intro');
+});
+
+})();
+</script>
+</body>
+</html>

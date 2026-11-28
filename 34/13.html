@@ -1,0 +1,1756 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>İstanbul'un Yeşil Yüzü: Doğa ve Adalar — Doğa Gözlem Defteri</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,700;1,700&family=Signika+Negative:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+<style>
+:root{
+  --meadow:#F2F8F3;
+  --leaf-paper:#FFFFFF;
+  --cream:#FBF8F0;
+  --pine-deep:#153B2B;
+  --pine:#235E45;
+  --emerald:#358F68;
+  --emerald-soft:#D9F4E7;
+  --erguvan:#B5179E;
+  --erguvan-bright:#E0579E;
+  --erguvan-soft:#FBE4F4;
+  --tulip:#F06543;
+  --tulip-soft:#FFE7DF;
+  --marmara:#1D8EB5;
+  --marmara-soft:#DCF3FB;
+  --sun:#F2B830;
+  --sun-soft:#FFF5D6;
+  --ink:#142B22;
+  --muted:#4E6E61;
+  --line:#CFE3D7;
+  --shadow:0 18px 46px rgba(21,59,43,.11);
+  --font-display:'Cormorant Garamond', Georgia, serif;
+  --font-body:'Signika Negative', system-ui, -apple-system, sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{
+  min-height:100%;color:var(--ink);font-family:var(--font-body);overflow-x:hidden;
+  background:
+    radial-gradient(circle at 8% 12%, rgba(224,87,158,.15), transparent 36%),
+    radial-gradient(circle at 90% 10%, rgba(29,142,181,.15), transparent 38%),
+    radial-gradient(circle at 50% 96%, rgba(53,143,104,.16), transparent 45%),
+    var(--meadow);
+}
+button,a{font-family:inherit}
+button{cursor:pointer;border:none;background:none;color:inherit}
+button:focus-visible,a:focus-visible{outline:3px solid var(--erguvan);outline-offset:3px}
+h1,h2,h3,h4,.fd{font-family:var(--font-display);font-weight:700}
+
+/* Yüzen Erguvan Yaprakları Katmanı — Tıklamayı ASLA engellemez */
+#petal-canvas{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+
+/* Sabit Sol Üst Logo */
+.fixed-logo-wrap{
+  position:fixed;top:10px;left:14px;z-index:160;pointer-events:none;display:flex;align-items:center;
+}
+.fixed-logo{
+  height:48px;width:auto;max-width:136px;object-fit:contain;
+  filter:drop-shadow(0 3px 8px rgba(21,59,43,.18));pointer-events:auto;
+}
+
+/* Sağ Üst Yaprak Kontrol Barı (Tam Ekran + Ses + Giriş) */
+.leaf-controls{
+  position:fixed;top:10px;right:14px;z-index:150;
+  display:flex;align-items:center;gap:6px;padding:5px 8px;border-radius:999px;
+  background:rgba(21,59,43,.92);backdrop-filter:blur(10px);
+  border:2px solid rgba(224,87,158,.55);box-shadow:0 8px 22px rgba(21,59,43,.22);
+}
+.lc-btn{
+  padding:6px 11px;border-radius:999px;font-size:12.5px;font-weight:700;color:#EEF9F3;
+  display:inline-flex;align-items:center;gap:5px;transition:.16s;white-space:nowrap;
+}
+.lc-btn:hover{background:rgba(224,87,158,.36);color:#fff}
+.lc-btn.muted{background:rgba(240,101,67,.42);color:#FFD9CE}
+
+/* ÖZEL YAZI EFEKTİ: BOTANİK BASKI (PRESSED BLOSSOM) & ERGUVAN İTALİK */
+.botanic-title{
+  font-family:var(--font-display);font-weight:700;line-height:1.05;color:var(--pine-deep);
+  letter-spacing:-.01em;
+}
+.botanic-title em{
+  font-style:italic;
+  background:linear-gradient(115deg, var(--erguvan), var(--erguvan-bright), var(--tulip));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 3px 0 rgba(181,23,158,.14));
+}
+.vine-underline{
+  height:8px;width:190px;margin:10px 0 14px;border-radius:999px;
+  background:linear-gradient(90deg, var(--pine), var(--emerald), var(--erguvan-bright), var(--sun));
+}
+
+/* SAĞ KENAR BOTANİK DEFTER AYRAÇLI İSKELET (Önceki 12 oyundan tamamen farklı yerleşim!) */
+.journal-layout{
+  position:relative;z-index:15;max-width:1220px;margin:0 auto;
+  padding:70px 16px 52px;
+  display:grid;grid-template-columns:minmax(0,1fr) 172px;gap:16px;align-items:start;
+}
+.bookmark-rail{
+  position:sticky;top:76px;display:flex;flex-direction:column;gap:10px;
+}
+.leaf-tab{
+  position:relative;padding:11px 12px 11px 16px;
+  border-radius:6px 26px 26px 6px;
+  background:rgba(255,255,255,.88);border:2px solid var(--line);border-left:5px solid var(--emerald);
+  box-shadow:0 6px 16px rgba(21,59,43,.07);
+  text-align:left;transition:.24s;
+}
+.leaf-tab strong{display:block;font-size:13.5px;color:var(--muted)}
+.leaf-tab small{display:block;font-size:11px;color:#739184;margin-top:2px}
+.leaf-tab.active{
+  background:linear-gradient(135deg, #fff, var(--erguvan-soft));
+  border-color:var(--erguvan);border-left-width:7px;
+  transform:translateX(-6px);box-shadow:0 10px 22px rgba(181,23,158,.18);
+}
+.leaf-tab.active strong{color:var(--erguvan)}
+.leaf-tab.done{
+  background:var(--emerald-soft);border-color:var(--emerald);border-left-color:var(--pine-deep);
+}
+.leaf-tab.done strong{color:var(--pine-deep)}
+
+/* Çiçek Tomurcuğu Seslendirme Butonu */
+.bloom-tts{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:40px;height:40px;min-width:40px;flex-shrink:0;
+  border-radius:50% 8px 50% 50%;
+  background:linear-gradient(135deg, var(--erguvan-bright), var(--erguvan));color:#fff;
+  border:2px solid #fff;box-shadow:0 6px 16px rgba(181,23,158,.32);font-size:17px;transition:.16s;
+}
+.bloom-tts:hover{transform:scale(1.12) rotate(8deg)}
+.bloom-tts.sm{width:32px;height:32px;min-width:32px;font-size:14px}
+.bloom-tts.speaking{background:linear-gradient(135deg, var(--emerald), var(--pine-deep));animation:bloomBeat .6s infinite alternate}
+@keyframes bloomBeat{to{transform:scale(1.14);box-shadow:0 0 0 10px rgba(53,143,104,.24)}}
+
+/* Ana Sayfa Bölümleri */
+.journal-main{min-width:0}
+.nature-view{display:none;animation:leafUnfold .42s cubic-bezier(.2,.85,.25,1)}
+.nature-view.active{display:block}
+@keyframes leafUnfold{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* Ortak Butonlar */
+.btn-erguvan{
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  padding:14px 28px;border-radius:26px 8px 26px 8px;font-family:var(--font-body);font-size:17px;font-weight:700;
+  background:linear-gradient(135deg, var(--erguvan), #8A0F78);color:#fff;
+  box-shadow:0 10px 24px rgba(181,23,158,.28);text-decoration:none;transition:.18s;
+}
+.btn-erguvan:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.btn-pine{
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  padding:12px 24px;border-radius:22px 6px 22px 6px;font-size:15.5px;font-weight:700;
+  background:linear-gradient(135deg, var(--emerald), var(--pine-deep));color:#fff;
+  box-shadow:0 8px 20px rgba(21,59,43,.24);text-decoration:none;transition:.18s;
+}
+.btn-pine:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.btn-sage{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:9px 16px;border-radius:14px;font-size:14px;font-weight:700;
+  background:#fff;border:2px solid var(--line);color:var(--pine-deep);transition:.15s;
+}
+.btn-sage:hover{border-color:var(--emerald);background:var(--emerald-soft)}
+
+/* Ortak Defter Sayfası & Yönerge */
+.field-page{
+  background:rgba(255,255,255,.94);backdrop-filter:blur(10px);
+  border:2px solid #fff;border-radius:28px;box-shadow:var(--shadow);
+  padding:clamp(16px,2.8vw,28px);
+}
+.field-guide{
+  display:flex;align-items:center;gap:12px;margin-bottom:16px;
+  padding:12px 16px;border-radius:18px;
+  background:linear-gradient(90deg, var(--emerald-soft), #fff);
+  border:1.5px solid #B5E4CE;border-left:5px solid var(--pine);
+}
+.field-guide p{flex:1;font-size:15.5px;font-weight:600;line-height:1.48;color:var(--pine-deep)}
+.fb-leaf{
+  margin-top:14px;padding:13px 18px;border-radius:16px;font-size:15px;font-weight:700;
+  display:none;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  animation:leafUnfold .25s ease;
+}
+.fb-leaf.show{display:flex}
+.fb-leaf.ok{background:var(--emerald-soft);border:2px solid var(--emerald);color:#0D4E35}
+.fb-leaf.err{background:var(--tulip-soft);border:2px solid var(--tulip);color:#8E260F}
+.fb-leaf.info{background:var(--sun-soft);border:2px solid var(--sun);color:#754E04}
+
+/* Gerçek Fotoğraf Yedeği */
+.nat-fb{
+  width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:10px;text-align:center;color:#fff;
+  background:linear-gradient(145deg, var(--emerald), var(--pine-deep));
+}
+
+/* ==================== GİRİŞ EKRANI ==================== */
+.botanic-hero{
+  background:var(--leaf-paper);border:2px solid var(--line);border-radius:30px;
+  box-shadow:var(--shadow);padding:clamp(20px,3.8vw,38px);
+  display:grid;grid-template-columns:1.05fr .95fr;gap:24px;align-items:center;
+}
+.eco-badge{
+  display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;
+  background:var(--erguvan-soft);color:var(--erguvan);border:1.5px solid #E9B0DF;
+  font-size:12.5px;font-weight:700;
+}
+.hero-speech{display:flex;align-items:flex-start;gap:12px;margin:12px 0 20px}
+.hero-speech p{font-size:16px;line-height:1.62;color:#2A4B3E}
+
+/* 6 Gerçek Fotoğraflı Botanik Albüm */
+.flora-mosaic{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.fl-card{
+  position:relative;border-radius:20px 6px 20px 6px;overflow:hidden;border:2px solid var(--line);
+  background:var(--pine-deep);aspect-ratio:1/1.06;box-shadow:0 8px 20px rgba(21,59,43,.12);
+  transition:transform .25s;
+}
+.fl-card:hover{transform:translateY(-4px) scale(1.03);z-index:4;border-color:var(--erguvan-bright)}
+.fl-card img{width:100%;height:100%;object-fit:cover;display:block}
+.fl-cap{
+  position:absolute;left:5px;right:5px;bottom:5px;padding:3px 6px;border-radius:8px;
+  background:rgba(21,59,43,.86);color:#fff;font-size:11px;font-weight:700;text-align:center;
+}
+
+/* Öğrenci Onurlandırma Bannerı — Erguvan Kurdelesi */
+.nature-honor{
+  margin-top:20px;display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;
+  padding:14px 24px;border-radius:20px;text-decoration:none;
+  background:linear-gradient(90deg, var(--pine-deep), var(--emerald), var(--erguvan), var(--pine-deep));
+  background-size:240% 100%;border:2px solid #fff;box-shadow:0 12px 26px rgba(21,59,43,.2);
+  color:#fff;font-size:16px;font-weight:700;animation:leafGlow 8s ease infinite;transition:.18s;
+}
+.nature-honor:hover{transform:translateY(-3px);box-shadow:0 16px 32px rgba(181,23,158,.28)}
+.nh-tag{background:var(--sun);color:var(--pine-deep);font-size:11.5px;font-weight:800;padding:4px 12px;border-radius:999px}
+@keyframes leafGlow{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+
+/* ==================== AŞAMA 1: PRENS ADALARI ELEKTRİKLİ ARAÇ SÜRÜŞÜ (ZAMAN İFADELERİ) ==================== */
+.island-drive-box{
+  border:2px solid var(--pine);border-radius:22px;overflow:hidden;background:#E5F6FD;
+}
+.drive-hud{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  padding:10px 16px;background:var(--pine-deep);color:#fff;
+}
+.battery-pill{
+  display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;
+}
+.bat-track{width:110px;height:14px;border-radius:999px;background:rgba(255,255,255,.18);overflow:hidden;border:1.5px solid #fff}
+.bat-fill{height:100%;width:15%;background:linear-gradient(90deg, var(--sun), #4ADE80);transition:width .5s ease}
+#islandCanvas{width:100%;height:245px;display:block}
+.stop-panel{
+  padding:16px 18px;background:#fff;border-top:2px solid var(--line);
+  display:grid;grid-template-columns:.72fr 1.28fr;gap:16px;align-items:center;
+}
+.stop-photo{height:135px;border-radius:16px;overflow:hidden;border:2px solid var(--line);background:var(--pine-deep);position:relative}
+.stop-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.time-chips{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.time-btn{
+  padding:12px 10px;border-radius:14px;background:var(--meadow);border:2px solid var(--emerald);
+  color:var(--pine-deep);font-weight:700;font-size:15.5px;transition:.15s;
+}
+.time-btn:hover{background:var(--erguvan);color:#fff;border-color:var(--erguvan);transform:translateY(-2px)}
+
+/* ==================== AŞAMA 2: LALE & ERGUVAN BAHÇESİ SULAMA + VİDEO (BU / ŞU / O) ==================== */
+.garden-grid{display:grid;grid-template-columns:.88fr 1.12fr;gap:20px;align-items:start}
+.nature-cinema{border-radius:20px;overflow:hidden;border:2px solid var(--pine);background:var(--pine-deep)}
+.nc-video{position:relative;aspect-ratio:16/10}
+.nc-video video{width:100%;height:100%;object-fit:cover;display:block}
+.nc-fb{
+  position:absolute;inset:0;display:none;flex-direction:column;justify-content:space-between;
+  padding:12px;background:var(--pine-deep);color:#fff;
+}
+.nc-fb.active{display:flex}
+.nc-slide-img{height:112px;border-radius:10px;overflow:hidden;margin:6px 0;border:1.5px solid rgba(255,255,255,.22)}
+.nc-slide-img img{width:100%;height:100%;object-fit:cover;display:block}
+
+.depth-garden{
+  border-radius:22px;overflow:hidden;border:2px solid var(--emerald);
+  background:linear-gradient(180deg, #B8E7FA 0 36%, #88C9A1 36% 64%, #52B788 64% 100%);
+  padding:16px;display:flex;flex-direction:column;gap:14px;
+}
+.garden-zones{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:10px;align-items:end;min-height:165px;
+}
+.gz-spot{
+  background:rgba(255,255,255,.84);border:2px solid transparent;border-radius:18px;padding:10px 8px;
+  text-align:center;transition:.35s;
+}
+.gz-spot.target-glow{border-color:var(--erguvan);box-shadow:0 0 22px rgba(181,23,158,.38);transform:scale(1.05)}
+.gz-spot .flower-em{font-size:34px;display:inline-block;transition:transform .5s cubic-bezier(.3,1.6,.4,1)}
+.gz-spot.bloomed .flower-em{transform:scale(1.45) rotate(6deg)}
+.gz-spot strong{display:block;font-size:13px;color:var(--pine-deep);margin-top:4px}
+.gz-spot small{font-size:11px;color:var(--muted)}
+.watering-bar{
+  background:#fff;border:2px solid var(--line);border-radius:16px;padding:14px;
+}
+.demo-cans{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.can-btn{
+  padding:13px 10px;border-radius:16px;color:#fff;font-weight:700;font-size:17px;
+  display:flex;flex-direction:column;align-items:center;gap:3px;transition:.15s;
+}
+.can-btn:hover{transform:translateY(-2px);filter:brightness(1.07)}
+.can-bu{background:linear-gradient(145deg, var(--emerald), var(--pine-deep))}
+.can-su{background:linear-gradient(145deg, var(--erguvan-bright), var(--erguvan))}
+.can-o{background:linear-gradient(145deg, var(--marmara), #115E7A)}
+
+/* ==================== AŞAMA 3: 3D PRENS ADASI AĞAÇLANDIRMA (AMAÇ–SONUÇ -mak için) ==================== */
+.island3d-box{
+  position:relative;width:100%;height:320px;border-radius:24px;overflow:hidden;
+  border:2px solid var(--pine);
+  background:linear-gradient(180deg, #98DCF8 0%, #DEF6FF 58%, #1D8EB5 58%, #115C78 100%);
+  margin-bottom:16px;
+}
+#three-island{width:100%;height:100%;display:block;cursor:grab}
+#three-island:active{cursor:grabbing}
+.seed-station{
+  background:var(--cream);border:2px solid var(--line);border-radius:22px;padding:18px;
+  display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start;
+}
+.goal-col{display:flex;flex-direction:column;gap:10px}
+.eco-node{
+  padding:13px 14px;border-radius:16px;background:#fff;border:2px solid var(--line);
+  text-align:left;font-size:14.5px;font-weight:700;color:var(--ink);
+  display:flex;align-items:center;justify-content:space-between;gap:8px;transition:.16s;
+}
+.eco-node:hover:not(.matched){border-color:var(--erguvan);transform:translateY(-2px)}
+.eco-node.selected{background:var(--erguvan-soft);border-color:var(--erguvan);box-shadow:0 0 0 3px rgba(181,23,158,.18)}
+.eco-node.matched{background:var(--emerald-soft);border-color:var(--emerald);color:#0D4E35;opacity:.85;cursor:default}
+
+/* ==================== AŞAMA 4: BOĞAZ KUŞ GÖÇÜ UÇUŞ OYUNU (DURUM ZARFLARI — NASIL?) ==================== */
+.bird-arcade{
+  border:2.5px solid var(--pine-deep);border-radius:24px;overflow:hidden;background:#D7F2FC;
+}
+.bird-hud{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  padding:10px 16px;background:var(--marmara);color:#fff;
+}
+.bird-canvas-wrap{position:relative;width:100%;height:355px;touch-action:none;user-select:none}
+#birdCanvas{width:100%;height:100%;display:block;cursor:ns-resize}
+.bird-controls-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:11px 16px;background:#fff;border-top:2px solid var(--line);
+}
+.fly-pad{
+  flex:1;max-width:170px;padding:11px;border-radius:14px;
+  background:var(--erguvan-soft);border:2px solid var(--erguvan);color:var(--erguvan);
+  font-weight:800;font-size:16px;
+}
+.fly-pad:active{background:var(--erguvan);color:#fff}
+
+/* ==================== AŞAMA 5: DOĞA FOTOĞRAFÇISI & KOŞUL CÜMLELERİ (-sa / -se) ==================== */
+.camera-studio{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+.viewfinder-card{
+  position:relative;border-radius:22px;overflow:hidden;border:4px solid var(--pine-deep);
+  background:var(--pine-deep);box-shadow:var(--shadow);
+}
+.vf-photo-box{position:relative;height:240px;overflow:hidden}
+.vf-photo-box img{width:100%;height:100%;object-fit:cover;display:block;filter:blur(5px) brightness(.8);transition:filter .5s ease}
+.vf-photo-box.snapped img{filter:none}
+.vf-corners{
+  position:absolute;inset:14px;border:2px dashed rgba(255,255,255,.7);border-radius:12px;
+  pointer-events:none;
+}
+.vf-flash{
+  position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .35s;
+}
+.vf-flash.pop{opacity:.9}
+.shutter-bar{
+  padding:12px 16px;background:var(--pine-deep);color:#fff;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+}
+.pledge-desk{display:flex;flex-direction:column;gap:14px}
+.cond-card{
+  background:var(--erguvan-soft);border:2px solid var(--erguvan-bright);border-radius:18px;
+  padding:16px;display:flex;align-items:center;justify-content:space-between;gap:10px;
+}
+.result-choices{display:flex;flex-direction:column;gap:10px}
+.cond-btn{
+  padding:13px 15px;border-radius:14px;text-align:left;background:#fff;border:2px solid var(--line);
+  font-size:15px;font-weight:700;color:var(--pine-deep);
+  display:flex;align-items:center;justify-content:space-between;gap:8px;transition:.15s;
+}
+.cond-btn:hover:not(:disabled){border-color:var(--emerald);background:var(--emerald-soft);transform:translateX(4px)}
+.cond-btn:disabled{opacity:.42;cursor:not-allowed}
+
+/* ==================== FİNAL: İSTANBUL DOĞA GÖZLEM ALBÜMÜ ==================== */
+.album-finale{
+  background:linear-gradient(155deg, #FFFFFF 0%, #EAF7F0 55%, #FCEBF7 100%);
+  border:2.5px solid var(--emerald);border-radius:30px;box-shadow:var(--shadow);
+  padding:clamp(22px,4vw,42px);text-align:center;
+}
+.snapped-album-grid{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:22px 0;
+}
+.album-shot{
+  background:#fff;border:2px solid var(--line);border-radius:18px;overflow:hidden;
+  box-shadow:0 8px 20px rgba(21,59,43,.1);
+}
+.album-shot img{width:100%;height:115px;object-fit:cover;display:block}
+.album-shot strong{display:block;padding:8px 6px;font-size:13px;color:var(--pine-deep)}
+
+/* Konfeti */
+#confetti-layer{position:fixed;inset:0;pointer-events:none;z-index:220;overflow:hidden}
+.cf-petal{position:absolute;top:-18px;width:13px;height:13px;border-radius:70% 10% 70% 10%;animation:cfFall var(--d) linear forwards}
+@keyframes cfFall{to{transform:translate(var(--x),108vh) rotate(var(--r));opacity:.85}}
+
+@media(max-width:960px){
+  .fixed-logo{height:38px}
+  .journal-layout{grid-template-columns:1fr;padding:64px 12px 48px}
+  .bookmark-rail{
+    position:static;flex-direction:row;overflow-x:auto;order:-1;gap:6px;padding-bottom:4px;
+  }
+  .leaf-tab{
+    flex:1;min-width:110px;padding:8px 10px;border-radius:14px;border-left-width:4px;
+    transform:none!important;
+  }
+  .leaf-tab small{display:none}
+  .botanic-hero,.stop-panel,.garden-grid,.seed-station,.camera-studio{grid-template-columns:1fr}
+  .snapped-album-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:580px){
+  .lc-btn span.c-txt{display:none}
+  .flora-mosaic{grid-template-columns:repeat(2,1fr)}
+  .time-chips,.demo-cans,.garden-zones{grid-template-columns:1fr}
+  .bird-canvas-wrap{height:320px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+
+<canvas id="petal-canvas" aria-hidden="true"></canvas>
+<div id="confetti-layer" aria-hidden="true"></div>
+
+<!-- Sabit Sol Üst Logo -->
+<div class="fixed-logo-wrap">
+  <img src="orjinal.svg" alt="Ülkem Yanımda Logo" class="fixed-logo" onerror="this.style.display='none'">
+</div>
+
+<!-- Sağ Üst Yaprak Kontrol Barı (Tam Ekran + Ses + Giriş) -->
+<div class="leaf-controls" role="toolbar" aria-label="Oyun Kontrolleri">
+  <button class="lc-btn" id="fullBtn" title="Tam Ekran Aç / Kapat" aria-label="Tam Ekran">⛶ <span class="c-txt">Tam Ekran</span></button>
+  <button class="lc-btn" id="muteBtn" title="Sesi Aç / Kapat" aria-label="Ses">🔊 <span class="c-txt">Ses</span></button>
+  <button class="lc-btn" id="homeBtn" title="Doğa Defteri Girişi" aria-label="Giriş">🌿 <span class="c-txt">Giriş</span></button>
+</div>
+
+<!-- SAĞ AYRAÇLI BOTANİK DEFTER YERLEŞİMİ -->
+<div class="journal-layout">
+
+  <main class="journal-main">
+
+    <!-- ==================== GİRİŞ EKRANI ==================== -->
+    <section class="nature-view active" id="nv-intro">
+      <div class="botanic-hero">
+        <div>
+          <span class="eco-badge">🌲 Ülkem Yanımda · İstanbul Doğa Gözlem Defteri</span>
+          <h1 class="botanic-title" style="font-size:clamp(34px,4.8vw,56px);margin-top:10px">
+            İstanbul'un Yeşil Yüzü: <em>Doğa ve Adalar</em>
+          </h1>
+          <div class="vine-underline"></div>
+
+          <div class="hero-speech">
+            <button class="bloom-tts" data-audio="giris_merhaba" data-text="İstanbul'un yeşil doğa defterine hoş geldin! Elektrikli araçlarla gezilen Prens Adaları, dev metropol içinde sessiz bir ekolojik sığınaktır. Kentin ormanları, baharda açan lale ve erguvan kültürü ile Boğaz'ın önemli bir kuş göç yolu üzerinde bulunması İstanbul'un doğal zenginliğini ortaya koyar. Beş hareketli doğa görevinde ada aracı sürecek, lale ve erguvan sulayacak, üç boyutlu adayı ağaçlandıracak, göçmen leylek uçuracak ve doğa fotoğrafı çekeceksin!" aria-label="Girişi dinle">🔊</button>
+            <p>
+              Elektrikli araçlarla gezilen <strong>Prens Adaları</strong>, metropol içinde ekolojik bir sığınaktır. Kentin <strong>ormanları, lale ve erguvan kültürü</strong> ile Boğaz’ın önemli bir <strong>kuş göç yolu</strong> üzerinde bulunması doğal zenginliğini ortaya koyar.
+            </p>
+          </div>
+          <button class="btn-erguvan" id="startBtn">🌸 Doğa Keşfine Çık ▶</button>
+        </div>
+
+        <!-- 6 GERÇEK FOTOĞRAFLI BOTANİK ALBÜM -->
+        <div class="flora-mosaic">
+          <div class="fl-card">
+            <img src="gorseller/13/prens-adalari.jpg" alt="Prens Adaları Büyükada" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+            <div class="nat-fb" style="display:none"><span style="font-size:32px">🏝️</span><b>Prens Adaları</b></div>
+            <span class="fl-cap">Prens Adaları</span>
+          </div>
+          <div class="fl-card">
+            <img src="gorseller/13/elektrikli-arac.jpg" alt="Adalar Elektrikli Araç" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+            <div class="nat-fb" style="display:none;background:linear-gradient(145deg,#1D8EB5,#153B2B)"><span style="font-size:32px">🚌</span><b>Elektrikli Araç</b></div>
+            <span class="fl-cap">Elektrikli Araç</span>
+          </div>
+          <div class="fl-card">
+            <img src="gorseller/13/belgrad-ormani.jpg" alt="Belgrad Ormanı İstanbul" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+            <div class="nat-fb" style="display:none;background:linear-gradient(145deg,#235E45,#153B2B)"><span style="font-size:32px">🌲</span><b>Ormanlar</b></div>
+            <span class="fl-cap">Belgrad Ormanı</span>
+          </div>
+          <div class="fl-card">
+            <img src="gorseller/13/erguvan.jpg" alt="Boğaz Erguvan Ağaçları" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+            <div class="nat-fb" style="display:none;background:linear-gradient(145deg,#E0579E,#B5179E)"><span style="font-size:32px">🌸</span><b>Erguvanlar</b></div>
+            <span class="fl-cap">Boğaz Erguvanı</span>
+          </div>
+          <div class="fl-card">
+            <img src="gorseller/13/istanbul-laleleri.jpg" alt="İstanbul Lale Bahçeleri" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+            <div class="nat-fb" style="display:none;background:linear-gradient(145deg,#F06543,#F2B830)"><span style="font-size:32px">🌷</span><b>Laleler</b></div>
+            <span class="fl-cap">İstanbul Laleleri</span>
+          </div>
+          <div class="fl-card">
+            <img src="gorseller/13/kus-gocu.jpg" alt="Boğaz Kuş Göçü Leylekler" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+            <div class="nat-fb" style="display:none;background:linear-gradient(145deg,#1D8EB5,#358F68)"><span style="font-size:32px">🦅</span><b>Kuş Göçü</b></div>
+            <span class="fl-cap">Boğaz Kuş Göçü</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Öğrenci Onurlandırma Bannerı -->
+      <a class="nature-honor" href="https://drive.google.com/file/d/1X8UUWKoDFodqXut-VQ2lw8sv_U535y8H/view?usp=drive_link" target="_blank" rel="noopener noreferrer">
+        <span class="nh-tag">⭐ ÖĞRENCİ ÇALIŞMASI</span>
+        <span>Ashar El-Thalji'nin çalışmasının tamamına ulaşmak için tıklayınız.</span>
+        <span aria-hidden="true">↗</span>
+      </a>
+    </section>
+
+    <!-- ==================== AŞAMA 1: PRENS ADALARI ELEKTRİKLİ ARAÇ SÜRÜŞÜ (ZAMAN İFADELERİ) ==================== -->
+    <section class="nature-view" id="nv-1">
+      <div class="field-page">
+        <div class="field-guide">
+          <button class="bloom-tts" data-audio="a1_yonerge" data-text="Birinci durak, Prens Adaları! Egzoz dumanı çıkarmayan sessiz elektrikli aracımızla çam ağaçlarının arasından geziyoruz. Her duraktaki doğa olayını dinle ve ne zaman gerçekleştiğini gösteren doğru zaman ifadesini seçip aracın yeşil pilini şarj et!" aria-label="Yönergeyi dinle">🔊</button>
+          <p><strong>1. DURAK · PRENS ADALARI ELEKTRİKLİ ARACI & ZAMAN İFADELERİ (NE ZAMAN?):</strong> Her duraktaki doğa olayının <strong>ne zaman</strong> yaşandığını seç, sessiz elektrikli aracın pilini %100 doldur!</p>
+        </div>
+
+        <div class="island-drive-box">
+          <div class="drive-hud">
+            <span style="font-size:13.5px;font-weight:700">🚌 PRENS ADALARI EKOLOJİK ROTA</span>
+            <div class="battery-pill">
+              <span>🔋 Pil:</span>
+              <div class="bat-track"><div class="bat-fill" id="batFill"></div></div>
+              <span id="batPct">20%</span>
+            </div>
+          </div>
+
+          <canvas id="islandCanvas" width="840" height="245" aria-label="Prens Adaları hareketli elektrikli araç sahnesi"></canvas>
+
+          <div class="stop-panel">
+            <div class="stop-photo" id="stopPhoto"></div>
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+                <strong id="driveStopTitle" style="color:var(--erguvan);font-size:14px"></strong>
+                <button class="bloom-tts sm" id="driveTts" aria-label="Soruyu dinle">🔊</button>
+              </div>
+              <p id="driveQuestion" style="font-family:var(--font-display);font-size:23px;color:var(--pine-deep);margin-top:4px;line-height:1.25"></p>
+              <div class="time-chips" id="timeChips"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="fb-leaf" id="fb1"></div>
+      </div>
+    </section>
+
+    <!-- ==================== AŞAMA 2: LALE & ERGUVAN BAHÇESİ SULAMA + VİDEO (BU / ŞU / O) ==================== -->
+    <section class="nature-view" id="nv-2">
+      <div class="field-page">
+        <div class="field-guide">
+          <button class="bloom-tts" data-audio="a2_yonerge" data-text="İkinci durak, İstanbul Lale ve Erguvan Bahçesi! Önce soldaki doğa belgeselini izle. Sonra sağdaki bahçede hangi çiçeğin parladığına bak: hemen yanımızdaysa Bu, biraz ilerideyse Şu, karşı kıyıda çok uzaktaysa O sulama kabına dokunup çiçeği açtır!" aria-label="Yönergeyi dinle">🔊</button>
+          <p><strong>2. DURAK · LALE & ERGUVAN BAHÇESİ (İŞARET SÖZCÜKLERİ: BU / ŞU / O):</strong> Parlayan çiçeğin uzaklığına bak! <strong>Yakınsa "Bu"</strong>, <strong>orta uzaklıktaysa "Şu"</strong>, <strong>çok uzaktaysa "O"</strong> sulama kabıyla çiçeği büyüt!</p>
+        </div>
+
+        <div class="garden-grid">
+          <div class="nature-cinema">
+            <div class="nc-video">
+              <video id="natureVideo" controls playsinline preload="metadata">
+                <source src="videolar/13/doga-ve-adalar.mp4" type="video/mp4">
+              </video>
+              <div class="nc-fb" id="ncFb">
+                <div style="display:flex;justify-content:space-between;align-items:center">
+                  <span style="font-size:12px;font-weight:700;color:var(--sun)">🎬 İSTANBUL DOĞA ALBÜMÜ</span>
+                  <button class="bloom-tts sm" id="ncTts" aria-label="Albümü dinle">🔊</button>
+                </div>
+                <div class="nc-slide-img" id="ncSlideImg"></div>
+                <p id="ncSlideTxt" style="font-size:12.5px;line-height:1.45;color:#E3F5EC"></p>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-top:5px">
+                  <button class="btn-sage" id="ncPrev" style="padding:4px 10px;font-size:12px">◀ Önceki</button>
+                  <span id="ncNum" style="font-size:12px;font-weight:700">1 / 3</span>
+                  <button class="btn-sage" id="ncNext" style="padding:4px 10px;font-size:12px">Sonraki ▶</button>
+                </div>
+              </div>
+            </div>
+            <div style="padding:10px 14px;color:#CFEBE0;font-size:13px;line-height:1.45">
+              🌸 Nisan ve Mayıs aylarında İstanbul Boğazı’nın iki yakası pembe-mor <strong>erguvanlar</strong> ve rengârenk <strong>lalelerle</strong> süslenir!
+            </div>
+          </div>
+
+          <div class="depth-garden">
+            <div class="garden-zones" id="gardenZones">
+              <div class="gz-spot" id="gzNear"><span class="flower-em">🌷</span><strong>Hemen Yanında</strong><small>(Çok Yakın)</small></div>
+              <div class="gz-spot" id="gzMid"><span class="flower-em">🌸</span><strong>Patika İlerisinde</strong><small>(Orta Mesafe)</small></div>
+              <div class="gz-spot" id="gzFar"><span class="flower-em">🌲</span><strong>Karşı Kıyı Tepesinde</strong><small>(Çok Uzak)</small></div>
+            </div>
+
+            <div class="watering-bar">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+                <p id="demoPrompt" style="font-family:var(--font-display);font-size:21px;color:var(--pine-deep)"></p>
+                <button class="bloom-tts sm" id="demoTts" aria-label="Bahçe cümlesini dinle">🔊</button>
+              </div>
+              <div class="demo-cans" id="demoCans"></div>
+            </div>
+            <div class="fb-leaf" id="fb2"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== AŞAMA 3: 3D PRENS ADASI AĞAÇLANDIRMA (AMAÇ–SONUÇ -mak için) ==================== -->
+    <section class="nature-view" id="nv-3">
+      <div class="field-page">
+        <div class="field-guide">
+          <button class="bloom-tts" data-audio="a3_yonerge" data-text="Üçüncü durak, üç boyutlu Prens Adası ağaçlandırma projesi! Soldan bir doğa eylemi seç, sonra sağdan onun amacını anlatan mak için, mek için cümlesini birleştir! Her doğru eşleşmede üç boyutlu adamızda çam ve pembe erguvan ağaçları yeşerecek!" aria-label="Yönergeyi dinle">🔊</button>
+          <p><strong>3. DURAK · 3D PRENS ADASI & AMAÇ–SONUÇ (`-mak için / -mek için`):</strong> Soldaki çevre eylemini sağdaki <strong>amacıyla</strong> eşleştir; 3D adamızda çamlar ve erguvanlar yeşersin!</p>
+        </div>
+
+        <div class="island3d-box">
+          <canvas id="three-island" aria-label="3D Yeşeren Prens Adası ve Marmara Denizi"></canvas>
+          <div style="position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;pointer-events:none;flex-wrap:wrap;gap:8px">
+            <span id="treeCountPill" style="background:rgba(21,59,43,.86);color:#A7F3D0;padding:6px 13px;border-radius:999px;font-size:12.5px;font-weight:700">🌲 Yeşeren Koru: 0 / 4</span>
+            <span style="background:rgba(21,59,43,.78);color:#fff;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700">✋ 3D Adayı Döndürmek İçin Sürükle</span>
+          </div>
+        </div>
+
+        <div class="seed-station">
+          <div class="goal-col">
+            <strong style="font-size:13.5px;color:var(--pine)">🌱 1. Adım — Yapılan Çevre Eylemini Seç:</strong>
+            <div id="actionCol" style="display:flex;flex-direction:column;gap:10px"></div>
+          </div>
+          <div class="goal-col">
+            <strong style="font-size:13.5px;color:var(--erguvan)">🎯 2. Adım — Amacını (`-mak / -mek için`) Eşle:</strong>
+            <div id="purposeCol" style="display:flex;flex-direction:column;gap:10px"></div>
+          </div>
+        </div>
+
+        <div class="fb-leaf" id="fb3"></div>
+      </div>
+    </section>
+
+    <!-- ==================== AŞAMA 4: BOĞAZ KUŞ GÖÇÜ UÇUŞ OYUNU (DURUM ZARFLARI — NASIL?) ==================== -->
+    <section class="nature-view" id="nv-4">
+      <div class="field-page">
+        <div class="field-guide">
+          <button class="bloom-tts" data-audio="a4_yonerge" data-text="Dördüncü durak, Boğaz Kuş Göçü rotası! Göçmen leyleğimizi yukarı aşağı hareket ettirerek gökyüzünde uçur! Eylemin nasıl yapıldığını anlatan süzülerek, sessizce, hızla, birlikte gibi beş durum sözcüğünü yakala; gri fırtına bulutlarındaki alakasız nesnelerden kaç!" aria-label="Yönergeyi dinle">🔊</button>
+          <p><strong>4. DURAK · BOĞAZ KUŞ GÖÇÜ UÇUŞU (DURUM ZARFLARI — NASIL?):</strong> Leyleği <strong>yukarı/aşağı</strong> uçur! Eylemin <strong>nasıl</strong> yapıldığını anlatan <strong>5 durum sözcüğünü</strong> (<em>süzülerek, hızla, birlikte...</em>) yakala, gri bulutlardan kaç!</p>
+        </div>
+
+        <div class="bird-arcade">
+          <div class="bird-hud">
+            <span style="font-weight:700;font-size:14px">🦅 İSTANBUL BOĞAZI KUŞ GÖÇÜ ROTASI</span>
+            <span id="birdScorePill" style="background:var(--sun);color:var(--pine-deep);padding:4px 12px;border-radius:999px;font-weight:800;font-size:13px">🌬️ Yakalanan Rüzgâr: 0 / 5</span>
+          </div>
+
+          <div class="bird-canvas-wrap">
+            <canvas id="birdCanvas" width="840" height="355" aria-label="Boğaz kuş göçü uçuş oyunu"></canvas>
+          </div>
+
+          <div class="bird-controls-bar">
+            <button class="fly-pad" id="flyUpBtn" aria-label="Leyleği yukarı uçur">▲ YUKARI UÇ</button>
+            <span style="font-size:13px;font-weight:700;color:var(--muted);text-align:center">🖱️ Parmağınla/Fareyle Sürükle · ⌨️ Yukarı / Aşağı</span>
+            <button class="fly-pad" id="flyDownBtn" aria-label="Leyleği aşağı indir">▼ AŞAĞI İN</button>
+          </div>
+        </div>
+
+        <div class="fb-leaf" id="fb4"></div>
+      </div>
+    </section>
+
+    <!-- ==================== AŞAMA 5: DOĞA FOTOĞRAFÇISI & KOŞUL CÜMLELERİ (-sa / -se) ==================== -->
+    <section class="nature-view" id="nv-5">
+      <div class="field-page">
+        <div class="field-guide">
+          <button class="bloom-tts" data-audio="a5_yonerge" data-text="Final durağı, Doğa Fotoğrafçılığı! Önce fotoğraf makinesinin deklanşörüne basarak net bir doğa fotoğrafı çek. Sonra koşul cümlesini — yani sa, se ekiyle başlayan şartı — doğru doğa sonucuyla tamamlayarak İstanbul Doğa Albümünü bitir!" aria-label="Yönergeyi dinle">🔊</button>
+          <p><strong>5. DURAK · DOĞA FOTOĞRAFÇISI & KOŞUL (ŞART: `-sa / -se`):</strong> 1) <strong>Deklanşöre basıp</strong> fotoğrafı netleştir! 2) Koşul cümlesini en doğru <strong>ekolojik sonuçla</strong> tamamla!</p>
+        </div>
+
+        <div class="camera-studio">
+          <div class="viewfinder-card">
+            <div class="vf-photo-box" id="vfPhotoBox">
+              <img id="vfImg" src="gorseller/13/belgrad-ormani.jpg" alt="Doğa Fotoğrafı" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+              <div class="nat-fb" style="display:none;height:240px"><span id="vfFbEm" style="font-size:50px">🌲</span><strong id="vfFbTitle"></strong></div>
+              <div class="vf-corners"></div>
+              <div class="vf-flash" id="vfFlash"></div>
+            </div>
+            <div class="shutter-bar">
+              <span id="camCounter" style="font-size:13.5px;font-weight:700;color:var(--sun)">📷 KARE 1 / 4</span>
+              <button class="btn-erguvan" id="snapBtn" style="padding:8px 18px;font-size:14.5px">📸 Fotoğrafı Çek!</button>
+            </div>
+          </div>
+
+          <div class="pledge-desk">
+            <div class="cond-card">
+              <div>
+                <small style="color:var(--erguvan);font-weight:800;display:block">🌿 KOŞUL (ŞART) CÜMLESİ:</small>
+                <p id="condStart" style="font-family:var(--font-display);font-size:22px;color:var(--pine-deep);margin-top:3px"></p>
+              </div>
+              <button class="bloom-tts sm" id="condTts" aria-label="Koşul cümlesini dinle">🔊</button>
+            </div>
+
+            <div class="result-choices" id="resultChoices"></div>
+            <div class="fb-leaf" id="fb5"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== FİNAL: İSTANBUL DOĞA GÖZLEM ALBÜMÜ ==================== -->
+    <section class="nature-view" id="nv-final">
+      <div class="album-finale">
+        <span class="eco-badge" style="background:var(--emerald-soft);color:var(--pine-deep);border-color:var(--emerald);font-size:13px">🌿 DOĞA GÖZLEM DEFTERİ TAMAMLANDI!</span>
+        <h2 class="botanic-title" style="font-size:clamp(32px,4.8vw,52px);margin:12px 0 8px">
+          Tebrikler! İstanbul’un <em>Doğa Elçisi</em> Oldun!
+        </h2>
+        <div style="display:inline-flex;align-items:center;gap:12px;max-width:700px">
+          <button class="bloom-tts" data-audio="final_tebrik" data-text="Tebrikler Doğa Elçisi! Prens Adaları'nda sessiz elektrikli araç sürdün, lale ve erguvan bahçesini suladın, üç boyutlu adayı ağaçlandırdın, göçmen leylekle Boğaz semalarında süzüldün ve İstanbul Doğa Albümünü tamamladın! Doğayı koruduğun için teşekkürler!" aria-label="Tebriği dinle">🔊</button>
+          <p style="font-size:15.5px;color:#2A4B3E;text-align:left">
+            5. durakta çektiğin 4 doğa fotoğrafı albümünde yerini aldı! İstersen Erguvan Yağmuru başlatıp kutlayabilir veya İstanbul haritasına dönebilirsin.
+          </p>
+        </div>
+
+        <div class="snapped-album-grid">
+          <div class="album-shot">
+            <img src="gorseller/13/belgrad-ormani.jpg" alt="Belgrad Ormanı" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+            <div class="nat-fb" style="display:none;height:115px"><span style="font-size:36px">🌲</span></div>
+            <strong>Belgrad Ormanı</strong>
+          </div>
+          <div class="album-shot">
+            <img src="gorseller/13/prens-adalari.jpg" alt="Prens Adaları" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+            <div class="nat-fb" style="display:none;height:115px"><span style="font-size:36px">🏝️</span></div>
+            <strong>Prens Adaları</strong>
+          </div>
+          <div class="album-shot">
+            <img src="gorseller/13/erguvan.jpg" alt="Boğaz Erguvanı" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+            <div class="nat-fb" style="display:none;height:115px;background:linear-gradient(145deg,#E0579E,#B5179E)"><span style="font-size:36px">🌸</span></div>
+            <strong>Boğaz Erguvanı</strong>
+          </div>
+          <div class="album-shot">
+            <img src="gorseller/13/kus-gocu.jpg" alt="Boğaz Kuş Göçü" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+            <div class="nat-fb" style="display:none;height:115px;background:linear-gradient(145deg,#1D8EB5,#235E45)"><span style="font-size:36px">🦅</span></div>
+            <strong>Boğaz Kuş Göçü</strong>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+          <button class="btn-pine" id="petalShowerBtn">🌸 Erguvan Yağmuru Başlat!</button>
+          <a class="btn-erguvan" href="https://memleketim.github.io/34/index.html">🗺️ Haritaya Dön</a>
+          <button class="btn-sage" id="replayBtn">🔄 Yeniden Keşfet</button>
+        </div>
+      </div>
+
+      <a class="nature-honor" href="https://drive.google.com/file/d/1X8UUWKoDFodqXut-VQ2lw8sv_U535y8H/view?usp=drive_link" target="_blank" rel="noopener noreferrer">
+        <span class="nh-tag">⭐ ÖĞRENCİ ÇALIŞMASI</span>
+        <span>Ashar El-Thalji'nin çalışmasının tamamına ulaşmak için tıklayınız.</span>
+        <span aria-hidden="true">↗</span>
+      </a>
+    </section>
+
+  </main>
+
+  <!-- SAĞ KENAR BOTANİK DEFTER AYRAÇLARI -->
+  <aside class="bookmark-rail" aria-label="Doğa Gözlem Aşamaları">
+    <div class="leaf-tab" data-t="1"><strong>1. Ada Aracı</strong><small>Zaman İfadeleri</small></div>
+    <div class="leaf-tab" data-t="2"><strong>2. Lale Bahçesi</strong><small>Bu · Şu · O</small></div>
+    <div class="leaf-tab" data-t="3"><strong>3. 3D Koru</strong><small>Amaç–Sonuç</small></div>
+    <div class="leaf-tab" data-t="4"><strong>4. Kuş Göçü</strong><small>Durum Zarfları</small></div>
+    <div class="leaf-tab" data-t="5"><strong>5. Doğa Kamerası</strong><small>Koşul (-sa / -se)</small></div>
+  </aside>
+
+</div>
+
+<script>
+(() => {
+'use strict';
+
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i = a.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+/* =========================================================
+   1. HİBRİT SES MOTORU (MP3 -> AI TTS YEDEK + DOĞA & KUŞ SFX)
+   ========================================================= */
+let muted = false, curAudio = null, activeBloom = null, trVoice = null, ac = null;
+
+function initVoices(){
+  try{
+    const list = window.speechSynthesis ? speechSynthesis.getVoices() : [];
+    trVoice = list.find(v => /^tr/i.test(v.lang)) || null;
+  }catch(e){}
+}
+if('speechSynthesis' in window){ initVoices(); speechSynthesis.onvoiceschanged = initVoices; }
+
+function getAC(){
+  try{
+    if(!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+    if(ac.state === 'suspended') ac.resume();
+  }catch(e){}
+  return ac;
+}
+function playTone(f, d, dur, type='sine', vol=0.12, slide=null){
+  if(muted) return;
+  const ctx = getAC(); if(!ctx) return;
+  try{
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, ctx.currentTime + d);
+    if(slide) o.frequency.exponentialRampToValueAtTime(slide, ctx.currentTime + d + dur);
+    o.connect(g); g.connect(ctx.destination);
+    const t = ctx.currentTime + d;
+    g.gain.setValueAtTime(0.001, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.start(t); o.stop(t + dur + 0.04);
+  }catch(e){}
+}
+
+const sfx = {
+  chirp(){ playTone(1250, 0, .08, 'sine', .1, 1850); playTone(1600, .09, .1, 'sine', .09, 2100); },
+  water(){ [520,640,780,960].forEach((f,i)=>playTone(f, i*.045, .12, 'sine', .08, f*1.2)); },
+  shutter(){ playTone(1800, 0, .035, 'square', .08, 420); playTone(920, .04, .05, 'triangle', .1); },
+  charge(){ playTone(440, 0, .14, 'triangle', .11, 880); },
+  ok(){ [523,659,784,1046].forEach((f,i)=>playTone(f, i*.07, .24, 'triangle', .12)); },
+  err(){ playTone(260, 0, .14, 'triangle', .1); playTone(195, .1, .2, 'triangle', .09); },
+  fanfare(){ [523,659,784,1046,1318,1568].forEach((f,i)=>playTone(f, i*.08, .44, 'triangle', .13)); }
+};
+
+function stopVoice(){
+  if(curAudio){ try{ curAudio.pause(); curAudio.currentTime = 0; }catch(e){} curAudio = null; }
+  try{ if('speechSynthesis' in window) speechSynthesis.cancel(); }catch(e){}
+  if(activeBloom){ activeBloom.classList.remove('speaking'); activeBloom = null; }
+}
+function speakAI(txt, btn){
+  if(muted || !txt) return;
+  try{
+    if('speechSynthesis' in window){
+      const u = new SpeechSynthesisUtterance(txt);
+      u.lang = 'tr-TR'; if(trVoice) u.voice = trVoice;
+      u.rate = 0.88; u.pitch = 1.06;
+      u.onend = u.onerror = () => { if(btn) btn.classList.remove('speaking'); };
+      if(btn){ btn.classList.add('speaking'); activeBloom = btn; }
+      speechSynthesis.speak(u);
+    }
+  }catch(e){ if(btn) btn.classList.remove('speaking'); }
+}
+function playVoice(key, txt, btn=null){
+  stopVoice();
+  if(muted) return;
+  getAC();
+  if(!key){ speakAI(txt, btn); return; }
+  try{
+    const a = new Audio(`sesler/13/${key}.mp3`);
+    curAudio = a;
+    if(btn){ btn.classList.add('speaking'); activeBloom = btn; }
+    let fbDone = false;
+    const fb = () => { if(fbDone) return; fbDone = true; curAudio = null; speakAI(txt, btn); };
+    a.onerror = fb;
+    a.onended = () => { if(btn) btn.classList.remove('speaking'); curAudio = null; };
+    const p = a.play();
+    if(p && p.catch) p.catch(fb);
+  }catch(e){ speakAI(txt, btn); }
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('.bloom-tts');
+  if(!b) return;
+  e.stopPropagation();
+  playVoice(b.dataset.audio || '', b.dataset.text || '', b);
+});
+
+/* Tam Ekran & Ses Kontrolleri */
+const muteBtn = document.getElementById('muteBtn');
+muteBtn.addEventListener('click', () => {
+  muted = !muted;
+  if(muted) stopVoice();
+  muteBtn.classList.toggle('muted', muted);
+  muteBtn.innerHTML = muted ? '🔇 <span class="c-txt">Kapalı</span>' : '🔊 <span class="c-txt">Ses</span>';
+});
+
+const fullBtn = document.getElementById('fullBtn');
+const canFS = !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
+if(!canFS) fullBtn.style.display = 'none';
+fullBtn.addEventListener('click', () => {
+  sfx.chirp();
+  try{
+    const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+    if(!fsEl){
+      const req = document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen;
+      if(req) req.call(document.documentElement).catch?.(()=>{});
+    } else {
+      const exit = document.exitFullscreen || document.webkitExitFullscreen;
+      if(exit) exit.call(document).catch?.(()=>{});
+    }
+  }catch(e){}
+});
+document.addEventListener('fullscreenchange', () => {
+  const isFS = !!document.fullscreenElement;
+  fullBtn.innerHTML = isFS ? '🗗 <span class="c-txt">Çık</span>' : '⛶ <span class="c-txt">Tam Ekran</span>';
+});
+
+/* =========================================================
+   2. YÜZEN ERGUVAN YAPRAKLARI ARKA PLANI (Hafif ve Sakin)
+   ========================================================= */
+(function initPetals(){
+  const c = document.getElementById('petal-canvas');
+  const ctx = c.getContext('2d');
+  function resize(){ c.width = window.innerWidth; c.height = window.innerHeight; }
+  resize();
+  window.addEventListener('resize', resize);
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  const petals = Array.from({length:16}, () => ({
+    x:Math.random()*c.width, y:Math.random()*c.height,
+    r:4+Math.random()*5, vy:0.35+Math.random()*0.45, vx:(Math.random()-0.3)*0.4,
+    ang:Math.random()*6, vr:(Math.random()-0.5)*0.02,
+    col:Math.random()<0.65 ? 'rgba(224,87,158,0.28)' : 'rgba(53,143,104,0.22)'
+  }));
+  function draw(){
+    requestAnimationFrame(draw);
+    ctx.clearRect(0, 0, c.width, c.height);
+    petals.forEach(p => {
+      p.y += p.vy; p.x += p.vx + Math.sin(p.ang)*0.3; p.ang += p.vr;
+      if(p.y > c.height + 15){ p.y = -15; p.x = Math.random()*c.width; }
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.ang);
+      ctx.fillStyle = p.col;
+      ctx.beginPath(); ctx.ellipse(0, 0, p.r*1.4, p.r*0.75, 0, 0, Math.PI*2); ctx.fill();
+      ctx.restore();
+    });
+  }
+  draw();
+})();
+
+/* =========================================================
+   3. EKRAN GEZİNME, SAĞ AYRAÇ & KONFETİ
+   ========================================================= */
+const doneLeaf = {1:false, 2:false, 3:false, 4:false, 5:false};
+let curStage = 0;
+
+function goNature(id){
+  stopVoice();
+  birdGameActive = false;
+  document.querySelectorAll('.nature-view').forEach(v => v.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({ top:0, behavior:'smooth' });
+
+  const m = id.match(/nv-(\d)/);
+  curStage = m ? +m[1] : 0;
+  document.querySelectorAll('.leaf-tab').forEach(t => {
+    const n = +t.dataset.t;
+    t.classList.toggle('active', n === curStage);
+    t.classList.toggle('done', !!doneLeaf[n]);
+  });
+
+  if(id === 'nv-1') initStage1();
+  if(id === 'nv-2') initStage2();
+  if(id === 'nv-3'){ initStage3(); setTimeout(initThreeIsland, 80); }
+  if(id === 'nv-4') initStage4();
+  if(id === 'nv-5') initStage5();
+  if(id === 'nv-final') initFinal();
+}
+
+function setFB(id, type, html, audioKey='', txt=''){
+  const el = document.getElementById(id);
+  el.className = `fb-leaf show ${type}`;
+  el.innerHTML = `<span>${html}</span>`;
+  if(txt) playVoice(audioKey, txt);
+}
+
+function petalConfetti(n=65){
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const layer = document.getElementById('confetti-layer');
+  const cols = ['#E0579E','#B5179E','#358F68','#F2B830','#F06543','#1D8EB5'];
+  for(let i=0;i<n;i++){
+    const d = document.createElement('div');
+    d.className = 'cf-petal';
+    d.style.left = Math.random()*100 + 'vw';
+    d.style.background = cols[i % cols.length];
+    d.style.setProperty('--d', (1.8 + Math.random()*1.6) + 's');
+    d.style.setProperty('--x', (Math.random()*220 - 110) + 'px');
+    d.style.setProperty('--r', (Math.random()*720 - 360) + 'deg');
+    d.style.animationDelay = (Math.random()*0.35) + 's';
+    layer.appendChild(d);
+    setTimeout(() => d.remove(), 3800);
+  }
+}
+
+document.getElementById('startBtn').addEventListener('click', () => { sfx.chirp(); goNature('nv-1'); });
+document.getElementById('homeBtn').addEventListener('click', () => { sfx.chirp(); goNature('nv-intro'); });
+
+/* =========================================================
+   4. AŞAMA 1 — PRENS ADALARI ELEKTRİKLİ ARAÇ SÜRÜŞÜ (ZAMAN İFADELERİ)
+   ========================================================= */
+const DRIVE_STOPS = [
+  {
+    title:'DURAK 1 / 4 · ERGUWAN VE LALE MEVSİMİ',
+    img:'gorseller/13/erguvan.jpg', emoji:'🌸',
+    q:'Boğaz kıyısındaki erguvanlar ve rengârenk laleler NE ZAMAN açar?',
+    correct:'İlkbaharda', opts:['İlkbaharda', 'Kışın', 'Gece yarısı'], audio:'a1_d1'
+  },
+  {
+    title:'DURAK 2 / 4 · BÜYÜKADA SABAHI',
+    img:'gorseller/13/elektrikli-arac.jpg', emoji:'🌅',
+    q:'Güneş Marmara’dan yeni doğarken ilk ada vapuru NE ZAMAN yanaşır?',
+    correct:'Sabahleyin', opts:['Geceleyin', 'Sabahleyin', 'Kış mevsiminde'], audio:'a1_d2'
+  },
+  {
+    title:'DURAK 3 / 4 · BELGRAD ORMANI YAPRAKLARI',
+    img:'gorseller/13/belgrad-ormani.jpg', emoji:'🍂',
+    q:'Belgrad Ormanı’ndaki ağaç yaprakları sararıp NE ZAMAN dökülür?',
+    correct:'Sonbaharda', opts:['Yaz sıcağında', 'İlkbaharda', 'Sonbaharda'], audio:'a1_d3'
+  },
+  {
+    title:'DURAK 4 / 4 · ADA GÜN BATIMI',
+    img:'gorseller/13/prens-adalari.jpg', emoji:'🌇',
+    q:'Gökyüzü turuncuya boyanır ve gün biterken vapurlar NE ZAMAN ışıklarını yakar?',
+    correct:'Akşamüstü', opts:['Akşamüstü', 'Öğle vakti', 'Sabah erken'], audio:'a1_d4'
+  }
+];
+let driveIdx = 0, busX = 90, targetBusX = 90, roadOffset = 0, driveAnimStarted = false, driveBusy = false;
+
+function initStage1(){
+  loadDriveStop();
+  if(!driveAnimStarted){
+    driveAnimStarted = true;
+    animateIslandDrive();
+  }
+}
+
+function loadDriveStop(){
+  driveBusy = false;
+  const pct = 20 + driveIdx * 20;
+  document.getElementById('batFill').style.width = pct + '%';
+  document.getElementById('batPct').textContent = pct + '%';
+  if(driveIdx >= DRIVE_STOPS.length) return;
+
+  const s = DRIVE_STOPS[driveIdx];
+  document.getElementById('stopPhoto').innerHTML = `
+    <img src="${s.img}" alt="${s.title}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+    <div class="nat-fb" style="display:none"><span style="font-size:38px">${s.emoji}</span></div>
+  `;
+  document.getElementById('driveStopTitle').textContent = s.title;
+  document.getElementById('driveQuestion').textContent = s.q;
+  const tb = document.getElementById('driveTts');
+  tb.dataset.audio = s.audio;
+  tb.dataset.text = s.q;
+
+  const mixed = shuffle(s.opts);
+  const box = document.getElementById('timeChips');
+  box.innerHTML = mixed.map(o => `<button class="time-btn" data-o="${o}">⏱️ ${o}</button>`).join('');
+  box.querySelectorAll('.time-btn').forEach(btn => btn.addEventListener('click', () => {
+    if(driveBusy) return;
+    if(btn.dataset.o === s.correct){
+      driveBusy = true;
+      sfx.charge();
+      setTimeout(() => sfx.ok(), 120);
+      driveIdx++;
+      targetBusX = 90 + driveIdx * 165;
+      const newPct = 20 + driveIdx * 20;
+      document.getElementById('batFill').style.width = newPct + '%';
+      document.getElementById('batPct').textContent = newPct + '%';
+
+      if(driveIdx >= DRIVE_STOPS.length){
+        doneLeaf[1] = true;
+        document.querySelector('.leaf-tab[data-t="1"]').classList.add('done');
+        petalConfetti(60);
+        setFB('fb1', 'ok',
+          '🔋 Pil %100! Prens Adaları elektrikli araç turunu zaman ifadeleriyle tamamladın! <button class="btn-pine" style="padding:8px 18px;font-size:14.5px" id="toN2">Lale Bahçesine Geç ▶</button>',
+          'a1_tamam', 'Harika! İlkbahar, sabah, sonbahar ve akşamüstü zaman ifadeleriyle elektrikli ada aracını tam şarj ettin. İkinci durağa geçebilirsin!');
+        document.getElementById('toN2').addEventListener('click', () => { sfx.water(); goNature('nv-2'); });
+      } else {
+        setFB('fb1', 'ok', `⚡ Şarj oldu! Doğru zaman: "${s.correct}". Elektrikli araç sessizce ilerliyor...`, '', `Doğru! ${s.correct}.`);
+        setTimeout(() => loadDriveStop(), 1550);
+      }
+    } else {
+      sfx.err();
+      setFB('fb1', 'err', '⏱️ Doğa olayının hangi mevsimde veya günün hangi vaktinde yaşandığını tekrar düşün!', 'tekrar_dene', 'Tekrar dene! Bu olay ne zaman gerçekleşir?');
+    }
+  }));
+  document.getElementById('fb1').className = 'fb-leaf';
+}
+
+function animateIslandDrive(){
+  requestAnimationFrame(animateIslandDrive);
+  if(curStage !== 1) return;
+  const c = document.getElementById('islandCanvas');
+  const ctx = c.getContext('2d');
+  const W = c.width, H = c.height;
+  ctx.clearRect(0, 0, W, H);
+
+  const moving = Math.abs(targetBusX - busX) > 1.5;
+  busX += (targetBusX - busX) * 0.06;
+  if(moving) roadOffset = (roadOffset + 4.5) % 840;
+
+  // Gökyüzü ve Marmara Denizi
+  ctx.fillStyle = '#C9EEFC'; ctx.fillRect(0, 0, W, 118);
+  ctx.fillStyle = '#33A6C9'; ctx.fillRect(0, 118, W, 42);
+  // Yeşil çam tepeleri ve ada yolu
+  ctx.fillStyle = '#68B684'; ctx.fillRect(0, 152, W, 38);
+  ctx.fillStyle = '#E6DEC8'; ctx.fillRect(0, 186, W, 59);
+  ctx.strokeStyle = '#358F68'; ctx.lineWidth = 3; ctx.setLineDash([14, 12]);
+  ctx.beginPath(); ctx.moveTo(0, 214); ctx.lineTo(W, 214); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Akan Çam ve Erguvan Ağaçları
+  for(let i=0;i<9;i++){
+    const tx = ((i*112 - roadOffset*0.65) % 980 + 980) % 980 - 70;
+    ctx.fillStyle = '#6E4A2E'; ctx.fillRect(tx-4, 150, 8, 28);
+    ctx.fillStyle = i%3===0 ? '#E0579E' : '#235E45';
+    ctx.beginPath(); ctx.arc(tx, 142, 22, 0, Math.PI*2); ctx.fill();
+  }
+
+  // Elektrikli Şarj Durağı Bayrağı
+  if(driveIdx < DRIVE_STOPS.length){
+    const sx = 240 + driveIdx * 165;
+    ctx.fillStyle = '#153B2B'; ctx.fillRect(sx-2, 134, 4, 52);
+    ctx.fillStyle = '#F2B830'; ctx.beginPath(); ctx.arc(sx, 126, 16, 0, Math.PI*2); ctx.fill();
+    ctx.font = '18px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('⚡', sx, 127);
+  }
+
+  // Sessiz Elektrikli Prens Adaları Minibüsü
+  const bob = moving ? Math.sin(Date.now()*0.028)*2 : 0;
+  ctx.save(); ctx.translate(busX, 150 + bob);
+  // Gövde (Beyaz + Zümrüt + Yeşil Yaprak Şeridi)
+  ctx.fillStyle = '#FFFFFF'; ctx.strokeStyle = '#153B2B'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.roundRect(-52, 0, 104, 54, 14); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#358F68'; ctx.fillRect(-50, 32, 100, 14);
+  // Camlar
+  ctx.fillStyle = '#BCEEFD';
+  ctx.fillRect(-40, 8, 24, 20); ctx.fillRect(-10, 8, 24, 20); ctx.fillRect(20, 8, 24, 20);
+  // Tekerlekler
+  ctx.fillStyle = '#153B2B';
+  ctx.beginPath(); ctx.arc(-28, 56, 10, 0, Math.PI*2); ctx.arc(28, 56, 10, 0, Math.PI*2); ctx.fill();
+  ctx.font = '14px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('🌿', 0, 40);
+  ctx.restore();
+}
+
+/* =========================================================
+   5. AŞAMA 2 — LALE & ERGUVAN BAHÇESİ SULAMA (BU / ŞU / O)
+   ========================================================= */
+const NC_SLIDES = [
+  { img:'gorseller/13/prens-adalari.jpg', txt:'Büyükada, Heybeliada, Burgazada ve Kınalıada’da motorlu araç yoktur; doğa elektrikli araçlar ve bisikletlerle korunur.' },
+  { img:'gorseller/13/istanbul-laleleri.jpg', txt:'İstanbul’un simgesi lale ve Boğaz’ın bahar müjdecisi erguvanlar, kentin köklü botanik kültürünü yaşatır.' },
+  { img:'gorseller/13/kus-gocu.jpg', txt:'Her ilkbahar ve sonbaharda yüz binlerce leylek ve yırtıcı kuş, Avrupa ile Afrika arasında İstanbul Boğazı’ndan geçer.' }
+];
+let ncIdx = 0, ncInit = false;
+
+const DEMO_ROUNDS = [
+  { zone:'gzNear', ans:'Bu', text:'___ kırmızı lale hemen elimin yanında açtı!', full:'Bu kırmızı lale hemen elimin yanında açtı!', audio:'a2_b1' },
+  { zone:'gzFar', ans:'O', text:'___ karşı tepedeki çam ormanı ne kadar uzak ve görkemli!', full:'O karşı tepedeki çam ormanı ne kadar uzak ve görkemli!', audio:'a2_b2' },
+  { zone:'gzMid', ans:'Şu', text:'___ patikanın biraz ilerisindeki erguvan ağacı çiçeklenmiş!', full:'Şu patikanın biraz ilerisindeki erguvan ağacı çiçeklenmiş!', audio:'a2_b3' }
+];
+let demoIdx = 0, demoBusy = false;
+
+function initStage2(){
+  if(!ncInit){
+    ncInit = true;
+    const v = document.getElementById('natureVideo');
+    const fb = document.getElementById('ncFb');
+    const showFb = () => { v.style.display='none'; fb.classList.add('active'); renderNcSlide(); };
+    v.addEventListener('error', showFb, true);
+    const s = v.querySelector('source'); if(s) s.addEventListener('error', showFb);
+    setTimeout(() => { if(v.networkState === 3 || (v.readyState === 0 && v.error)) showFb(); }, 1100);
+  }
+  renderNcSlide();
+  loadDemoRound();
+}
+
+function renderNcSlide(){
+  const sl = NC_SLIDES[ncIdx];
+  document.getElementById('ncSlideImg').innerHTML = `
+    <img src="${sl.img}" alt="İstanbul Doğası" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+    <div class="nat-fb" style="display:none"><span style="font-size:32px">🌿</span></div>
+  `;
+  document.getElementById('ncSlideTxt').textContent = sl.txt;
+  document.getElementById('ncNum').textContent = `${ncIdx+1} / ${NC_SLIDES.length}`;
+  const tb = document.getElementById('ncTts');
+  tb.dataset.audio = `a2_slayt${ncIdx+1}`;
+  tb.dataset.text = sl.txt;
+}
+document.getElementById('ncPrev').addEventListener('click', () => { sfx.chirp(); ncIdx = (ncIdx - 1 + NC_SLIDES.length)%NC_SLIDES.length; renderNcSlide(); });
+document.getElementById('ncNext').addEventListener('click', () => { sfx.chirp(); ncIdx = (ncIdx + 1)%NC_SLIDES.length; renderNcSlide(); });
+
+function loadDemoRound(){
+  demoBusy = false;
+  const r = DEMO_ROUNDS[demoIdx];
+  ['gzNear','gzMid','gzFar'].forEach(id => {
+    document.getElementById(id).classList.toggle('target-glow', id === r.zone);
+  });
+  document.getElementById('demoPrompt').innerHTML = r.text.replace('___', '<span id="demoBlank" style="color:var(--erguvan);border-bottom:3px dashed var(--erguvan);padding:0 6px">___</span>');
+  const tb = document.getElementById('demoTts');
+  tb.dataset.audio = r.audio;
+  tb.dataset.text = r.text.replace('___', 'boşluk');
+
+  const cans = shuffle([
+    { w:'Bu', cls:'can-bu', sub:'Çok yakın' },
+    { w:'Şu', cls:'can-su', sub:'Biraz ileride' },
+    { w:'O', cls:'can-o', sub:'Çok uzakta' }
+  ]);
+  const box = document.getElementById('demoCans');
+  box.innerHTML = cans.map(c => `<button class="can-btn ${c.cls}" data-w="${c.w}"><span>🚿 ${c.w}</span><small style="opacity:.92">${c.sub}</small></button>`).join('');
+
+  box.querySelectorAll('.can-btn').forEach(btn => btn.addEventListener('click', () => {
+    if(demoBusy) return;
+    if(btn.dataset.w === r.ans){
+      demoBusy = true;
+      sfx.water();
+      setTimeout(() => sfx.ok(), 150);
+      document.getElementById('demoBlank').textContent = r.ans;
+      document.getElementById('demoBlank').style.color = '#153B2B';
+      document.getElementById(r.zone).classList.add('bloomed');
+
+      if(demoIdx < DEMO_ROUNDS.length - 1){
+        setFB('fb2', 'ok', `🌷 Çiçek açtı! "${r.full}"`, '', `Harika! ${r.full}`);
+        setTimeout(() => { demoIdx++; loadDemoRound(); }, 1900);
+      } else {
+        doneLeaf[2] = true;
+        document.querySelector('.leaf-tab[data-t="2"]').classList.add('done');
+        petalConfetti(65);
+        setFB('fb2', 'ok',
+          '🌸 Tüm lale ve erguvan bahçesi çiçek açtı! <button class="btn-pine" style="padding:8px 18px;font-size:14.5px" id="toN3">3D Prens Adasına Geç ▶</button>',
+          'a2_tamam', 'Harika bahçıvan! Bu, şu ve o işaret sözcükleriyle tüm lale ve erguvan bahçesini sulayıp açtırdın. Şimdi üç boyutlu Prens Adası\'na geçebilirsin!');
+        document.getElementById('toN3').addEventListener('click', () => { sfx.chirp(); goNature('nv-3'); });
+      }
+    } else {
+      sfx.err();
+      setFB('fb2', 'err', '🚿 Çiçeğin uzaklığına bak: elimizin hemen yanındaysa "Bu", biraz ilerideyse "Şu", karşı tepede çok uzaktaysa "O"!', 'tekrar_dene', 'Tekrar dene! Parlayan çiçeğin yakın mı uzak mı olduğuna bak.');
+    }
+  }));
+  document.getElementById('fb2').className = 'fb-leaf';
+}
+
+/* =========================================================
+   6. AŞAMA 3 — 3D PRENS ADASI AĞAÇLANDIRMA (AMAÇ–SONUÇ -mak için)
+   ========================================================= */
+let island3dReady = false, islandGrp, treeGroups = [], bird3dGrp;
+function initThreeIsland(){
+  if(island3dReady || !window.THREE) return;
+  try{
+    const canvas = document.getElementById('three-island');
+    const w = canvas.parentElement.clientWidth || 740;
+    const h = 320;
+    const renderer = new THREE.WebGLRenderer({ canvas, alpha:true, antialias:true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(w, h);
+
+    const scene = new THREE.Scene();
+    const cam = new THREE.PerspectiveCamera(42, w/h, 0.1, 70);
+    cam.position.set(0, 3.3, 8.8);
+    cam.lookAt(0, 0.3, 0);
+
+    scene.add(new THREE.AmbientLight(0xffffff, 0.85));
+    const sun = new THREE.DirectionalLight(0xfff4d4, 1.15);
+    sun.position.set(6, 9, 6);
+    scene.add(sun);
+
+    islandGrp = new THREE.Group();
+
+    // Marmara Denizi Diski
+    const sea = new THREE.Mesh(
+      new THREE.CylinderGeometry(5.6, 5.8, 0.22, 40),
+      new THREE.MeshStandardMaterial({ color:0x1D8EB5, roughness:0.25, metalness:0.2 })
+    );
+    sea.position.y = -0.9; islandGrp.add(sea);
+
+    // Prens Adası Yeşil Tepesi
+    const hill = new THREE.Mesh(
+      new THREE.CylinderGeometry(2.4, 3.6, 1.05, 30),
+      new THREE.MeshStandardMaterial({ color:0x4EA974, roughness:0.8 })
+    );
+    hill.position.y = -0.35; islandGrp.add(hill);
+
+    // Ada Köşkü (Ahşap beyaz köşk)
+    const house = new THREE.Mesh(
+      new THREE.BoxGeometry(0.9, 0.72, 0.8),
+      new THREE.MeshStandardMaterial({ color:0xFFFDF8, roughness:0.6 })
+    );
+    house.position.set(0, 0.52, 0); islandGrp.add(house);
+    const roof = new THREE.Mesh(
+      new THREE.ConeGeometry(0.75, 0.45, 4),
+      new THREE.MeshStandardMaterial({ color:0xD95D39 })
+    );
+    roof.rotation.y = Math.PI/4; roof.position.set(0, 1.1, 0); islandGrp.add(roof);
+
+    // 4 Ağaç Korusu (Her doğru amaç-sonuç eşleşmesinde büyüyerek yeşerir!)
+    const groveCoords = [
+      [[-1.6, 0.4], [-1.2, 1.1], [-2.0, -0.2]],
+      [[1.6, 0.4], [1.3, 1.2], [2.1, -0.3]],
+      [[-1.3, -1.3], [-0.4, -1.6], [-1.9, -0.9]],
+      [[1.3, -1.2], [0.5, -1.6], [1.9, -0.8]]
+    ];
+    treeGroups = [];
+    groveCoords.forEach((pts, gIdx) => {
+      const grp = new THREE.Group();
+      const isErguvan = gIdx % 2 === 1;
+      pts.forEach(([tx, tz]) => {
+        const trunk = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.06, 0.09, 0.55, 8),
+          new THREE.MeshStandardMaterial({ color:0x6E4725 })
+        );
+        trunk.position.set(tx, 0.42, tz); grp.add(trunk);
+
+        const crown = isErguvan
+          ? new THREE.Mesh(new THREE.DodecahedronGeometry(0.42, 0), new THREE.MeshStandardMaterial({ color:0xE0579E, roughness:0.65 }))
+          : new THREE.Mesh(new THREE.ConeGeometry(0.38, 1.05, 10), new THREE.MeshStandardMaterial({ color:0x1E6044, roughness:0.75 }));
+        crown.position.set(tx, isErguvan ? 0.86 : 0.98, tz);
+        grp.add(crown);
+      });
+      grp.scale.set(0.001, 0.001, 0.001);
+      islandGrp.add(grp);
+      treeGroups.push(grp);
+    });
+
+    // Ada üstünde süzülen 3D göçmen kuşlar
+    bird3dGrp = new THREE.Group();
+    const bMat = new THREE.MeshBasicMaterial({ color:0xFFFFFF });
+    for(let i=0;i<3;i++){
+      const b = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.05, 0.14), bMat);
+      b.position.set(Math.cos(i*2.1)*2.4, 2.1 + i*0.2, Math.sin(i*2.1)*2.4);
+      bird3dGrp.add(b);
+    }
+    islandGrp.add(bird3dGrp);
+
+    scene.add(islandGrp);
+
+    let drag = false, px = 0;
+    canvas.addEventListener('pointerdown', e => { drag = true; px = e.clientX; });
+    window.addEventListener('pointerup', () => drag = false);
+    window.addEventListener('pointermove', e => {
+      if(!drag) return;
+      islandGrp.rotation.y += (e.clientX - px)*0.013;
+      px = e.clientX;
+    });
+
+    function animIsl(){
+      requestAnimationFrame(animIsl);
+      if(!drag) islandGrp.rotation.y += 0.004;
+      bird3dGrp.rotation.y -= 0.014;
+      treeGroups.forEach((grp, idx) => {
+        const target = idx < ecoMatched.size ? 1 : 0.001;
+        const nextS = grp.scale.x + (target - grp.scale.x)*0.09;
+        grp.scale.set(nextS, nextS, nextS);
+      });
+      renderer.render(scene, cam);
+    }
+    animIsl();
+    island3dReady = true;
+  }catch(e){}
+}
+
+const ECO_PAIRS = [
+  { id:0, act:'Prens Adaları’nda sessiz elektrikli araçlar kullanılır,', purp:'havayı ve huzuru korumak için.', audio:'a3_p1' },
+  { id:1, act:'İlkbaharda parklara binlerce lale soğanı dikilir,', purp:'şehri çiçeklerle güzelleştirmek için.', audio:'a3_p2' },
+  { id:2, act:'Ormanlardaki göçmen kuşların yuvaları korunur,', purp:'doğal dengeyi yaşatmak için.', audio:'a3_p3' },
+  { id:3, act:'Yürüyüş yapanlar çöplerini geri dönüşüm kutusuna atar,', purp:'Belgrad Ormanı’nı temiz tutmak için.', audio:'a3_p4' }
+];
+let selEcoAct = null, ecoMatched = new Set(), purpOrder = [];
+
+function initStage3(){
+  if(!purpOrder.length) purpOrder = shuffle([0, 1, 2, 3]);
+  renderEcoPairs();
+}
+
+function renderEcoPairs(){
+  document.getElementById('treeCountPill').textContent = `🌲 Yeşeren Koru: ${ecoMatched.size} / ${ECO_PAIRS.length}`;
+  const aCol = document.getElementById('actionCol');
+  const pCol = document.getElementById('purposeCol');
+
+  aCol.innerHTML = ECO_PAIRS.map(p => `
+    <div class="eco-node ${ecoMatched.has(p.id)?'matched':''} ${selEcoAct===p.id?'selected':''}" data-act="${p.id}" role="button" tabindex="0">
+      <span>${ecoMatched.has(p.id)?'🌲 ':''}${p.act}</span>
+      <button class="bloom-tts sm" data-audio="a3_a${p.id+1}" data-text="${p.act}" aria-label="Eylemi dinle"><span>🔊</span></button>
+    </div>
+  `).join('');
+
+  pCol.innerHTML = purpOrder.map(id => {
+    const p = ECO_PAIRS[id];
+    return `
+      <div class="eco-node ${ecoMatched.has(id)?'matched':''}" data-purp="${id}" role="button" tabindex="0">
+        <span>${ecoMatched.has(id)?'🌸 ':''}${p.purp}</span>
+        <button class="bloom-tts sm" data-audio="a3_u${id+1}" data-text="${p.purp}" aria-label="Amacı dinle"><span>🔊</span></button>
+      </div>
+    `;
+  }).join('');
+
+  aCol.querySelectorAll('.eco-node').forEach(el => el.addEventListener('click', e => {
+    if(e.target.closest('.bloom-tts')) return;
+    const id = +el.dataset.act;
+    if(ecoMatched.has(id)) return;
+    sfx.chirp();
+    selEcoAct = id;
+    renderEcoPairs();
+  }));
+
+  pCol.querySelectorAll('.eco-node').forEach(el => el.addEventListener('click', e => {
+    if(e.target.closest('.bloom-tts')) return;
+    const pid = +el.dataset.purp;
+    if(ecoMatched.has(pid)) return;
+    if(selEcoAct === null){
+      setFB('fb3', 'info', '👈 Önce soldan bir çevre eylemine dokun, sonra sağdan amacını seç!', '', 'Önce soldaki bir eylemi seç.');
+      return;
+    }
+    if(selEcoAct === pid){
+      sfx.water();
+      setTimeout(() => sfx.ok(), 120);
+      ecoMatched.add(pid);
+      const item = ECO_PAIRS[pid];
+      selEcoAct = null;
+      renderEcoPairs();
+      if(ecoMatched.size === ECO_PAIRS.length){
+        doneLeaf[3] = true;
+        document.querySelector('.leaf-tab[data-t="3"]').classList.add('done');
+        petalConfetti(70);
+        setFB('fb3', 'ok',
+          '🌲 Harika! 3D Prens Adası çam ve pembe erguvan korularıyla doldu! <button class="btn-pine" style="padding:8px 18px;font-size:14.5px" id="toN4">Boğaz Kuş Göçüne Geç ▶</button>',
+          'a3_tamam', 'Harika! Amaç sonuç cümlelerini doğru eşleştirerek üç boyutlu Prens Adası\'nı çam ve erguvanlarla donattın. Dördüncü durağa geçebilirsin!');
+        document.getElementById('toN4').addEventListener('click', () => { sfx.chirp(); goNature('nv-4'); });
+      } else {
+        setFB('fb3', 'ok', `🌱 Bir koru yeşerdi! "${item.act} ${item.purp}"`, '', `${item.act} ${item.purp}`);
+      }
+    } else {
+      sfx.err();
+      setFB('fb3', 'err', '🌿 Bu amaç diğer eyleme ait! "Hangi amaçla yapılıyor?" diye sorarak tekrar eşleştir.', 'tekrar_dene', 'Tekrar dene! Eylemle amacının uyumuna dikkat et.');
+    }
+  }));
+}
+
+/* =========================================================
+   7. AŞAMA 4 — BOĞAZ KUŞ GÖÇÜ HAREKETLİ UÇUŞ OYUNU (DURUM ZARFLARI)
+   ========================================================= */
+const GOOD_ADVERBS = ['süzülerek', 'sessizce', 'hızla', 'birlikte', 'yüksekten', 'özgürce'];
+const BAD_CLOUDS = ['masa', 'duvar', 'çanta', 'sandalye'];
+
+let birdGameActive = false, birdControlsInited = false;
+let birdY = 175, birdTargetY = 175, birdCaught = 0;
+let windItems = [], windSpawnT = 20, flyFloats = [];
+let flyKeys = { up:false, down:false };
+
+function initStage4(){
+  birdCaught = 0;
+  birdY = 175; birdTargetY = 175;
+  windItems = [];
+  flyFloats = [];
+  windSpawnT = 20;
+  document.getElementById('birdScorePill').textContent = '🌬️ Yakalanan Rüzgâr: 0 / 5';
+  document.getElementById('fb4').className = 'fb-leaf';
+
+  if(!birdControlsInited){
+    birdControlsInited = true;
+    setupBirdControls();
+  }
+  birdGameActive = true;
+  requestAnimationFrame(birdGameLoop);
+}
+
+function setupBirdControls(){
+  const c = document.getElementById('birdCanvas');
+  function updateY(clientY){
+    const r = c.getBoundingClientRect();
+    const y = (clientY - r.top) * (c.height / r.height);
+    birdTargetY = Math.max(42, Math.min(c.height - 62, y));
+  }
+  let ptrDown = false;
+  c.addEventListener('pointerdown', e => { ptrDown = true; updateY(e.clientY); });
+  c.addEventListener('pointermove', e => { if(ptrDown || e.pointerType === 'mouse') updateY(e.clientY); });
+  window.addEventListener('pointerup', () => ptrDown = false);
+
+  window.addEventListener('keydown', e => {
+    if(curStage !== 4) return;
+    if(e.key === 'ArrowUp'){ e.preventDefault(); flyKeys.up = true; }
+    if(e.key === 'ArrowDown'){ e.preventDefault(); flyKeys.down = true; }
+  });
+  window.addEventListener('keyup', e => {
+    if(e.key === 'ArrowUp') flyKeys.up = false;
+    if(e.key === 'ArrowDown') flyKeys.down = false;
+  });
+
+  const upB = document.getElementById('flyUpBtn');
+  const dnB = document.getElementById('flyDownBtn');
+  upB.addEventListener('pointerdown', () => flyKeys.up = true);
+  upB.addEventListener('pointerup', () => flyKeys.up = false);
+  upB.addEventListener('pointerleave', () => flyKeys.up = false);
+  dnB.addEventListener('pointerdown', () => flyKeys.down = true);
+  dnB.addEventListener('pointerup', () => flyKeys.down = false);
+  dnB.addEventListener('pointerleave', () => flyKeys.down = false);
+}
+
+function spawnWindItem(){
+  const good = Math.random() < 0.68;
+  const word = good
+    ? GOOD_ADVERBS[Math.floor(Math.random()*GOOD_ADVERBS.length)]
+    : BAD_CLOUDS[Math.floor(Math.random()*BAD_CLOUDS.length)];
+  windItems.push({
+    x: 880,
+    y: 52 + Math.random()*230,
+    vx: 2.3 + Math.random()*1.1,
+    word, good
+  });
+}
+
+function birdGameLoop(){
+  if(!birdGameActive || curStage !== 4) return;
+  requestAnimationFrame(birdGameLoop);
+
+  const c = document.getElementById('birdCanvas');
+  const ctx = c.getContext('2d');
+  const W = c.width, H = c.height;
+
+  if(flyKeys.up) birdTargetY = Math.max(42, birdTargetY - 9);
+  if(flyKeys.down) birdTargetY = Math.min(H - 62, birdTargetY + 9);
+  birdY += (birdTargetY - birdY) * 0.2;
+
+  // Arka Plan: Güneşli Boğaz Semaları ve Aşağıda Yeşil Kıyılar
+  const sky = ctx.createLinearGradient(0, 0, 0, H);
+  sky.addColorStop(0, '#8AD6F7');
+  sky.addColorStop(0.75, '#E4F7FE');
+  sky.addColorStop(0.75, '#258FB8');
+  sky.addColorStop(1, '#186485');
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, W, H);
+
+  // Uzakta Boğaz Yeşil Tepeleri
+  ctx.fillStyle = '#40916C';
+  ctx.beginPath(); ctx.moveTo(0, H*0.75);
+  ctx.quadraticCurveTo(180, H*0.56, 390, H*0.75);
+  ctx.quadraticCurveTo(620, H*0.58, W, H*0.75);
+  ctx.closePath(); ctx.fill();
+
+  // Yeni rüzgâr kelimesi üret
+  windSpawnT--;
+  if(windSpawnT <= 0 && windItems.length < 4){
+    spawnWindItem();
+    windSpawnT = 76;
+  }
+
+  for(let i = windItems.length - 1; i >= 0; i--){
+    const it = windItems[i];
+    it.x -= it.vx;
+
+    ctx.fillStyle = it.good ? 'rgba(255,255,255,0.95)' : '#CBD5E1';
+    ctx.strokeStyle = it.good ? '#358F68' : '#64748B';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.roundRect(it.x - 62, it.y - 21, 124, 42, 21);
+    ctx.fill(); ctx.stroke();
+
+    ctx.font = 'bold 15px "Signika Negative", sans-serif';
+    ctx.fillStyle = it.good ? '#153B2B' : '#334155';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(`${it.good?'🌬️':'🌩️'} ${it.word}`, it.x, it.y);
+
+    // Kuşla temas (kuş x = 125)
+    if(Math.abs(it.x - 125) < 76 && Math.abs(it.y - birdY) < 42){
+      windItems.splice(i, 1);
+      if(it.good){
+        sfx.chirp();
+        birdCaught++;
+        document.getElementById('birdScorePill').textContent = `🌬️ Yakalanan Rüzgâr: ${birdCaught} / 5`;
+        flyFloats.push({ x:155, y:birdY - 24, txt:`✨ ${it.word}!`, life:1, col:'#153B2B' });
+        playVoice('', it.word);
+        if(birdCaught >= 5){
+          birdGameActive = false;
+          doneLeaf[4] = true;
+          document.querySelector('.leaf-tab[data-t="4"]').classList.add('done');
+          petalConfetti(70);
+          sfx.ok();
+          setFB('fb4', 'ok',
+            '🦅 Harika Göçmen! 5 durum zarfıyla Boğaz rüzgârlarını aştın! <button class="btn-pine" style="padding:8px 18px;font-size:14.5px" id="toN5">Doğa Kamerasına Geç ▶</button>',
+            'a4_tamam', 'Harika! Eylemin nasıl yapıldığını anlatan beş durum sözcüğünü yakalayıp Boğaz kuş göçünü tamamladın. Son durağa geçebilirsin!');
+          document.getElementById('toN5').addEventListener('click', () => { sfx.shutter(); goNature('nv-5'); });
+          break;
+        }
+      } else {
+        sfx.err();
+        flyFloats.push({ x:155, y:birdY - 24, txt:'🌩️ Bu isim, durum değil!', life:1, col:'#B91C1C' });
+      }
+      continue;
+    }
+    if(it.x < -80) windItems.splice(i, 1);
+  }
+
+  // Göçmen Leylek (Kanat çırpan vektörel kuş)
+  const flap = Math.sin(Date.now()*0.018)*16;
+  ctx.save(); ctx.translate(125, birdY);
+  // Gövde
+  ctx.fillStyle = '#FFFFFF'; ctx.strokeStyle = '#153B2B'; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.ellipse(0, 0, 28, 13, 0, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+  // Kanat
+  ctx.fillStyle = '#153B2B';
+  ctx.beginPath(); ctx.moveTo(-10, -2); ctx.quadraticCurveTo(-24, -28 + flap, 8, -10); ctx.closePath(); ctx.fill();
+  // Kırmızı gaga
+  ctx.fillStyle = '#F06543';
+  ctx.beginPath(); ctx.moveTo(26, -3); ctx.lineTo(44, 0); ctx.lineTo(26, 4); ctx.closePath(); ctx.fill();
+  // Göz
+  ctx.fillStyle = '#153B2B';
+  ctx.beginPath(); ctx.arc(16, -3, 2.6, 0, Math.PI*2); ctx.fill();
+  ctx.restore();
+
+  // Yüzen metinler
+  flyFloats.forEach(f => {
+    f.y -= 1.2; f.life -= 0.02;
+    ctx.globalAlpha = Math.max(0, f.life);
+    ctx.font = 'bold 17px "Signika Negative", sans-serif';
+    ctx.fillStyle = f.col; ctx.textAlign = 'left';
+    ctx.fillText(f.txt, f.x, f.y);
+    ctx.globalAlpha = 1;
+  });
+  flyFloats = flyFloats.filter(f => f.life > 0);
+}
+
+/* =========================================================
+   8. AŞAMA 5 — DOĞA FOTOĞRAFÇISI & KOŞUL CÜMLELERİ (-sa / -se)
+   ========================================================= */
+const CAM_SHOTS = [
+  {
+    img:'gorseller/13/belgrad-ormani.jpg', emoji:'🌲', title:'Belgrad Ormanı',
+    cond:'İstanbul’un ormanlarını özenle korursak...',
+    correct:'temiz hava ve serin gölgeler hep bizimle olur.',
+    opts:[
+      'temiz hava ve serin gölgeler hep bizimle olur.',
+      'ağaçlar hemen kuruyup kaybolur.',
+      'kuşlar başka gezegene uçar.'
+    ],
+    audio:'a5_c1'
+  },
+  {
+    img:'gorseller/13/prens-adalari.jpg', emoji:'🏝️', title:'Prens Adaları',
+    cond:'Prens Adaları’nda sessiz elektrikli araçlar kullanılırsa...',
+    correct:'adalar egzoz dumanından uzak ekolojik bir sığınak kalır.',
+    opts:[
+      'sokaklarda gürültü çok artar.',
+      'adalar egzoz dumanından uzak ekolojik bir sığınak kalır.',
+      'vapurlar adalara hiç yanaşamaz.'
+    ],
+    audio:'a5_c2'
+  },
+  {
+    img:'gorseller/13/erguvan.jpg', emoji:'🌸', title:'Boğaz Erguvanı',
+    cond:'Nisan ayında Boğaz kıyılarına bakarsan...',
+    correct:'pembe-mor erguvanların şölenini görürsün.',
+    opts:[
+      'her yerin karla kaplandığını görürsün.',
+      'hiç ağaç kalmadığını görürsün.',
+      'pembe-mor erguvanların şölenini görürsün.'
+    ],
+    audio:'a5_c3'
+  },
+  {
+    img:'gorseller/13/kus-gocu.jpg', emoji:'🦅', title:'Boğaz Kuş Göçü',
+    cond:'Göçmen kuşların dinlenme alanlarını korursak...',
+    correct:'leylekler her bahar Boğaz’dan güvenle geçer.',
+    opts:[
+      'leylekler her bahar Boğaz’dan güvenle geçer.',
+      'deniz suyu tamamen kurur.',
+      'rüzgârlar hiç esmez.'
+    ],
+    audio:'a5_c4'
+  }
+];
+let camIdx = 0, camSnapped = false, camBusy = false;
+
+function initStage5(){
+  loadCamShot();
+}
+
+function loadCamShot(){
+  camSnapped = false; camBusy = false;
+  const s = CAM_SHOTS[camIdx];
+  document.getElementById('camCounter').textContent = `📷 KARE ${camIdx+1} / ${CAM_SHOTS.length} · ${s.title}`;
+  const vfBox = document.getElementById('vfPhotoBox');
+  vfBox.classList.remove('snapped');
+  const img = document.getElementById('vfImg');
+  img.style.display = 'block';
+  img.nextElementSibling.style.display = 'none';
+  img.src = s.img;
+  document.getElementById('vfFbEm').textContent = s.emoji;
+  document.getElementById('vfFbTitle').textContent = s.title;
+
+  document.getElementById('snapBtn').disabled = false;
+  document.getElementById('snapBtn').textContent = '📸 Fotoğrafı Çek!';
+
+  document.getElementById('condStart').textContent = s.cond;
+  const tb = document.getElementById('condTts');
+  tb.dataset.audio = s.audio;
+  tb.dataset.text = s.cond;
+
+  const mixed = shuffle(s.opts);
+  const box = document.getElementById('resultChoices');
+  box.innerHTML = mixed.map(o => `<button class="cond-btn" data-o="${o}" disabled><span>🌿 ${o}</span><span>➔</span></button>`).join('');
+
+  box.querySelectorAll('.cond-btn').forEach(btn => btn.addEventListener('click', () => {
+    if(!camSnapped || camBusy) return;
+    if(btn.dataset.o === s.correct){
+      camBusy = true;
+      sfx.ok();
+      if(camIdx < CAM_SHOTS.length - 1){
+        setFB('fb5', 'ok', `📷 Albüme eklendi! "${s.cond} ${s.correct}"`, '', `Harika! ${s.cond} ${s.correct}`);
+        setTimeout(() => { camIdx++; loadCamShot(); }, 2100);
+      } else {
+        doneLeaf[5] = true;
+        document.querySelector('.leaf-tab[data-t="5"]').classList.add('done');
+        petalConfetti(95);
+        sfx.fanfare();
+        setFB('fb5', 'ok',
+          '🌿 İstanbul Doğa Albümü tamamlandı! <button class="btn-erguvan" style="padding:9px 20px;font-size:15px" id="toFinal">📖 Albümünü Aç ▶</button>',
+          'a5_tamam', 'Tebrikler! Tüm doğa fotoğraflarını çekip koşul cümlelerini tamamladın. Şimdi İstanbul Doğa Albümünü açabilirsin!');
+        document.getElementById('toFinal').addEventListener('click', () => { sfx.chirp(); goNature('nv-final'); });
+      }
+    } else {
+      sfx.err();
+      setFB('fb5', 'err', '🌿 Bu şart gerçekleşirse doğada hangi olumlu sonuç ortaya çıkar? Tekrar oku!', 'tekrar_dene', 'Tekrar dene! Koşul gerçekleşirse ne olur?');
+    }
+  }));
+  document.getElementById('fb5').className = 'fb-leaf';
+}
+
+document.getElementById('snapBtn').addEventListener('click', () => {
+  if(camSnapped) return;
+  camSnapped = true;
+  sfx.shutter();
+  const fl = document.getElementById('vfFlash');
+  fl.classList.add('pop');
+  setTimeout(() => fl.classList.remove('pop'), 240);
+  document.getElementById('vfPhotoBox').classList.add('snapped');
+  document.getElementById('snapBtn').textContent = '✅ Net Fotoğraf Çekildi!';
+  document.getElementById('snapBtn').disabled = true;
+  document.querySelectorAll('#resultChoices .cond-btn').forEach(b => b.disabled = false);
+  const s = CAM_SHOTS[camIdx];
+  playVoice(s.audio, s.cond);
+});
+
+/* =========================================================
+   9. FİNAL — ERGUVAN YAĞMURU & TEKRAR OYNA
+   ========================================================= */
+function initFinal(){
+  petalConfetti(95);
+  sfx.fanfare();
+}
+
+document.getElementById('petalShowerBtn').addEventListener('click', () => {
+  sfx.chirp();
+  setTimeout(() => sfx.fanfare(), 160);
+  petalConfetti(110);
+  playVoice('final_erguvan', 'Bahar geldi! İstanbul Boğazı pembe erguvan çiçekleriyle süslendi!');
+});
+
+document.getElementById('replayBtn').addEventListener('click', () => {
+  sfx.chirp();
+  Object.keys(doneLeaf).forEach(k => doneLeaf[k] = false);
+  driveIdx = 0; busX = 90; targetBusX = 90;
+  demoIdx = 0; ['gzNear','gzMid','gzFar'].forEach(id => document.getElementById(id).classList.remove('bloomed'));
+  selEcoAct = null; ecoMatched.clear(); purpOrder = [];
+  birdCaught = 0;
+  camIdx = 0;
+  goNature('nv-intro');
+});
+
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1964 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tarihi Yarımada ve Mabetler — İznik Çinisi ve Mimari Keşif</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+<style>
+:root{
+  --marble:#f6f8fb;
+  --marble-2:#e9f1f7;
+  --card:#ffffff;
+  --cobalt:#12396d;
+  --cobalt-deep:#0a2245;
+  --iznik:#128c99;
+  --iznik-bright:#1fb6c4;
+  --gold:#c9922c;
+  --gold-soft:#f6e2b3;
+  --coral:#c94b3b;
+  --ink:#142338;
+  --muted:#51647d;
+  --ok:#168f67;
+  --err:#c93b44;
+  --line:#d5e2ee;
+  --shadow:0 16px 42px rgba(10,34,69,.12);
+  --font-body:'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-display:'Lora', Georgia, serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{min-height:100%;background:var(--marble);color:var(--ink);font-family:var(--font-body);overflow-x:hidden}
+button,input{font-family:inherit}
+button{cursor:pointer;border:none;background:none;color:inherit}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+
+/* 3D Arka Plan (Aydınlık İznik Kubbe Geometrisi — tıklamayı engellemez) */
+#three-dome-bg{
+  position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;
+  background:radial-gradient(circle at 12% 10%, rgba(31,182,196,.18), transparent 40%),
+             radial-gradient(circle at 88% 82%, rgba(201,146,44,.16), transparent 45%),
+             linear-gradient(160deg, #f7fafd 0%, #eaf2f9 55%, #f5f1e8 100%);
+}
+.tile-watermark{
+  position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.045;
+  background-image:
+    radial-gradient(circle at 0 0, var(--cobalt) 2px, transparent 2px),
+    radial-gradient(circle at 18px 18px, var(--iznik) 2px, transparent 2px);
+  background-size:36px 36px;
+}
+
+/* Sabit Sol Üst Logo */
+.fixed-logo-wrap{
+  position:fixed;top:10px;left:14px;z-index:130;pointer-events:none;display:flex;align-items:center;
+}
+.fixed-logo{
+  height:52px;width:auto;max-width:140px;object-fit:contain;
+  filter:drop-shadow(0 3px 8px rgba(10,34,69,.22));pointer-events:auto;
+}
+
+/* Üst Kemer Çubuğu */
+.arch-bar{
+  position:sticky;top:0;z-index:100;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:12px 22px 12px 158px;
+  background:rgba(255,255,255,.88);backdrop-filter:blur(12px);
+  border-bottom:2px solid var(--line);
+  box-shadow:0 6px 20px rgba(18,57,109,.06);
+}
+.arch-steps{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.arch-step{
+  padding:6px 13px;border-radius:14px 14px 4px 4px;font-size:12.5px;font-weight:800;
+  background:var(--marble-2);color:var(--muted);border:1.5px solid var(--line);transition:.25s;
+}
+.arch-step.active{background:var(--cobalt);color:#fff;border-color:var(--cobalt);box-shadow:0 4px 12px rgba(18,57,109,.28)}
+.arch-step.done{background:#dff6ee;color:var(--ok);border-color:#7bd6b6}
+.bar-controls{display:flex;align-items:center;gap:8px}
+.bar-btn{
+  padding:8px 14px;border-radius:999px;font-size:13px;font-weight:800;
+  background:#fff;border:1.5px solid var(--line);color:var(--cobalt);transition:.2s;
+}
+.bar-btn:hover{background:var(--marble-2);border-color:var(--iznik)}
+.bar-btn.muted{background:#fdecee;border-color:var(--err);color:var(--err)}
+
+/* Seslendirme Butonu */
+.tts-btn{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:38px;height:38px;min-width:38px;border-radius:50%;
+  background:linear-gradient(135deg,var(--iznik),var(--cobalt));color:#fff;
+  font-size:17px;box-shadow:0 5px 14px rgba(18,140,153,.32);
+  transition:transform .16s,box-shadow .2s;flex-shrink:0;
+}
+.tts-btn:hover{transform:scale(1.1);box-shadow:0 0 18px rgba(31,182,196,.55)}
+.tts-btn.sm{width:30px;height:30px;min-width:30px;font-size:14px}
+.tts-btn.speaking{animation:pulseRing .7s infinite alternate;background:linear-gradient(135deg,var(--gold),var(--coral))}
+@keyframes pulseRing{from{transform:scale(1)}to{transform:scale(1.13);box-shadow:0 0 0 10px rgba(201,146,44,.25)}}
+
+/* Ana Alan */
+.wrap{position:relative;z-index:10;max-width:1180px;margin:0 auto;padding:24px 18px 48px}
+.screen{display:none;animation:fadeRise .42s cubic-bezier(.2,.8,.2,1)}
+.screen.active{display:block}
+@keyframes fadeRise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* Ortak Butonlar */
+.btn-primary{
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  padding:14px 28px;border-radius:16px;font-size:17px;font-weight:800;
+  background:linear-gradient(135deg,var(--cobalt),var(--iznik));color:#fff;
+  box-shadow:0 10px 24px rgba(18,57,109,.28);transition:.2s;text-decoration:none;
+}
+.btn-primary:hover{transform:translateY(-2px);filter:brightness(1.07)}
+.btn-gold{
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  padding:13px 24px;border-radius:16px;font-size:16px;font-weight:800;
+  background:linear-gradient(135deg,#e2ac45,var(--gold));color:#241602;
+  box-shadow:0 8px 20px rgba(201,146,44,.3);transition:.2s;text-decoration:none;
+}
+.btn-gold:hover{transform:translateY(-2px);filter:brightness(1.06)}
+.btn-soft{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:10px 18px;border-radius:14px;font-size:14px;font-weight:800;
+  background:var(--marble-2);color:var(--cobalt);border:1.5px solid var(--line);transition:.2s;
+}
+.btn-soft:hover{border-color:var(--iznik);background:#dff1f5}
+
+/* ==================== GİRİŞ EKRANI ==================== */
+.dome-hero{
+  background:var(--card);border-radius:30px;overflow:hidden;
+  border:2px solid var(--line);box-shadow:var(--shadow);
+  display:grid;grid-template-columns:1.1fr .9fr;
+}
+.hero-left{padding:clamp(24px,4vw,44px);display:flex;flex-direction:column;justify-content:center}
+.iznik-pill{
+  display:inline-flex;align-items:center;gap:8px;align-self:flex-start;
+  padding:6px 14px;border-radius:999px;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
+  background:#e2f5f7;color:var(--iznik);border:1px solid #9ddae0;margin-bottom:14px;
+}
+.hero-left h1{
+  font-family:var(--font-display);font-size:clamp(30px,4.2vw,50px);line-height:1.14;
+  color:var(--cobalt-deep);margin-bottom:14px;
+}
+.hero-left h1 span{color:var(--iznik)}
+.hero-speech{display:flex;align-items:flex-start;gap:12px;margin-bottom:20px}
+.hero-speech p{font-size:16px;line-height:1.65;color:#354a63}
+.mechanic-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
+.mechanic-chips span{
+  background:var(--marble);border:1px solid var(--line);padding:7px 12px;
+  border-radius:12px;font-size:12.5px;font-weight:700;color:var(--cobalt);
+}
+.hero-right{
+  position:relative;min-height:360px;background:linear-gradient(150deg,var(--cobalt-deep),var(--iznik));
+  display:flex;flex-direction:column;
+}
+.hero-gallery{
+  flex:1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:8px;padding:12px;
+}
+.hg-tile{
+  position:relative;border-radius:16px;overflow:hidden;border:2px solid rgba(255,255,255,.3);background:#122e56;
+}
+.hg-tile img{width:100%;height:100%;object-fit:cover;display:block}
+.hg-cap{
+  position:absolute;left:6px;right:6px;bottom:6px;background:rgba(10,34,69,.78);
+  color:#fff;font-size:11.5px;font-weight:800;padding:4px 8px;border-radius:8px;text-align:center;
+}
+.img-fb{
+  width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:12px;text-align:center;color:#fff;background:linear-gradient(145deg,#13417a,#137e8a);
+}
+.img-fb svg{width:64px;height:64px;margin-bottom:4px}
+
+/* Öğrenci Onurlandırma Bannerı */
+.honor-banner{
+  margin-top:22px;display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;
+  padding:15px 24px;border-radius:20px;text-decoration:none;
+  background:linear-gradient(90deg,#0f3566,#137c89,#0f3566);background-size:200% 100%;
+  color:#fff;font-weight:800;font-size:15.5px;
+  border:2px solid var(--gold);box-shadow:0 12px 26px rgba(18,57,109,.22);
+  animation:iznikFlow 7s ease infinite;transition:.2s;
+}
+.honor-banner:hover{transform:translateY(-3px);box-shadow:0 16px 34px rgba(18,140,153,.32)}
+.honor-tag{background:var(--gold);color:#1f1302;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:900}
+@keyframes iznikFlow{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+
+/* Aşama Paneli Ortak */
+.panel-box{
+  background:var(--card);border-radius:28px;border:2px solid var(--line);
+  box-shadow:var(--shadow);padding:clamp(18px,3vw,32px);
+}
+.panel-head{
+  display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  padding-bottom:16px;margin-bottom:20px;border-bottom:2px solid var(--marble-2);
+}
+.stage-badge{
+  display:inline-block;padding:5px 12px;border-radius:999px;font-size:12px;font-weight:800;
+  background:#e3f5f7;color:var(--iznik);border:1px solid #a2dce2;margin-bottom:8px;
+}
+.panel-head h2{font-family:var(--font-display);font-size:clamp(23px,3vw,33px);color:var(--cobalt-deep)}
+.guide-strip{
+  display:flex;align-items:center;gap:12px;margin-top:10px;
+  background:#f3f8fc;border-left:4px solid var(--iznik);
+  padding:11px 15px;border-radius:0 14px 14px 0;font-size:15px;line-height:1.5;color:#273e59;
+}
+.fb-box{
+  margin-top:16px;padding:13px 18px;border-radius:16px;font-weight:800;font-size:14.5px;
+  display:none;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  animation:popSoft .28s ease;
+}
+.fb-box.show{display:flex}
+.fb-box.ok{background:#e1f7ef;border:1.5px solid var(--ok);color:#0d5b40}
+.fb-box.err{background:#fdeced;border:1.5px solid var(--err);color:#8f1d24}
+.fb-box.info{background:#fef6e4;border:1.5px solid var(--gold);color:#754f0b}
+@keyframes popSoft{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+
+/* ==================== AŞAMA 1: KUBBE AKUSTİK & SIFAT (NİTELEME) ==================== */
+.acous-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}
+.mosque-showcase{
+  border-radius:22px;overflow:hidden;border:2px solid var(--line);background:var(--cobalt-deep);
+}
+.mosque-photo{position:relative;aspect-ratio:16/10;background:#0e2a50}
+.mosque-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.wave-console{padding:16px;background:linear-gradient(180deg,#11325e,#0a203e);color:#fff}
+#waveCanvas{width:100%;height:92px;display:block;border-radius:12px;background:rgba(255,255,255,.06)}
+.slider-row{display:flex;align-items:center;gap:12px;margin-top:12px}
+.freq-slider{flex:1;accent-color:var(--gold);height:10px;cursor:pointer}
+.adj-panel{
+  background:var(--marble);border:1.5px solid var(--line);border-radius:22px;padding:20px;
+  display:flex;flex-direction:column;gap:14px;
+}
+.monument-tabs{display:flex;gap:8px;flex-wrap:wrap}
+.m-tab{
+  padding:8px 13px;border-radius:12px;font-size:13px;font-weight:800;
+  background:var(--marble-2);color:var(--muted);border:1.5px solid var(--line);
+}
+.m-tab.active{background:var(--cobalt);color:#fff;border-color:var(--cobalt)}
+.m-tab.done{background:#dff6ee;color:var(--ok);border-color:#7bd6b6}
+.adj-lock{
+  background:#fff;border:2px dashed #a7c9d8;border-radius:18px;padding:16px;transition:.3s;
+}
+.adj-lock.locked{opacity:.5;filter:grayscale(.45)}
+.adj-chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.adj-chip{
+  padding:10px 16px;border-radius:14px;font-size:15px;font-weight:800;
+  background:var(--marble-2);color:var(--cobalt-deep);border:2px solid #bdd4e6;
+  transition:.18s;
+}
+.adj-chip:hover:not(:disabled){background:#e1f4f7;border-color:var(--iznik);transform:translateY(-2px)}
+.adj-chip:disabled{cursor:not-allowed}
+
+/* ==================== AŞAMA 2: VİDEO / PANORAMA & TAMLAMA TAMBURU ==================== */
+.square-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:22px;align-items:start}
+.media-card{
+  border-radius:22px;overflow:hidden;border:2px solid var(--line);background:#0c213f;
+}
+.video-wrap{position:relative;aspect-ratio:16/9;background:#0a1c36}
+.video-wrap video{width:100%;height:100%;object-fit:cover;display:block}
+.pano-fallback{
+  position:absolute;inset:0;display:none;flex-direction:column;justify-content:space-between;
+  padding:16px;background:linear-gradient(135deg,#0f3564,#116f7d);color:#fff;
+}
+.pano-fallback.active{display:flex}
+.hotspot-strip{
+  display:flex;gap:8px;flex-wrap:wrap;padding:12px;background:#fff;border-top:1.5px solid var(--line);
+}
+.hs-btn{
+  flex:1;min-width:110px;padding:9px 10px;border-radius:12px;font-size:12.5px;font-weight:800;
+  background:var(--marble-2);color:var(--cobalt);border:1.5px solid var(--line);transition:.2s;
+}
+.hs-btn.active{background:var(--iznik);color:#fff;border-color:var(--iznik)}
+.hs-btn.done{background:#dff6ee;color:var(--ok);border-color:#7bd6b6}
+
+.drum-station{
+  background:var(--marble);border:1.5px solid var(--line);border-radius:22px;padding:20px;
+  display:flex;flex-direction:column;gap:14px;
+}
+.drum-photo{height:155px;border-radius:16px;overflow:hidden;border:2px solid var(--line);background:#102f59;position:relative}
+.drum-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.drum-machine{
+  display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;
+  background:#fff;border:2px solid var(--cobalt);border-radius:18px;padding:14px;
+}
+.drum-wheel{
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+  background:var(--marble);border-radius:14px;padding:10px;border:1.5px solid var(--line);
+}
+.drum-val{
+  font-family:var(--font-display);font-size:18px;font-weight:700;color:var(--cobalt-deep);
+  text-align:center;min-height:28px;
+}
+.spin-btn{
+  width:100%;padding:5px;border-radius:8px;background:var(--marble-2);
+  color:var(--cobalt);font-weight:900;font-size:13px;transition:.15s;
+}
+.spin-btn:hover{background:var(--iznik);color:#fff}
+
+/* ==================== AŞAMA 3: 3D DİKİLİTAŞ & YILANLI SÜTUN (EŞ/ZIT ANLAM) ==================== */
+.obelisk-grid{display:grid;grid-template-columns:.92fr 1.08fr;gap:22px;align-items:start}
+.three-obelisk-wrap{
+  position:relative;border-radius:22px;overflow:hidden;border:2px solid var(--gold);
+  background:radial-gradient(circle at 50% 25%, #1d4e89, #091d3a 82%);
+  aspect-ratio:4/4.2;
+}
+#three-obelisk{width:100%;height:100%;display:block;cursor:grab}
+#three-obelisk:active{cursor:grabbing}
+.sun-bar{
+  position:absolute;left:12px;right:12px;bottom:12px;
+  background:rgba(10,34,69,.82);backdrop-filter:blur(6px);color:#fff;
+  padding:8px 12px;border-radius:14px;border:1px solid rgba(255,255,255,.22);
+  display:flex;align-items:center;gap:10px;font-size:12.5px;font-weight:700;
+}
+.obelisk-real-strip{
+  display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;
+}
+.real-mini{
+  position:relative;height:115px;border-radius:14px;overflow:hidden;border:1.5px solid var(--line);background:#102e57;
+}
+.real-mini img{width:100%;height:100%;object-fit:cover;display:block}
+.inscrip-card{
+  background:var(--marble);border:1.5px solid var(--line);border-radius:22px;padding:20px;
+  display:flex;flex-direction:column;gap:14px;
+}
+.face-pills{display:flex;gap:8px;flex-wrap:wrap}
+.face-pill{
+  padding:8px 14px;border-radius:12px;font-size:13px;font-weight:800;
+  background:#fff;border:1.5px solid var(--line);color:var(--muted);
+}
+.face-pill.active{background:var(--gold);color:#231400;border-color:var(--gold)}
+.face-pill.done{background:#dff6ee;color:var(--ok);border-color:#7bd6b6}
+.stone-plaque{
+  background:linear-gradient(145deg,#fffaf0,#f2e5cb);border:2px solid #d1b47b;
+  border-radius:18px;padding:18px;color:#2c2214;
+}
+.stone-word-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:12px}
+.stone-opt{
+  padding:12px 14px;border-radius:14px;font-size:15.5px;font-weight:800;
+  background:#fff;border:2px solid #cbb17d;color:var(--cobalt-deep);
+  box-shadow:0 4px 0 #cbb17d;transition:.15s;
+}
+.stone-opt:hover{transform:translateY(-2px);border-color:var(--iznik);background:#eef9fa}
+.stone-opt:active{transform:translateY(2px);box-shadow:0 1px 0 #cbb17d}
+
+/* ==================== AŞAMA 4: İZNİK ÇİNİ FIRINI (ÇOĞUL EKİ -lar / -ler) ==================== */
+.kiln-layout{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}
+.mosaic-wall{
+  position:relative;border-radius:22px;overflow:hidden;border:3px solid var(--cobalt);
+  background:#0f2e59;padding:16px;
+}
+.wall-bg-photo{
+  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.22;
+  transition:opacity .6s ease;pointer-events:none;
+}
+.mosaic-grid{
+  position:relative;z-index:2;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;
+}
+.mosaic-cell{
+  aspect-ratio:1;border-radius:16px;padding:10px;
+  border:2px dashed rgba(255,255,255,.45);background:rgba(10,34,69,.55);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+  color:#d9edf7;font-size:13px;font-weight:800;transition:.4s;
+}
+.mosaic-cell.glazed{
+  border:2px solid #8ef0f7;
+  background:radial-gradient(circle at 30% 25%, #24b6c4, #11437d);
+  color:#fff;box-shadow:0 0 18px rgba(31,182,196,.45);
+  animation:tilePop .45s ease;
+}
+@keyframes tilePop{0%{transform:scale(.8) rotate(-8deg)}60%{transform:scale(1.06)}100%{transform:none}}
+.kiln-bench{
+  background:var(--marble);border:1.5px solid var(--line);border-radius:22px;padding:20px;
+  display:flex;flex-direction:column;gap:14px;
+}
+.raw-tiles{display:flex;flex-wrap:wrap;gap:10px}
+.raw-tile{
+  padding:11px 16px;border-radius:14px;font-size:15.5px;font-weight:800;
+  background:#fff;border:2px solid var(--line);color:var(--cobalt-deep);
+  display:inline-flex;align-items:center;gap:8px;transition:.2s;
+}
+.raw-tile:hover{border-color:var(--iznik);transform:translateY(-2px)}
+.raw-tile.selected{background:var(--gold-soft);border-color:var(--gold);box-shadow:0 0 0 4px rgba(201,146,44,.22)}
+.raw-tile.baked{display:none}
+.ovens-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.oven-door{
+  padding:18px 14px;border-radius:20px;text-align:center;color:#fff;
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+  transition:transform .18s,box-shadow .2s;
+}
+.oven-door:hover{transform:translateY(-3px)}
+.oven-lar{background:linear-gradient(155deg,#123e7a,#0a234a);border:3px solid #6ba6ec;box-shadow:0 10px 22px rgba(18,62,122,.28)}
+.oven-ler{background:linear-gradient(155deg,#138e9c,#0b5963);border:3px solid #7fe9f2;box-shadow:0 10px 22px rgba(19,142,156,.28)}
+
+/* ==================== AŞAMA 5: BİRLİKTE YAŞAM KÖPRÜSÜ (BAĞLAÇ KİLİT TAŞI) ==================== */
+.bridge-stage{
+  background:linear-gradient(180deg,#eef6fc 0%,#fff 100%);
+  border:2px solid var(--line);border-radius:24px;padding:22px;
+}
+.bridge-arch-wrap{
+  display:grid;grid-template-columns:1fr 165px 1fr;gap:12px;align-items:center;
+  margin:18px 0;
+}
+.bridge-side{
+  background:#fff;border:2px solid var(--cobalt);border-radius:18px;padding:16px;
+  font-size:16.5px;font-weight:700;line-height:1.5;color:var(--cobalt-deep);
+  box-shadow:0 8px 18px rgba(18,57,109,.08);
+}
+.keystone-slot{
+  height:74px;border-radius:16px 16px 28px 28px;
+  border:3px dashed var(--gold);background:#fff9eb;
+  display:flex;align-items:center;justify-content:center;
+  font-weight:900;font-size:18px;color:var(--gold);transition:.3s;
+}
+.keystone-slot.locked{
+  border-style:solid;border-color:var(--ok);background:linear-gradient(135deg,var(--iznik),var(--ok));color:#fff;
+  transform:scale(1.06);
+}
+.keystone-tray{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:16px}
+.k-stone{
+  padding:12px 24px;border-radius:14px 14px 22px 22px;font-size:17px;font-weight:900;
+  background:linear-gradient(180deg,#fff,#e9f1f8);border:2px solid var(--cobalt);
+  color:var(--cobalt-deep);box-shadow:0 5px 0 var(--cobalt);transition:.15s;
+}
+.k-stone:hover{transform:translateY(-2px);background:#e3f6f8}
+.k-stone:active{transform:translateY(2px);box-shadow:0 2px 0 var(--cobalt)}
+.bridge-progress{display:flex;justify-content:center;gap:10px;margin-bottom:14px}
+.bp-lamp{
+  padding:6px 14px;border-radius:999px;font-size:12.5px;font-weight:800;
+  background:var(--marble-2);color:var(--muted);border:1.5px solid var(--line);
+}
+.bp-lamp.lit{background:#fff3d1;color:#8a5b04;border-color:var(--gold)}
+
+/* ==================== FİNAL & SERTİFİKA ==================== */
+.final-layout{display:grid;grid-template-columns:1.05fr .95fr;gap:24px;align-items:center}
+.cert-frame{
+  background:var(--cobalt-deep);padding:12px;border-radius:22px;border:3px solid var(--gold);
+  box-shadow:var(--shadow);
+}
+#certCanvas{width:100%;height:auto;border-radius:12px;display:block}
+.name-box{
+  width:100%;padding:14px 18px;border-radius:14px;font-size:18px;font-weight:800;
+  border:2px solid var(--cobalt);background:#fff;color:var(--cobalt-deep);
+}
+.return-card{
+  margin-top:18px;padding:18px;border-radius:20px;
+  background:#e7f6f8;border:2px solid var(--iznik);
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+}
+
+/* Konfeti */
+#confetti-layer{position:fixed;inset:0;pointer-events:none;z-index:200;overflow:hidden}
+.cf{position:absolute;top:-20px;width:11px;height:16px;border-radius:3px;animation:cfDrop var(--d) linear forwards}
+@keyframes cfDrop{to{transform:translate(var(--x),106vh) rotate(var(--r));opacity:.85}}
+
+@media(max-width:920px){
+  .arch-bar{padding:10px 14px 10px 92px}
+  .fixed-logo{height:40px}
+  .dome-hero,.acous-grid,.square-grid,.obelisk-grid,.kiln-layout,.final-layout{grid-template-columns:1fr}
+  .bridge-arch-wrap{grid-template-columns:1fr}
+}
+@media(max-width:560px){
+  .arch-steps{display:none}
+  .drum-machine{grid-template-columns:1fr}
+  .stone-word-grid{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+
+<canvas id="three-dome-bg" aria-hidden="true"></canvas>
+<div class="tile-watermark" aria-hidden="true"></div>
+<div id="confetti-layer" aria-hidden="true"></div>
+
+<!-- Sabit Sol Üst Logo -->
+<div class="fixed-logo-wrap">
+  <img src="orjinal.svg" alt="Ülkem Yanımda Logo" class="fixed-logo" onerror="this.style.display='none'">
+</div>
+
+<!-- Üst İlerleme Kemeri -->
+<header class="arch-bar">
+  <div class="arch-steps" id="archSteps" aria-label="Etkinlik Aşamaları">
+    <span class="arch-step" data-s="1">1. Akustik & Sıfat</span>
+    <span class="arch-step" data-s="2">2. Meydan & Tamlama</span>
+    <span class="arch-step" data-s="3">3. 3D Dikilitaş</span>
+    <span class="arch-step" data-s="4">4. Çini Fırını</span>
+    <span class="arch-step" data-s="5">5. Kültür Köprüsü</span>
+  </div>
+  <div class="bar-controls">
+    <button class="bar-btn" id="muteBtn" aria-label="Sesi Aç veya Kapat">🔊 Ses Açık</button>
+    <button class="bar-btn" id="homeBtn">🏛️ Giriş</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ==================== GİRİŞ EKRANI ==================== -->
+  <section class="screen active" id="sc-intro">
+    <div class="dome-hero">
+      <div class="hero-left">
+        <span class="iznik-pill">🕌 Ülkem Yanımda · Mimari & Kültür Stüdyosu</span>
+        <h1>Tarihi Yarımada ve <span>Mabetler</span></h1>
+        <div class="hero-speech">
+          <button class="tts-btn" data-audio="giris_merhaba" data-text="Merhaba genç mimar! Ayasofya, Sultanahmet ve Süleymaniye camileri ile Hipodrom, Dikilitaş ve Yılanlı Sütun tarihi yarımadanın ruhudur. Farklı inançların mimari mirası ve anıtlar, Roma'dan günümüze bu meydanlarda yan yana yaşamaya devam eder. Beş benzersiz atölyede hem mabetleri hem de Türkçenin inceliklerini keşfetmeye hazır mısın?" aria-label="Giriş metnini dinle">🔊</button>
+          <p>
+            <strong>Ayasofya, Sultanahmet ve Süleymaniye</strong> camileri ile <strong>Hipodrom, Dikilitaş ve Yılanlı Sütun</strong> tarihi yarımadanın ruhudur. Farklı inançların mimari mirası ve anıtlar, Roma'dan günümüze bu meydanlarda yan yana yaşamaya devam eder.
+          </p>
+        </div>
+        <div class="mechanic-chips">
+          <span>🎵 Kubbe Akustiği</span>
+          <span>⚙️ İsim Tamlaması Tamburu</span>
+          <span>🗼 3D Dikilitaş Işık Aynası</span>
+          <span>🟦 İznik Çini Fırını</span>
+          <span>🌉 Bağlaç Köprüsü</span>
+        </div>
+        <div>
+          <button class="btn-primary" id="startBtn">🕌 Keşfe Başla</button>
+        </div>
+      </div>
+
+      <div class="hero-right">
+        <div class="hero-gallery">
+          <div class="hg-tile">
+            <img src="gorseller/2/ayasofya.jpg" alt="Ayasofya-i Kebir Cami-i Şerifi" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+            <div class="img-fb" style="display:none"><svg viewBox="0 0 80 80" fill="none"><path d="M12 62 H68 V42 Q40 16 12 42 Z" fill="#e2ac45"/><rect x="18" y="16" width="5" height="46" fill="#fff"/><rect x="57" y="16" width="5" height="46" fill="#fff"/></svg><b>Ayasofya</b></div>
+            <span class="hg-cap">Ayasofya</span>
+          </div>
+          <div class="hg-tile">
+            <img src="gorseller/2/sultanahmet.jpg" alt="Sultanahmet Camii" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+            <div class="img-fb" style="display:none"><svg viewBox="0 0 80 80" fill="none"><path d="M14 62 H66 V44 Q40 20 14 44 Z" fill="#1fb6c4"/><rect x="14" y="18" width="4" height="44" fill="#fff"/><rect x="62" y="18" width="4" height="44" fill="#fff"/><rect x="26" y="22" width="4" height="40" fill="#fff"/><rect x="50" y="22" width="4" height="40" fill="#fff"/></svg><b>Sultanahmet</b></div>
+            <span class="hg-cap">Sultanahmet Camii</span>
+          </div>
+          <div class="hg-tile">
+            <img src="gorseller/2/suleymaniye.jpg" alt="Süleymaniye Camii" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+            <div class="img-fb" style="display:none"><svg viewBox="0 0 80 80" fill="none"><path d="M16 62 H64 V40 Q40 14 16 40 Z" fill="#f6e2b3"/><rect x="22" y="20" width="5" height="42" fill="#e2ac45"/><rect x="53" y="20" width="5" height="42" fill="#e2ac45"/></svg><b>Süleymaniye</b></div>
+            <span class="hg-cap">Süleymaniye</span>
+          </div>
+          <div class="hg-tile">
+            <img src="gorseller/2/dikilitas.jpg" alt="Hipodrom ve Dikilitaş" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+            <div class="img-fb" style="display:none"><svg viewBox="0 0 80 80" fill="none"><polygon points="40,12 48,66 32,66" fill="#e2ac45"/><rect x="26" y="64" width="28" height="8" fill="#fff"/></svg><b>Dikilitaş</b></div>
+            <span class="hg-cap">Hipodrom & Dikilitaş</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Öğrenci Onurlandırma Bannerı -->
+    <a class="honor-banner" href="https://drive.google.com/file/d/17Dk26vtiP4aG8XdKKWrZC-flrDejXd1m/view?usp=drive_link" target="_blank" rel="noopener noreferrer">
+      <span class="honor-tag">⭐ ÖĞRENCİ ÇALIŞMASI</span>
+      <span>Sebastian Ömer Sloth'un çalışmasının tamamına ulaşmak için tıklayınız.</span>
+      <span aria-hidden="true">↗</span>
+    </a>
+  </section>
+
+  <!-- ==================== AŞAMA 1: KUBBE AKUSTİĞİ & SIFATLAR ==================== -->
+  <section class="screen" id="sc-1">
+    <div class="panel-box">
+      <div class="panel-head">
+        <div>
+          <span class="stage-badge">AŞAMA 1 / 5 · KUBBE AKUSTİK LABORATUVARI & NİTELEME SIFATLARI</span>
+          <h2>Kubbe Akustiğini Ayarla, Yapıyı Niteleyen Sıfatı Seç!</h2>
+          <div class="guide-strip">
+            <button class="tts-btn" data-audio="a1_yonerge" data-text="Birinci atölye! Tarihi camilerin kubbeleri sesi tüm salona eşit dağıtır. Önce aşağıdaki akustik çubuğunu hareket ettirerek ses dalgasını yeşil hedef bölgeye hizala. Akustik kilitlenince, bu eseri anlatan doğru niteleme sıfatını seç!" aria-label="Yönergeyi dinle">🔊</button>
+            <span>Önce <strong>Akustik Çubuğunu</strong> sürükleyip ses dalgasını hedef frekansta dengele (yeşil ışık yansın). Ardından o camiyi niteleyen <strong>doğru sıfatı (ön adı)</strong> bul!</span>
+          </div>
+        </div>
+        <div class="monument-tabs" id="monTabs"></div>
+      </div>
+
+      <div class="acous-grid">
+        <div class="mosque-showcase">
+          <div class="mosque-photo" id="monPhotoBox"></div>
+          <div class="wave-console">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:13px;font-weight:800">
+              <span>🎵 Kubbe Yankı Dalgası</span>
+              <span id="acousStatus" style="color:var(--gold-soft)">Hedef frekansı bul...</span>
+            </div>
+            <canvas id="waveCanvas" width="520" height="100"></canvas>
+            <div class="slider-row">
+              <span style="font-size:12px;font-weight:800">Alçak</span>
+              <input type="range" id="freqSlider" class="freq-slider" min="10" max="90" value="20" aria-label="Kubbe akustik frekansı">
+              <span style="font-size:12px;font-weight:800">Tiz</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="adj-panel">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+            <h3 id="monTitle" style="font-family:var(--font-display);font-size:23px;color:var(--cobalt-deep)"></h3>
+            <button class="tts-btn sm" id="monFactTts" aria-label="Yapı bilgisini dinle">🔊</button>
+          </div>
+          <p id="monFact" style="font-size:15px;line-height:1.6;color:#334a66"></p>
+
+          <div class="adj-lock locked" id="adjLock">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+              <strong style="color:var(--iznik);font-size:14px">🏷️ Niteleme Sıfatı (Nasıl?)</strong>
+              <button class="tts-btn sm" id="adjQTts" aria-label="Soruyu dinle">🔊</button>
+            </div>
+            <p id="adjQuestion" style="font-size:17px;font-weight:800;color:var(--cobalt-deep);margin-top:8px"></p>
+            <div class="adj-chips" id="adjChips"></div>
+          </div>
+
+          <div class="fb-box" id="fb1"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== AŞAMA 2: VİDEO & İSİM TAMLAMASI TAMBURU ==================== -->
+  <section class="screen" id="sc-2">
+    <div class="panel-box">
+      <div class="panel-head">
+        <div>
+          <span class="stage-badge">AŞAMA 2 / 5 · MEYDAN SİNEMASI & İSİM TAMLAMASI TAMBURU</span>
+          <h2>Meydanı İzle, Tamlama Çarkını Doğru Hizala!</h2>
+          <div class="guide-strip">
+            <button class="tts-btn" data-audio="a2_yonerge" data-text="İkinci atölye! Tarihi Yarımada videosunu veya canlı meydan turunu izle. Sonra sağdaki mekanik tamburu yukarı aşağı çevirerek her anıtın doğru isim tamlamasını kur ve mühürle!" aria-label="Yönergeyi dinle">🔊</button>
+            <span>Sol ekrandan meydanı tanı. Sağdaki <strong>iki dönen tamburu (▲ / ▼)</strong> çevirerek her anıta ait doğru <strong>isim tamlamasını</strong> birleştir ve <strong>Mühürle</strong> butonuna bas!</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="square-grid">
+        <div class="media-card">
+          <div class="video-wrap">
+            <video id="mabetVideo" controls playsinline preload="metadata">
+              <source src="videolar/2/tarihi-yarimada-mabetler.mp4" type="video/mp4">
+            </video>
+            <div class="pano-fallback" id="panoFallback">
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <span style="font-size:12px;font-weight:800;letter-spacing:.08em;color:var(--gold-soft)">📽️ TARİHİ YARIMADA CANLI TUR</span>
+                <button class="tts-btn sm" id="tourTtsBtn" aria-label="Turu dinle">🔊</button>
+              </div>
+              <div id="tourSlideBody" style="margin:auto 0;padding:12px;background:rgba(0,0,0,.24);border-radius:14px"></div>
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <button class="btn-soft" id="tourPrev" style="padding:6px 12px;font-size:12.5px">◀ Önceki</button>
+                <span id="tourCount" style="font-size:13px;font-weight:800">1 / 3</span>
+                <button class="btn-gold" id="tourNext" style="padding:6px 12px;font-size:12.5px">Sonraki ▶</button>
+              </div>
+            </div>
+          </div>
+          <div class="hotspot-strip" id="hsStrip"></div>
+        </div>
+
+        <div class="drum-station">
+          <div class="drum-photo" id="drumPhoto"></div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+            <strong id="drumTargetTitle" style="font-size:16px;color:var(--cobalt-deep)"></strong>
+            <button class="tts-btn sm" id="drumTtsBtn" aria-label="Anıt ipucunu dinle">🔊</button>
+          </div>
+          <p id="drumHint" style="font-size:14px;color:var(--muted);line-height:1.5"></p>
+
+          <div class="drum-machine">
+            <div class="drum-wheel">
+              <button class="spin-btn" id="leftUp" aria-label="Sol tamburu yukarı çevir">▲</button>
+              <div class="drum-val" id="leftDrumVal"></div>
+              <button class="spin-btn" id="leftDown" aria-label="Sol tamburu aşağı çevir">▼</button>
+            </div>
+            <span style="font-size:24px;font-weight:900;color:var(--iznik);text-align:center">+</span>
+            <div class="drum-wheel">
+              <button class="spin-btn" id="rightUp" aria-label="Sağ tamburu yukarı çevir">▲</button>
+              <div class="drum-val" id="rightDrumVal"></div>
+              <button class="spin-btn" id="rightDown" aria-label="Sağ tamburu aşağı çevir">▼</button>
+            </div>
+          </div>
+
+          <button class="btn-primary" id="sealDrumBtn" style="width:100%">🔏 Tamlamayı Mühürle</button>
+          <div class="fb-box" id="fb2"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== AŞAMA 3: 3D DİKİLİTAŞ & EŞ / ZIT ANLAM ==================== -->
+  <section class="screen" id="sc-3">
+    <div class="panel-box">
+      <div class="panel-head">
+        <div>
+          <span class="stage-badge">AŞAMA 3 / 5 · 3D HİPODROM ANITLARI & EŞ / ZIT ANLAMLI SÖZCÜKLER</span>
+          <h2>3D Dikilitaş ve Yılanlı Sütunu İncele, Yazıtları Çöz!</h2>
+          <div class="guide-strip">
+            <button class="tts-btn" data-audio="a3_yonerge" data-text="Üçüncü atölye! Hipodrom meydanındaki 3 boyutlu Dikilitaş ve Yılanlı Sütunu çevirerek incele. Güneş ışığı çubuğuyla anıtı aydınlat ve üç antik yazıttaki eş anlamlı veya zıt anlamlı sözcükleri mermer bloklardan seç!" aria-label="Yönergeyi dinle">🔊</button>
+            <span>3D Hipodrom anıtlarını sürükleyerek döndür, güneş açısını ayarla ve <strong>3 antik yazıtta</strong> istenen <strong>eş veya zıt anlamlı</strong> sözcüğü bul!</span>
+          </div>
+        </div>
+        <div class="face-pills" id="facePills"></div>
+      </div>
+
+      <div class="obelisk-grid">
+        <div>
+          <div class="three-obelisk-wrap">
+            <canvas id="three-obelisk" aria-label="3D Dikilitaş ve Yılanlı Sütun sahnesi"></canvas>
+            <div class="sun-bar">
+              <span>☀️ Güneş Açısı:</span>
+              <input type="range" id="sunSlider" min="-100" max="100" value="35" style="flex:1;accent-color:#f6e2b3">
+            </div>
+          </div>
+          <div class="obelisk-real-strip">
+            <div class="real-mini">
+              <img src="gorseller/2/dikilitas.jpg" alt="Mısır Dikilitaşı" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+              <div class="img-fb" style="display:none;font-size:12px"><b>🏛️ Dikilitaş</b><small>MÖ 15. yüzyıldan kalma granit anıt</small></div>
+              <span class="hg-cap">Dikilitaş (Hipodrom)</span>
+            </div>
+            <div class="real-mini">
+              <img src="gorseller/2/yilanli-sutun.jpg" alt="Yılanlı Sütun" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+              <div class="img-fb" style="display:none;font-size:12px"><b>🐍 Yılanlı Sütun</b><small>Antik bronz burmalı sütun</small></div>
+              <span class="hg-cap">Yılanlı Sütun</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="inscrip-card">
+          <div class="stone-plaque">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">
+              <strong id="insLabel" style="color:var(--cobalt);font-size:14px"></strong>
+              <button class="tts-btn sm" id="insTtsBtn" aria-label="Yazıtı dinle">🔊</button>
+            </div>
+            <p id="insText" style="font-size:17px;line-height:1.6;font-weight:700"></p>
+            <p id="insAsk" style="margin-top:10px;font-size:15px;font-weight:800;color:var(--coral)"></p>
+            <div class="stone-word-grid" id="insOpts"></div>
+          </div>
+          <div class="fb-box" id="fb3"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== AŞAMA 4: İZNİK ÇİNİ FIRINI (-lar / -ler) ==================== -->
+  <section class="screen" id="sc-4">
+    <div class="panel-box">
+      <div class="panel-head">
+        <div>
+          <span class="stage-badge">AŞAMA 4 / 5 · İZNİK ÇİNİ ATÖLYESİ & BÜYÜK ÜNLÜ UYUMU (-lar / -ler)</span>
+          <h2>Sultanahmet Çinilerini Doğru Fırında Pişir!</h2>
+          <div class="guide-strip">
+            <button class="tts-btn" data-audio="a4_yonerge" data-text="Dördüncü atölye! Sultanahmet Camii'ne Mavi Cami denmesinin sebebi yirmi binden fazla eşsiz İznik çinisidir. Aşağıdaki ham çini sözcüklerinden birini seç, son ünlü harfine göre kalın mı ince mi olduğunu bulup doğru fırına gönder! Pişen her çini duvardaki yerini alacak." aria-label="Yönergeyi dinle">🔊</button>
+            <span>Ham bir çini sözcüğü seç; son ünlüsü kalınsa (<strong>a, ı, o, u</strong>) <strong>"-lar" Fırınına</strong>, inceyse (<strong>e, i, ö, ü</strong>) <strong>"-ler" Fırınına</strong> dokunup duvara yerleştir!</span>
+          </div>
+        </div>
+        <span id="kilnProgress" style="font-weight:900;color:var(--iznik);font-size:15px">Pişen Çini: 0 / 6</span>
+      </div>
+
+      <div class="kiln-layout">
+        <div class="mosaic-wall">
+          <img class="wall-bg-photo" id="wallBgPhoto" src="gorseller/2/iznik-cini.jpg" alt="Sultanahmet İznik Çinileri" onerror="this.style.display='none'">
+          <div style="position:relative;z-index:2;color:#fff;font-size:13px;font-weight:800;margin-bottom:10px;display:flex;justify-content:space-between">
+            <span>🟦 Mavi Cami Çini Panosu</span>
+            <span id="wallClarity">Netlik: %20</span>
+          </div>
+          <div class="mosaic-grid" id="mosaicGrid"></div>
+        </div>
+
+        <div class="kiln-bench">
+          <div>
+            <strong style="font-size:14.5px;color:var(--cobalt-deep);display:block;margin-bottom:10px">1. Adım — Ham Çini Taşını Seç:</strong>
+            <div class="raw-tiles" id="rawTiles"></div>
+          </div>
+
+          <div>
+            <strong style="font-size:14.5px;color:var(--cobalt-deep);display:block;margin-bottom:10px">2. Adım — Doğru Çoğul Eki Fırınına Gönder:</strong>
+            <div class="ovens-row">
+              <button class="oven-door oven-lar" id="ovenLar">
+                <span style="font-size:28px">🔥</span>
+                <strong style="font-size:22px">-lar FIRINI</strong>
+                <small style="opacity:.9">Kalın ünlüler: a, ı, o, u</small>
+              </button>
+              <button class="oven-door oven-ler" id="ovenLer">
+                <span style="font-size:28px">✨</span>
+                <strong style="font-size:22px">-ler FIRINI</strong>
+                <small style="opacity:.9">İnce ünlüler: e, i, ö, ü</small>
+              </button>
+            </div>
+          </div>
+
+          <div class="fb-box" id="fb4"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== AŞAMA 5: BİRLİKTE YAŞAM KÖPRÜSÜ (BAĞLAÇLAR) ==================== -->
+  <section class="screen" id="sc-5">
+    <div class="panel-box">
+      <div class="panel-head">
+        <div>
+          <span class="stage-badge">AŞAMA 5 / 5 · KÜLTÜRLERARASI MİMARİ KÖPRÜ & BAĞLAÇLAR (ve, ile, ama, çünkü)</span>
+          <h2>Kilit Taşını Yerleştir, Meydanların Köprüsünü Tamamla!</h2>
+          <div class="guide-strip">
+            <button class="tts-btn" data-audio="a5_yonerge" data-text="Final atölyesi! Tarihi yarımadada farklı çağların ve inançların eserleri yan yana yaşar. İki cümleyi anlamlı şekilde birleştiren doğru bağlaç kilit taşını seçip köprünün ortasına yerleştir!" aria-label="Yönergeyi dinle">🔊</button>
+            <span>Soldaki ve sağdaki cümle parçalarını oku; ikisini en anlamlı biçimde birleştiren <strong>bağlaç kilit taşını</strong> seçerek <strong>3 kemerli kültür köprüsünü</strong> tamamla!</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="bridge-stage">
+        <div class="bridge-progress" id="bridgeLamps"></div>
+
+        <div style="display:flex;justify-content:flex-end;margin-bottom:6px">
+          <button class="tts-btn sm" id="bridgeTtsBtn" aria-label="Köprü cümlesini dinle">🔊</button>
+        </div>
+
+        <div class="bridge-arch-wrap">
+          <div class="bridge-side" id="bridgeLeft"></div>
+          <div class="keystone-slot" id="keystoneSlot">? KİLİT TAŞI</div>
+          <div class="bridge-side" id="bridgeRight"></div>
+        </div>
+
+        <div class="keystone-tray" id="keystoneTray"></div>
+        <div class="fb-box" id="fb5"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== FİNAL & SERTİFİKA ==================== -->
+  <section class="screen" id="sc-final">
+    <div class="panel-box">
+      <div style="text-align:center;margin-bottom:22px">
+        <span class="stage-badge" style="background:#fef4dc;color:#8a5a08;border-color:var(--gold)">🏆 TÜM ATÖLYELER TAMAMLANDI!</span>
+        <h2 style="font-family:var(--font-display);font-size:clamp(28px,4vw,42px);color:var(--cobalt-deep);margin:8px 0">
+          Tarihi Yarımada Mimari Elçisi Oldun!
+        </h2>
+        <div style="display:inline-flex;align-items:center;gap:10px;max-width:720px">
+          <button class="tts-btn" data-audio="final_tebrik" data-text="Tebrikler! Ayasofya, Sultanahmet, Süleymaniye, Hipodrom, Dikilitaş ve Yılanlı Sütun'u keşfettin; sıfatlar, isim tamlamaları, eş ve zıt anlamlı sözcükler, çoğul ekleri ve bağlaçlarla tüm görevleri tamamladın! Adını yazıp İznik çinili sertifikanı indirebilirsin." aria-label="Tebriği dinle">🔊</button>
+          <p style="color:#374f6b;font-size:15.5px">Beş özgün atölyede hem İstanbul’un mabetlerini ve anıtlarını tanıdın hem de Türkçenin yapı taşlarını ustalıkla kullandın.</p>
+        </div>
+      </div>
+
+      <div class="final-layout">
+        <div class="cert-frame">
+          <canvas id="certCanvas" width="900" height="620" aria-label="İznik Çini Başarı Sertifikası"></canvas>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <label for="certNameInput" style="font-weight:800;color:var(--cobalt-deep);font-size:15px">✍️ Sertifikada Görünecek Adın Soyadın:</label>
+          <input type="text" id="certNameInput" class="name-box" maxlength="32" placeholder="Adını buraya yaz..." autocomplete="off">
+          <div style="display:flex;gap:12px;flex-wrap:wrap">
+            <button class="btn-gold" id="dlCertBtn">📥 Sertifikayı JPG İndir</button>
+            <button class="btn-soft" id="replayBtn">🔄 Tekrar Oyna</button>
+          </div>
+          <p id="certMsg" style="font-size:13.5px;font-weight:800;color:var(--ok);min-height:20px"></p>
+
+          <div class="return-card">
+            <div>
+              <strong style="display:block;color:var(--cobalt-deep);font-size:16px">İstanbul Yolculuğu Devam Ediyor!</strong>
+              <small style="color:var(--muted)">Haritaya dönerek yeni bir İstanbul başlığı seçebilirsin.</small>
+            </div>
+            <a class="btn-primary" href="https://memleketim.github.io/34/index.html">🗺️ Haritaya Dön</a>
+          </div>
+        </div>
+      </div>
+
+      <a class="honor-banner" href="https://drive.google.com/file/d/17Dk26vtiP4aG8XdKKWrZC-flrDejXd1m/view?usp=drive_link" target="_blank" rel="noopener noreferrer">
+        <span class="honor-tag">⭐ ÖĞRENCİ ÇALIŞMASI</span>
+        <span>Sebastian Ömer Sloth'un çalışmasının tamamına ulaşmak için tıklayınız.</span>
+        <span aria-hidden="true">↗</span>
+      </a>
+    </div>
+  </section>
+
+</main>
+
+<script>
+(() => {
+'use strict';
+
+/* =========================================================
+   YARDIMCI: FISHER-YATES KARIŞTIRICI (ASLA HEP 1. ŞIK DOĞRU OLMAZ)
+   ========================================================= */
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i = a.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+/* =========================================================
+   1. HİBRİT SES MOTORU (MP3 ÖNCELİKLİ -> AI TTS YEDEK + WEB AUDIO SFX)
+   ========================================================= */
+let muted = false;
+let curAudio = null;
+let activeBtn = null;
+let trVoice = null;
+let ac = null;
+
+function loadVoices(){
+  try{
+    const vs = window.speechSynthesis ? speechSynthesis.getVoices() : [];
+    trVoice = vs.find(v => /^tr/i.test(v.lang)) || null;
+  }catch(e){}
+}
+if('speechSynthesis' in window){
+  loadVoices();
+  speechSynthesis.onvoiceschanged = loadVoices;
+}
+
+function getAC(){
+  try{
+    if(!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+    if(ac.state === 'suspended') ac.resume();
+  }catch(e){}
+  return ac;
+}
+
+function chime(freq, delay, dur, type='sine', vol=0.12){
+  if(muted) return;
+  const ctx = getAC();
+  if(!ctx) return;
+  try{
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type = type;
+    o.frequency.value = freq;
+    o.connect(g); g.connect(ctx.destination);
+    const t = ctx.currentTime + delay;
+    g.gain.setValueAtTime(0.001, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.start(t); o.stop(t + dur + 0.04);
+  }catch(e){}
+}
+
+const sfx = {
+  tap(){ chime(587, 0, .09, 'sine', .11); chime(880, .04, .08, 'sine', .07); },
+  lock(){ [440, 554, 659, 880].forEach((f,i)=>chime(f, i*.07, .3, 'triangle', .12)); },
+  err(){ chime(290, 0, .16, 'triangle', .1); chime(220, .1, .22, 'triangle', .09); },
+  ceramic(){ chime(1180, 0, .07, 'sine', .1); chime(1560, .04, .12, 'triangle', .08); },
+  fanfare(){ [523,659,784,1046,1318].forEach((f,i)=>chime(f, i*.09, .45, 'triangle', .14)); }
+};
+
+function stopSpeech(){
+  if(curAudio){ try{ curAudio.pause(); curAudio.currentTime = 0; }catch(e){} curAudio = null; }
+  try{ if('speechSynthesis' in window) speechSynthesis.cancel(); }catch(e){}
+  if(activeBtn){ activeBtn.classList.remove('speaking'); activeBtn = null; }
+}
+
+function speakAI(text, btn){
+  if(muted || !text) return;
+  try{
+    if('speechSynthesis' in window){
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'tr-TR';
+      if(trVoice) u.voice = trVoice;
+      u.rate = 0.88; u.pitch = 1.04;
+      u.onend = u.onerror = () => { if(btn) btn.classList.remove('speaking'); };
+      if(btn){ btn.classList.add('speaking'); activeBtn = btn; }
+      speechSynthesis.speak(u);
+    }
+  }catch(e){ if(btn) btn.classList.remove('speaking'); }
+}
+
+function playVoice(key, text, btn=null){
+  stopSpeech();
+  if(muted) return;
+  getAC();
+  if(!key){ speakAI(text, btn); return; }
+  try{
+    const a = new Audio(`sesler/2/${key}.mp3`);
+    curAudio = a;
+    if(btn){ btn.classList.add('speaking'); activeBtn = btn; }
+    let doneFb = false;
+    const fb = () => {
+      if(doneFb) return;
+      doneFb = true; curAudio = null;
+      speakAI(text, btn);
+    };
+    a.onerror = fb;
+    a.onended = () => { if(btn) btn.classList.remove('speaking'); curAudio = null; };
+    const p = a.play();
+    if(p && p.catch) p.catch(fb);
+  }catch(e){ speakAI(text, btn); }
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('.tts-btn');
+  if(!b) return;
+  playVoice(b.dataset.audio || '', b.dataset.text || '', b);
+});
+
+const muteBtn = document.getElementById('muteBtn');
+muteBtn.addEventListener('click', () => {
+  muted = !muted;
+  if(muted) stopSpeech();
+  muteBtn.classList.toggle('muted', muted);
+  muteBtn.textContent = muted ? '🔇 Ses Kapalı' : '🔊 Ses Açık';
+});
+
+/* =========================================================
+   2. THREE.JS 3D ARKA PLAN (İZNİK KUBBE KAFESİ) & 3D HİPODROM ANITLARI
+   ========================================================= */
+function initBgDome(){
+  if(!window.THREE) return;
+  try{
+    const canvas = document.getElementById('three-dome-bg');
+    const renderer = new THREE.WebGLRenderer({ canvas, alpha:true, antialias:true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(45, window.innerWidth/window.innerHeight, 0.1, 100);
+    camera.position.set(0, 0.5, 9);
+
+    scene.add(new THREE.AmbientLight(0xffffff, 0.8));
+    const dl = new THREE.DirectionalLight(0xc9922c, 1.1);
+    dl.position.set(5, 6, 5);
+    scene.add(dl);
+
+    const domeGroup = new THREE.Group();
+    const wireDome = new THREE.Mesh(
+      new THREE.SphereGeometry(3.4, 24, 14, 0, Math.PI*2, 0, Math.PI/2),
+      new THREE.MeshBasicMaterial({ color:0x128c99, wireframe:true, transparent:true, opacity:0.14 })
+    );
+    wireDome.position.y = -1.2;
+    domeGroup.add(wireDome);
+
+    const starRing = new THREE.Mesh(
+      new THREE.TorusGeometry(3.5, 0.04, 12, 48),
+      new THREE.MeshBasicMaterial({ color:0xc9922c, transparent:true, opacity:0.22 })
+    );
+    starRing.rotation.x = Math.PI/2;
+    starRing.position.y = -1.2;
+    domeGroup.add(starRing);
+
+    domeGroup.position.set(-3.4, 0.4, -2);
+    scene.add(domeGroup);
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth/window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function loop(){
+      requestAnimationFrame(loop);
+      if(!reduce) domeGroup.rotation.y += 0.0022;
+      renderer.render(scene, camera);
+    }
+    loop();
+  }catch(e){}
+}
+window.addEventListener('load', initBgDome);
+
+let obInited = false, obGroup, obSunLight;
+function initThreeObelisk(){
+  if(obInited || !window.THREE) return;
+  try{
+    const canvas = document.getElementById('three-obelisk');
+    const w = canvas.parentElement.clientWidth || 340;
+    const h = canvas.parentElement.clientHeight || 360;
+    const renderer = new THREE.WebGLRenderer({ canvas, alpha:true, antialias:true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(w, h);
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(42, w/h, 0.1, 50);
+    camera.position.set(0, 1.4, 7.2);
+    camera.lookAt(0, 0.8, 0);
+
+    scene.add(new THREE.AmbientLight(0xd9ecff, 0.72));
+    obSunLight = new THREE.DirectionalLight(0xffe1a0, 1.5);
+    obSunLight.position.set(3, 5, 4);
+    scene.add(obSunLight);
+
+    obGroup = new THREE.Group();
+
+    // Mermer Meydan Zemini
+    const floor = new THREE.Mesh(
+      new THREE.CylinderGeometry(2.6, 2.8, 0.3, 36),
+      new THREE.MeshStandardMaterial({ color:0xe9dfd0, roughness:0.75 })
+    );
+    floor.position.y = -1.1;
+    obGroup.add(floor);
+
+    // 1) DİKİLİTAŞ (Obelisk)
+    const base = new THREE.Mesh(
+      new THREE.BoxGeometry(1.15, 0.72, 1.15),
+      new THREE.MeshStandardMaterial({ color:0xd8cdb8, roughness:0.7 })
+    );
+    base.position.set(-0.65, -0.6, 0);
+    obGroup.add(base);
+
+    const shaft = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.24, 0.42, 3.0, 4),
+      new THREE.MeshStandardMaterial({ color:0xc87d65, roughness:0.55, metalness:0.15 })
+    );
+    shaft.rotation.y = Math.PI/4;
+    shaft.position.set(-0.65, 1.25, 0);
+    obGroup.add(shaft);
+
+    const tip = new THREE.Mesh(
+      new THREE.ConeGeometry(0.24, 0.42, 4),
+      new THREE.MeshStandardMaterial({ color:0xe2ac45, roughness:0.3, metalness:0.65 })
+    );
+    tip.rotation.y = Math.PI/4;
+    tip.position.set(-0.65, 2.96, 0);
+    obGroup.add(tip);
+
+    // 2) YILANLI SÜTUN (Burmalı Bronz Sarmal)
+    const spiralPts = [];
+    for(let t=0; t<32; t++){
+      const ang = t * 0.65;
+      const y = -0.8 + t * 0.085;
+      const r = 0.22 - t * 0.002;
+      spiralPts.push(new THREE.Vector3(1.15 + Math.cos(ang)*r, y, Math.sin(ang)*r));
+    }
+    const curve = new THREE.CatmullRomCurve3(spiralPts);
+    const serpent = new THREE.Mesh(
+      new THREE.TubeGeometry(curve, 64, 0.095, 10, false),
+      new THREE.MeshStandardMaterial({ color:0x2b7a6c, roughness:0.42, metalness:0.65 })
+    );
+    obGroup.add(serpent);
+
+    scene.add(obGroup);
+
+    let drag = false, px = 0;
+    canvas.addEventListener('pointerdown', e => { drag = true; px = e.clientX; });
+    window.addEventListener('pointerup', () => drag = false);
+    window.addEventListener('pointermove', e => {
+      if(!drag) return;
+      obGroup.rotation.y += (e.clientX - px) * 0.015;
+      px = e.clientX;
+    });
+
+    document.getElementById('sunSlider').addEventListener('input', e => {
+      const v = +e.target.value / 15;
+      if(obSunLight) obSunLight.position.set(v, 5, 4);
+    });
+
+    function animOb(){
+      requestAnimationFrame(animOb);
+      if(!drag) obGroup.rotation.y += 0.005;
+      renderer.render(scene, camera);
+    }
+    animOb();
+    obInited = true;
+  }catch(e){}
+}
+
+/* =========================================================
+   3. EKRAN GEÇİŞLERİ
+   ========================================================= */
+const doneMap = {1:false, 2:false, 3:false, 4:false, 5:false};
+let activeStage = 0;
+
+function goScreen(id){
+  stopSpeech();
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({ top:0, behavior:'smooth' });
+
+  const m = id.match(/sc-(\d)/);
+  activeStage = m ? +m[1] : 0;
+  updateArchBar();
+
+  if(id === 'sc-1') initStage1();
+  if(id === 'sc-2') initStage2();
+  if(id === 'sc-3'){ initStage3(); setTimeout(initThreeObelisk, 80); }
+  if(id === 'sc-4') initStage4();
+  if(id === 'sc-5') initStage5();
+  if(id === 'sc-final') initFinal();
+}
+
+function updateArchBar(){
+  document.querySelectorAll('.arch-step').forEach(s => {
+    const n = +s.dataset.s;
+    s.classList.toggle('active', n === activeStage);
+    s.classList.toggle('done', !!doneMap[n]);
+  });
+}
+
+function setFB(id, type, html, audioKey='', speech=''){
+  const el = document.getElementById(id);
+  el.className = `fb-box show ${type}`;
+  el.innerHTML = `<span>${html}</span>`;
+  if(speech) playVoice(audioKey, speech);
+}
+
+document.getElementById('startBtn').addEventListener('click', () => { sfx.tap(); goScreen('sc-1'); });
+document.getElementById('homeBtn').addEventListener('click', () => { sfx.tap(); goScreen('sc-intro'); });
+
+/* =========================================================
+   4. AŞAMA 1 — KUBBE AKUSTİĞİ & NİTELEME SIFATLARI
+   ========================================================= */
+const MONUMENTS = [
+  {
+    tab:'1. Ayasofya',
+    title:'🕌 Ayasofya-i Kebir Cami-i Şerifi',
+    img:'gorseller/2/ayasofya.jpg',
+    targetFreq:68,
+    fact:'537 yılında inşa edilen Ayasofya, devasa kubbesi ve mermer sütunlarıyla hem Doğu Roma hem de Osmanlı döneminden izler taşır.',
+    factAudio:'a1_ayasofya',
+    q:'"Ayasofya, ___ kubbesiyle gökyüzüne uzanır." Cümlede kubbeyi niteleyen en uygun sıfat hangisidir?',
+    correct:'görkemli',
+    options:['kırık', 'görkemli', 'sessiz', 'dar'],
+    qAudio:'a1_s1'
+  },
+  {
+    tab:'2. Sultanahmet',
+    title:'🕌 Sultanahmet Camii (Mavi Cami)',
+    img:'gorseller/2/sultanahmet.jpg',
+    targetFreq:34,
+    fact:'17. yüzyılda yapılan Sultanahmet Camii, iç duvarlarındaki mavi İznik çinileri ve altı zarif minaresiyle tanınır.',
+    factAudio:'a1_sultanahmet',
+    q:'"Sultanahmet, ___ çinileriyle dünyaca ünlüdür." Boşluğa hangi niteleme sıfatı gelmelidir?',
+    correct:'mavi',
+    options:['mavi', 'ekşi', 'hızlı', 'karanlık'],
+    qAudio:'a1_s2'
+  },
+  {
+    tab:'3. Süleymaniye',
+    title:'🕌 Süleymaniye Camii (Mimar Sinan)',
+    img:'gorseller/2/suleymaniye.jpg',
+    targetFreq:52,
+    fact:'Mimar Sinan, Süleymaniye’nin kubbesine boş küpler yerleştirerek en kısık sesin bile her köşeden duyulmasını sağlayan kusursuz bir akustik kurmuştur.',
+    factAudio:'a1_suleymaniye',
+    q:'"Mimar Sinan, camide ___ bir akustik düzeni kurmuştur." Boşluğa hangi niteleme sıfatı gelir?',
+    correct:'kusursuz',
+    options:['bozuk', 'ağır', 'kusursuz', 'soğuk'],
+    qAudio:'a1_s3'
+  }
+];
+
+let monIdx = 0;
+let monTuned = [false, false, false];
+let monSolved = [false, false, false];
+let waveAnimStarted = false;
+
+function initStage1(){
+  renderMonTabs();
+  loadMonument(monIdx);
+  if(!waveAnimStarted){
+    waveAnimStarted = true;
+    animateWave();
+    document.getElementById('freqSlider').addEventListener('input', onFreqSlide);
+  }
+}
+
+function renderMonTabs(){
+  const box = document.getElementById('monTabs');
+  box.innerHTML = MONUMENTS.map((m,i) => `
+    <button class="m-tab ${i===monIdx?'active':''} ${monSolved[i]?'done':''}" data-i="${i}">
+      ${monSolved[i]?'✅ ':''}${m.tab}
+    </button>
+  `).join('');
+  box.querySelectorAll('.m-tab').forEach(b => b.addEventListener('click', () => {
+    sfx.tap();
+    monIdx = +b.dataset.i;
+    renderMonTabs();
+    loadMonument(monIdx);
+  }));
+}
+
+function loadMonument(i){
+  const m = MONUMENTS[i];
+  document.getElementById('monPhotoBox').innerHTML = `
+    <img src="${m.img}" alt="${m.title}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+    <div class="img-fb" style="display:none"><svg viewBox="0 0 90 90" fill="none"><path d="M12 68 H78 V44 Q45 14 12 44 Z" fill="#e2ac45"/><rect x="18" y="18" width="6" height="50" fill="#fff"/><rect x="66" y="18" width="6" height="50" fill="#fff"/></svg><strong>${m.title}</strong></div>
+  `;
+  document.getElementById('monTitle').textContent = m.title;
+  document.getElementById('monFact').textContent = m.fact;
+  const ft = document.getElementById('monFactTts');
+  ft.dataset.audio = m.factAudio;
+  ft.dataset.text = m.fact;
+
+  const qt = document.getElementById('adjQTts');
+  qt.dataset.audio = m.qAudio;
+  qt.dataset.text = m.q;
+
+  document.getElementById('adjQuestion').textContent = m.q;
+  const slider = document.getElementById('freqSlider');
+  slider.value = monTuned[i] ? m.targetFreq : (m.targetFreq > 50 ? 20 : 80);
+  updateAcousUI();
+
+  // Seçenekleri HER SEFERİNDE karıştır (ilk seçenek hep doğru olmasın!)
+  const mixed = shuffle(m.options);
+  const chipBox = document.getElementById('adjChips');
+  chipBox.innerHTML = mixed.map(opt => `
+    <button class="adj-chip" data-opt="${opt}" ${(!monTuned[i] || monSolved[i])?'disabled':''}>${opt}</button>
+  `).join('');
+
+  chipBox.querySelectorAll('.adj-chip').forEach(btn => btn.addEventListener('click', () => {
+    if(!monTuned[monIdx] || monSolved[monIdx]) return;
+    if(btn.dataset.opt === m.correct){
+      sfx.lock();
+      monSolved[monIdx] = true;
+      btn.style.background = '#dff6ee';
+      btn.style.borderColor = '#168f67';
+      btn.style.color = '#0d5b40';
+      chipBox.querySelectorAll('button').forEach(x => x.disabled = true);
+      renderMonTabs();
+
+      if(monSolved.every(Boolean)){
+        doneMap[1] = true;
+        updateArchBar();
+        launchConfetti(45);
+        setFB('fb1', 'ok',
+          '🎉 Harika! 3 büyük mabetin akustiğini ve niteleme sıfatlarını tamamladın! <button class="btn-primary" style="padding:8px 18px;font-size:14px" id="toS2">2. Atölyeye Geç ▶</button>',
+          'a1_tamam', 'Harika! Üç büyük mabetin akustiğini ve niteleme sıfatlarını tamamladın. İkinci atölyeye geçebilirsin!');
+        document.getElementById('toS2').addEventListener('click', () => { sfx.tap(); goScreen('sc-2'); });
+      } else {
+        const nextI = monSolved.findIndex(v => !v);
+        setFB('fb1', 'ok', `✅ Doğru sıfat: "${m.correct}"! Sıradaki mabete geçiliyor...`, '', `Doğru! ${m.correct}.`);
+        setTimeout(() => {
+          if(activeStage === 1 && !monSolved.every(Boolean)){
+            monIdx = nextI; renderMonTabs(); loadMonument(monIdx);
+          }
+        }, 1700);
+      }
+    } else {
+      sfx.err();
+      setFB('fb1', 'err', '💡 Niteleme sıfatı, bir varlığın nasıl olduğunu (rengini, durumunu, biçimini) bildirir. Yukarıdaki bilgiyi tekrar oku!', 'tekrar_dene', 'Tekrar dene! Bu mabeti en iyi niteleyen sıfatı seç.');
+    }
+  }));
+
+  document.getElementById('fb1').className = 'fb-box';
+}
+
+function onFreqSlide(){
+  const m = MONUMENTS[monIdx];
+  const val = +document.getElementById('freqSlider').value;
+  const diff = Math.abs(val - m.targetFreq);
+  if(diff <= 5 && !monTuned[monIdx]){
+    monTuned[monIdx] = true;
+    sfx.lock();
+    document.querySelectorAll('#adjChips .adj-chip').forEach(b => b.disabled = false);
+    playVoice(m.factAudio, m.fact);
+  } else if(!monTuned[monIdx]){
+    chime(220 + val*5, 0, .05, 'sine', .05);
+  }
+  updateAcousUI();
+}
+
+function updateAcousUI(){
+  const m = MONUMENTS[monIdx];
+  const val = +document.getElementById('freqSlider').value;
+  const diff = Math.abs(val - m.targetFreq);
+  const st = document.getElementById('acousStatus');
+  if(monTuned[monIdx]){
+    st.textContent = '✅ Akustik Kilitlendi!';
+    st.style.color = '#7ef2c8';
+  } else if(diff <= 14){
+    st.textContent = '🔥 Çok yaklaştın, yavaşça kaydır...';
+    st.style.color = '#ffd77a';
+  } else {
+    st.textContent = '🎚️ Ses dalgasını dengele...';
+    st.style.color = '#c7ddf5';
+  }
+  document.getElementById('adjLock').classList.toggle('locked', !monTuned[monIdx]);
+}
+
+let wavePhase = 0;
+function animateWave(){
+  requestAnimationFrame(animateWave);
+  if(activeStage !== 1) return;
+  const c = document.getElementById('waveCanvas');
+  const ctx = c.getContext('2d');
+  const W = c.width, H = c.height;
+  ctx.clearRect(0, 0, W, H);
+
+  const m = MONUMENTS[monIdx];
+  const val = +document.getElementById('freqSlider').value;
+  const diff = Math.abs(val - m.targetFreq);
+  const locked = monTuned[monIdx] || diff <= 5;
+
+  // Hedef Dalga (Soluk altın kılavuz)
+  ctx.beginPath();
+  ctx.strokeStyle = 'rgba(246,226,179,0.35)';
+  ctx.lineWidth = 2;
+  ctx.setLineDash([6, 6]);
+  for(let x=0; x<W; x++){
+    const y = H/2 + Math.sin(x * (m.targetFreq/850) + wavePhase) * 28;
+    if(x===0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Kullanıcı Dalgası
+  ctx.beginPath();
+  ctx.strokeStyle = locked ? '#4de5ae' : '#35d2e0';
+  ctx.lineWidth = 4;
+  for(let x=0; x<W; x++){
+    const y = H/2 + Math.sin(x * (val/850) + wavePhase) * (locked ? 28 : 22);
+    if(x===0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+  wavePhase += 0.08;
+}
+
+/* =========================================================
+   5. AŞAMA 2 — MEYDAN SİNEMASI & İSİM TAMLAMASI TAMBURU
+   ========================================================= */
+const TOUR_SLIDES = [
+  { title:'Tarihi Yarımada’nın Kalbi', text:'Ayasofya ile Sultanahmet Camii aynı meydanda birbirine bakar; iki büyük çağın mimari diyaloğunu sergiler.' },
+  { title:'Antik Hipodrom (At Meydanı)', text:'Roma döneminin büyük tören alanı olan Hipodrom’da Dikilitaş ve Yılanlı Sütun binlerce yıldır ayaktadır.' },
+  { title:'Farklı İnançlar Yan Yana', text:'Tarihi Yarımada’da camiler, kiliseler ve antik anıtlar aynı gökyüzünün altında barış içinde yaşamaya devam eder.' }
+];
+let tourIdx = 0, vidInited = false;
+
+const DRUM_TASKS = [
+  {
+    id:'ayasofya', label:'1. Ayasofya', img:'gorseller/2/ayasofya.jpg',
+    hint:'Ayasofya’nın gökyüzüne yükselen dev mimari bölümünü tamlama olarak kur!',
+    leftOpts:["Hipodrom'un", "Ayasofya'nın", "Süleymaniye'nin", "Sultanahmet'in"],
+    rightOpts:['çinileri', 'sütunları', 'kubbesi', 'minareleri'],
+    ansL:"Ayasofya'nın", ansR:'kubbesi',
+    audio:'a2_t1'
+  },
+  {
+    id:'sultanahmet', label:'2. Sultanahmet', img:'gorseller/2/sultanahmet.jpg',
+    hint:'Mavi Cami’nin iç duvarlarını süsleyen İznik sanatını tamlama olarak birleştir!',
+    leftOpts:["Süleymaniye'nin", "Sultanahmet'in", "Hipodrom'un", "Ayasofya'nın"],
+    rightOpts:['sütunları', 'kubbesi', 'çinileri', 'meydanı'],
+    ansL:"Sultanahmet'in", ansR:'çinileri',
+    audio:'a2_t2'
+  },
+  {
+    id:'hipodrom', label:'3. Hipodrom', img:'gorseller/2/hipodrom.jpg',
+    hint:'Roma’dan kalan tarihi meydandaki dikilitaş ve sütunları anlatan tamlamayı oluştur!',
+    leftOpts:["Ayasofya'nın", "Sultanahmet'in", "Hipodrom'un", "Süleymaniye'nin"],
+    rightOpts:['minareleri', 'çinileri', 'kubbesi', 'sütunları'],
+    ansL:"Hipodrom'un", ansR:'sütunları',
+    audio:'a2_t3'
+  }
+];
+
+let drumTaskIdx = 0;
+let drumDone = [false, false, false];
+let leftIdx = 0, rightIdx = 0;
+
+function initStage2(){
+  if(!vidInited){
+    vidInited = true;
+    const v = document.getElementById('mabetVideo');
+    const fb = document.getElementById('panoFallback');
+    const showFb = () => { v.style.display='none'; fb.classList.add('active'); renderTourSlide(); };
+    v.addEventListener('error', showFb, true);
+    const s = v.querySelector('source');
+    if(s) s.addEventListener('error', showFb);
+    setTimeout(() => { if(v.networkState === 3 || (v.readyState === 0 && v.error)) showFb(); }, 1100);
+  }
+  renderTourSlide();
+  renderHotspots();
+  loadDrumTask(drumTaskIdx);
+}
+
+function renderTourSlide(){
+  const sl = TOUR_SLIDES[tourIdx];
+  document.getElementById('tourSlideBody').innerHTML = `
+    <strong style="color:var(--gold-soft);display:block;margin-bottom:6px;font-size:16px">${sl.title}</strong>
+    <p style="font-size:14px;line-height:1.55">${sl.text}</p>
+  `;
+  document.getElementById('tourCount').textContent = `${tourIdx+1} / ${TOUR_SLIDES.length}`;
+  const tb = document.getElementById('tourTtsBtn');
+  tb.dataset.audio = `a2_slayt${tourIdx+1}`;
+  tb.dataset.text = `${sl.title}. ${sl.text}`;
+}
+document.getElementById('tourPrev').addEventListener('click', () => { sfx.tap(); tourIdx = (tourIdx - 1 + TOUR_SLIDES.length)%TOUR_SLIDES.length; renderTourSlide(); });
+document.getElementById('tourNext').addEventListener('click', () => { sfx.tap(); tourIdx = (tourIdx + 1)%TOUR_SLIDES.length; renderTourSlide(); });
+
+function renderHotspots(){
+  const strip = document.getElementById('hsStrip');
+  strip.innerHTML = DRUM_TASKS.map((t,i) => `
+    <button class="hs-btn ${i===drumTaskIdx?'active':''} ${drumDone[i]?'done':''}" data-i="${i}">
+      ${drumDone[i]?'✅ ':''}${t.label}
+    </button>
+  `).join('');
+  strip.querySelectorAll('.hs-btn').forEach(b => b.addEventListener('click', () => {
+    sfx.tap();
+    drumTaskIdx = +b.dataset.i;
+    renderHotspots();
+    loadDrumTask(drumTaskIdx);
+  }));
+}
+
+function loadDrumTask(i){
+  const t = DRUM_TASKS[i];
+  document.getElementById('drumPhoto').innerHTML = `
+    <img src="${t.img}" alt="${t.label}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+    <div class="img-fb" style="display:none"><strong>${t.label}</strong></div>
+  `;
+  document.getElementById('drumTargetTitle').textContent = `⚙️ ${t.label} — İsim Tamlaması`;
+  document.getElementById('drumHint').textContent = t.hint;
+  const tb = document.getElementById('drumTtsBtn');
+  tb.dataset.audio = t.audio;
+  tb.dataset.text = t.hint;
+
+  // Başlangıçta doğru cevaptan farklı bir konumda başlat!
+  leftIdx = drumDone[i] ? t.leftOpts.indexOf(t.ansL) : 0;
+  rightIdx = drumDone[i] ? t.rightOpts.indexOf(t.ansR) : 0;
+  if(!drumDone[i] && t.leftOpts[leftIdx] === t.ansL && t.rightOpts[rightIdx] === t.ansR){
+    rightIdx = (rightIdx + 1) % t.rightOpts.length;
+  }
+  updateDrumDisplay();
+  document.getElementById('fb2').className = 'fb-box';
+}
+
+function updateDrumDisplay(){
+  const t = DRUM_TASKS[drumTaskIdx];
+  document.getElementById('leftDrumVal').textContent = t.leftOpts[leftIdx];
+  document.getElementById('rightDrumVal').textContent = t.rightOpts[rightIdx];
+}
+
+document.getElementById('leftUp').addEventListener('click', () => { const t=DRUM_TASKS[drumTaskIdx]; sfx.tap(); leftIdx=(leftIdx-1+t.leftOpts.length)%t.leftOpts.length; updateDrumDisplay(); });
+document.getElementById('leftDown').addEventListener('click', () => { const t=DRUM_TASKS[drumTaskIdx]; sfx.tap(); leftIdx=(leftIdx+1)%t.leftOpts.length; updateDrumDisplay(); });
+document.getElementById('rightUp').addEventListener('click', () => { const t=DRUM_TASKS[drumTaskIdx]; sfx.tap(); rightIdx=(rightIdx-1+t.rightOpts.length)%t.rightOpts.length; updateDrumDisplay(); });
+document.getElementById('rightDown').addEventListener('click', () => { const t=DRUM_TASKS[drumTaskIdx]; sfx.tap(); rightIdx=(rightIdx+1)%t.rightOpts.length; updateDrumDisplay(); });
+
+document.getElementById('sealDrumBtn').addEventListener('click', () => {
+  const t = DRUM_TASKS[drumTaskIdx];
+  const curL = t.leftOpts[leftIdx];
+  const curR = t.rightOpts[rightIdx];
+  if(curL === t.ansL && curR === t.ansR){
+    sfx.lock();
+    drumDone[drumTaskIdx] = true;
+    renderHotspots();
+    if(drumDone.every(Boolean)){
+      doneMap[2] = true;
+      updateArchBar();
+      launchConfetti(45);
+      setFB('fb2', 'ok',
+        `🔏 Harika! Tüm belirtili isim tamlamalarını mühürledin! <button class="btn-primary" style="padding:8px 18px;font-size:14px" id="toS3">3. Atölyeye Geç ▶</button>`,
+        'a2_tamam', 'Harika! Tüm belirtili isim tamlamalarını doğru birleştirdin. Üçüncü atölyeye geçebilirsin!');
+      document.getElementById('toS3').addEventListener('click', () => { sfx.tap(); goScreen('sc-3'); });
+    } else {
+      const nextI = drumDone.findIndex(v => !v);
+      setFB('fb2', 'ok', `✅ Mühürlendi: "${curL} ${curR}"! Sıradaki anıta geçiliyor...`, '', `Doğru! ${curL} ${curR}.`);
+      setTimeout(() => {
+        if(activeStage === 2 && !drumDone.every(Boolean)){
+          drumTaskIdx = nextI; renderHotspots(); loadDrumTask(drumTaskIdx);
+        }
+      }, 1700);
+    }
+  } else {
+    sfx.err();
+    setFB('fb2', 'err', `❌ "${curL} ${curR}" bu anıtın ipucuna uymadı. Çarkları tekrar çevirip dene!`, 'tekrar_dene', 'Tekrar dene! İpucuna göre iki tamburu doğru hizala.');
+  }
+});
+
+/* =========================================================
+   6. AŞAMA 3 — 3D DİKİLİTAŞ & EŞ / ZIT ANLAMLI SÖZCÜKLER
+   ========================================================= */
+const INSCRIPTIONS = [
+  {
+    tab:'1. Yazıt (Eş Anlam)',
+    label:'🏛️ DİKİLİTAŞ KUZEY YÜZÜ · EŞ ANLAMLI SÖZCÜK',
+    text:'Tarihi Yarımada’daki bu kutsal <u>mabet</u> asırlardır ziyaretçileri büyülüyor.',
+    ask:'Altı çizili "mabet" sözcüğünün EŞ ANLAMLISI (anlamdaşı) hangisidir?',
+    correct:'tapınak',
+    opts:['saray', 'tapınak', 'liman', 'çarşı'],
+    audio:'a3_y1'
+  },
+  {
+    tab:'2. Yazıt (Zıt Anlam)',
+    label:'🐍 YILANLI SÜTUN KAİDESİ · ZIT ANLAMLI SÖZCÜK',
+    text:'Hipodrom’daki bu çok <u>eski</u> bronz anıt bugün bile meydanda dimdik duruyor.',
+    ask:'Altı çizili "eski" sözcüğünün ZIT ANLAMLISI (karşıt anlamlısı) hangisidir?',
+    correct:'yeni',
+    opts:['büyük', 'uzun', 'yeni', 'ağır'],
+    audio:'a3_y2'
+  },
+  {
+    tab:'3. Yazıt (Eş Anlam)',
+    label:'✨ HİPODROM DOĞU YÜZÜ · EŞ ANLAMLI SÖZCÜK',
+    text:'Farklı kültürlerin mimari <u>miras</u>ı İstanbul’da gelecek nesillere aktarılıyor.',
+    ask:'Altı çizili "miras" sözcüğüne en yakın anlamlı (eş/yakın anlam) sözcük hangisidir?',
+    correct:'kalıt',
+    opts:['rüzgâr', 'bina', 'kalıt', 'yol'],
+    audio:'a3_y3'
+  }
+];
+let insIdx = 0;
+let insDone = [false, false, false];
+
+function initStage3(){
+  renderFacePills();
+  loadInscription(insIdx);
+}
+
+function renderFacePills(){
+  const box = document.getElementById('facePills');
+  box.innerHTML = INSCRIPTIONS.map((x,i) => `
+    <button class="face-pill ${i===insIdx?'active':''} ${insDone[i]?'done':''}" data-i="${i}">
+      ${insDone[i]?'✅ ':''}${x.tab}
+    </button>
+  `).join('');
+  box.querySelectorAll('.face-pill').forEach(b => b.addEventListener('click', () => {
+    sfx.tap();
+    insIdx = +b.dataset.i;
+    renderFacePills();
+    loadInscription(insIdx);
+  }));
+}
+
+function loadInscription(i){
+  const item = INSCRIPTIONS[i];
+  document.getElementById('insLabel').textContent = item.label;
+  document.getElementById('insText').innerHTML = item.text;
+  document.getElementById('insAsk').textContent = item.ask;
+  const tb = document.getElementById('insTtsBtn');
+  tb.dataset.audio = item.audio;
+  tb.dataset.text = item.text.replace(/<[^>]+>/g,'') + ' ' + item.ask;
+
+  // Her yüklemede seçenekleri karıştır!
+  const mixed = shuffle(item.opts);
+  const optBox = document.getElementById('insOpts');
+  optBox.innerHTML = mixed.map(o => `<button class="stone-opt" data-o="${o}" ${insDone[i]?'disabled':''}>${o}</button>`).join('');
+
+  optBox.querySelectorAll('.stone-opt').forEach(btn => btn.addEventListener('click', () => {
+    if(insDone[insIdx]) return;
+    if(btn.dataset.o === item.correct){
+      sfx.lock();
+      insDone[insIdx] = true;
+      btn.style.background = '#dff6ee';
+      btn.style.borderColor = '#168f67';
+      optBox.querySelectorAll('button').forEach(x=>x.disabled=true);
+      if(obGroup) obGroup.rotation.y += 1.2;
+      renderFacePills();
+
+      if(insDone.every(Boolean)){
+        doneMap[3] = true;
+        updateArchBar();
+        launchConfetti(45);
+        setFB('fb3', 'ok',
+          '🗼 Süper! 3D Hipodrom yazıtlarının tümünü çözdün! <button class="btn-primary" style="padding:8px 18px;font-size:14px" id="toS4">4. Atölyeye Geç ▶</button>',
+          'a3_tamam', 'Süper! Hipodrom yazıtlarındaki eş ve zıt anlamlı sözcüklerin tümünü çözdün. Dördüncü atölyeye geçebilirsin!');
+        document.getElementById('toS4').addEventListener('click', () => { sfx.tap(); goScreen('sc-4'); });
+      } else {
+        const nextI = insDone.findIndex(v => !v);
+        setFB('fb3', 'ok', `✅ Doğru cevap: "${item.correct}"! Sıradaki yazıta geçiliyor...`, '', `Doğru! ${item.correct}.`);
+        setTimeout(() => {
+          if(activeStage === 3 && !insDone.every(Boolean)){
+            insIdx = nextI; renderFacePills(); loadInscription(insIdx);
+          }
+        }, 1600);
+      }
+    } else {
+      sfx.err();
+      setFB('fb3', 'err', '💡 İstenen ilişkinin "eş anlamlı" mı yoksa "zıt anlamlı" mı olduğuna dikkat et!', 'tekrar_dene', 'Tekrar dene! Eş anlamlı mı yoksa zıt anlamlı mı istendiğine dikkat et.');
+    }
+  }));
+  document.getElementById('fb3').className = 'fb-box';
+}
+
+/* =========================================================
+   7. AŞAMA 4 — İZNİK ÇİNİ FIRINI (BÜYÜK ÜNLÜ UYUMU: -lar / -ler)
+   ========================================================= */
+const TILES_DATA = [
+  { id:0, word:'kubbe', plural:'kubbeler', suf:'-ler', vowel:'e (ince)' },
+  { id:1, word:'sütun', plural:'sütunlar', suf:'-lar', vowel:'u (kalın)' },
+  { id:2, word:'çini', plural:'çiniler', suf:'-ler', vowel:'i (ince)' },
+  { id:3, word:'avlu', plural:'avlular', suf:'-lar', vowel:'u (kalın)' },
+  { id:4, word:'minare', plural:'minareler', suf:'-ler', vowel:'e (ince)' },
+  { id:5, word:'meydan', plural:'meydanlar', suf:'-lar', vowel:'a (kalın)' }
+];
+let bakedSet = new Set();
+let selectedTileId = null;
+
+function initStage4(){
+  renderStage4();
+}
+
+function renderStage4(){
+  const mGrid = document.getElementById('mosaicGrid');
+  mGrid.innerHTML = TILES_DATA.map(t => {
+    const isBaked = bakedSet.has(t.id);
+    return `
+      <div class="mosaic-cell ${isBaked?'glazed':''}">
+        ${isBaked
+          ? `<span style="font-size:24px;margin-bottom:4px">💠</span><strong>${t.plural}</strong><small style="opacity:.85">${t.vowel}</small>`
+          : `<span style="opacity:.6">Boş Çini</span>`
+        }
+      </div>
+    `;
+  }).join('');
+
+  const pct = Math.round(20 + (bakedSet.size / TILES_DATA.length) * 80);
+  document.getElementById('wallClarity').textContent = `Netlik: %${pct}`;
+  document.getElementById('wallBgPhoto').style.opacity = (pct / 100 * 0.65).toFixed(2);
+  document.getElementById('kilnProgress').textContent = `Pişen Çini: ${bakedSet.size} / ${TILES_DATA.length}`;
+
+  const rawBox = document.getElementById('rawTiles');
+  rawBox.innerHTML = TILES_DATA.map(t => `
+    <div class="raw-tile ${bakedSet.has(t.id)?'baked':''} ${selectedTileId===t.id?'selected':''}" data-tid="${t.id}" role="button" tabindex="0">
+      <span>⬜ ${t.word}</span>
+      <button class="tts-btn sm" data-audio="a4_w${t.id+1}" data-text="${t.word}" aria-label="Sözcüğü dinle">🔊</button>
+    </div>
+  `).join('');
+
+  rawBox.querySelectorAll('.raw-tile').forEach(el => {
+    el.addEventListener('click', e => {
+      if(e.target.closest('.tts-btn')) return;
+      sfx.tap();
+      selectedTileId = +el.dataset.tid;
+      renderStage4();
+    });
+  });
+}
+
+function bakeInOven(ovenSuf){
+  if(selectedTileId === null){
+    setFB('fb4', 'info', '👆 Önce yukarıdaki ham çini sözcüklerinden birine dokunup seç!', '', 'Önce bir sözcük seç.');
+    return;
+  }
+  const t = TILES_DATA.find(x => x.id === selectedTileId);
+  if(t.suf === ovenSuf){
+    sfx.ceramic();
+    bakedSet.add(t.id);
+    selectedTileId = null;
+    renderStage4();
+    if(bakedSet.size === TILES_DATA.length){
+      doneMap[4] = true;
+      updateArchBar();
+      launchConfetti(50);
+      setFB('fb4', 'ok',
+        '🟦 Muhteşem Usta! İznik çini panosu tamamen parladı! <button class="btn-primary" style="padding:8px 18px;font-size:14px" id="toS5">Final Atölyesine Geç ▶</button>',
+        'a4_tamam', 'Muhteşem! Tüm sözcükleri büyük ünlü uyumuna göre doğru fırında pişirdin. Final atölyesine geçebilirsin!');
+      document.getElementById('toS5').addEventListener('click', () => { sfx.tap(); goScreen('sc-5'); });
+    } else {
+      setFB('fb4', 'ok', `✨ Harika! "${t.word}" kelimesinin son ünlüsü ${t.vowel} olduğu için "${t.plural}" olur.`, '', `Harika! ${t.plural}.`);
+    }
+  } else {
+    sfx.err();
+    setFB('fb4', 'err', `🔥 Yanlış fırın! "${t.word}" sözcüğünün son sesli harfine (${t.vowel}) bakarak diğer fırını dene!`, 'tekrar_dene', 'Yanlış fırın! Sözcüğün son ünlü harfine dikkat et.');
+  }
+}
+
+document.getElementById('ovenLar').addEventListener('click', () => bakeInOven('-lar'));
+document.getElementById('ovenLer').addEventListener('click', () => bakeInOven('-ler'));
+
+/* =========================================================
+   8. AŞAMA 5 — BİRLİKTE YAŞAM KÖPRÜSÜ (BAĞLAÇ KİLİT TAŞI)
+   ========================================================= */
+const BRIDGES = [
+  {
+    name:'1. Kemer',
+    left:'Ayasofya, Sultanahmet',
+    right:'Süleymaniye camileri Tarihi Yarımada’nın siluetini süsler.',
+    correct:'ve',
+    opts:['ama', 'çünkü', 've', 'fakat'],
+    full:'Ayasofya, Sultanahmet ve Süleymaniye camileri Tarihi Yarımada’nın siluetini süsler.',
+    audio:'a5_k1'
+  },
+  {
+    name:'2. Kemer',
+    left:'Bu meydanlar binlerce yıl önce kuruldu,',
+    right:'eserler hâlâ sapasağlam ayakta duruyor.',
+    correct:'ama',
+    opts:['ve', 'çünkü', 'ile', 'ama'],
+    full:'Bu meydanlar binlerce yıl önce kuruldu, ama eserler hâlâ sapasağlam ayakta duruyor.',
+    audio:'a5_k2'
+  },
+  {
+    name:'3. Kemer',
+    left:'Tarihi Yarımada dünya mirası olarak korunur,',
+    right:'farklı inançların ve çağların anıtları burada yan yana yaşar.',
+    correct:'çünkü',
+    opts:['ama', 'çünkü', 'veya', 'fakat'],
+    full:'Tarihi Yarımada dünya mirası olarak korunur, çünkü farklı inançların ve çağların anıtları burada yan yana yaşar.',
+    audio:'a5_k3'
+  }
+];
+let bridgeIdx = 0;
+let bridgeLocked = false;
+
+function initStage5(){
+  renderBridge();
+}
+
+function renderBridge(){
+  bridgeLocked = false;
+  const b = BRIDGES[bridgeIdx];
+  document.getElementById('bridgeLamps').innerHTML = BRIDGES.map((x,i) => `
+    <span class="bp-lamp ${i < bridgeIdx || (doneMap[5]) ? 'lit' : ''}">${i < bridgeIdx || doneMap[5] ? '✨ ' : ''}${x.name}</span>
+  `).join('');
+
+  document.getElementById('bridgeLeft').textContent = b.left;
+  document.getElementById('bridgeRight').textContent = b.right;
+  const slot = document.getElementById('keystoneSlot');
+  slot.textContent = '? KİLİT TAŞI';
+  slot.classList.remove('locked');
+
+  const tb = document.getElementById('bridgeTtsBtn');
+  tb.dataset.audio = b.audio;
+  tb.dataset.text = `${b.left} ... boşluk ... ${b.right}`;
+
+  // Kilit taşlarını her kemerde karıştır!
+  const mixed = shuffle(b.opts);
+  const tray = document.getElementById('keystoneTray');
+  tray.innerHTML = mixed.map(o => `<button class="k-stone" data-k="${o}">${o}</button>`).join('');
+
+  tray.querySelectorAll('.k-stone').forEach(btn => btn.addEventListener('click', () => {
+    if(bridgeLocked) return;
+    if(btn.dataset.k === b.correct){
+      bridgeLocked = true;
+      sfx.lock();
+      slot.textContent = b.correct.toUpperCase();
+      slot.classList.add('locked');
+
+      if(bridgeIdx < BRIDGES.length - 1){
+        setFB('fb5', 'ok', `🌉 Kemer kilitlendi! "${b.full}" — Sıradaki kemere geçiliyor...`, '', `Harika! ${b.full}`);
+        setTimeout(() => {
+          bridgeIdx++;
+          renderBridge();
+        }, 2200);
+      } else {
+        doneMap[5] = true;
+        updateArchBar();
+        launchConfetti(85);
+        sfx.fanfare();
+        setFB('fb5', 'ok',
+          '🏛️ Tebrikler! Kültürlerarası Mimari Köprü tamamen açıldı! <button class="btn-gold" style="padding:9px 20px;font-size:15px" id="toFinal">🏆 Sertifikanı Al ▶</button>',
+          'a5_tamam', 'Tebrikler! Tüm bağlaç kilit taşlarını yerleştirerek kültür köprüsünü tamamladın. Şimdi başarı sertifikanı alabilirsin!');
+        document.getElementById('toFinal').addEventListener('click', () => { sfx.tap(); goScreen('sc-final'); });
+      }
+    } else {
+      sfx.err();
+      setFB('fb5', 'err', '💡 İki cümle arasında ekleme mi (ve), karşıtlık mı (ama), yoksa neden açıklama mı (çünkü) var?', 'tekrar_dene', 'Tekrar dene! İki cümle arasındaki anlam ilişkisine dikkat et.');
+    }
+  }));
+  document.getElementById('fb5').className = 'fb-box';
+}
+
+/* =========================================================
+   9. FİNAL — İZNİK ÇİNİ ÇERÇEVELİ JPG SERTİFİKA & KONFETİ
+   ========================================================= */
+function launchConfetti(n=60){
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const layer = document.getElementById('confetti-layer');
+  const cols = ['#12396d','#128c99','#1fb6c4','#c9922c','#f6e2b3','#c94b3b'];
+  for(let i=0;i<n;i++){
+    const d = document.createElement('div');
+    d.className = 'cf';
+    d.style.left = Math.random()*100 + 'vw';
+    d.style.background = cols[i % cols.length];
+    d.style.setProperty('--d', (1.8 + Math.random()*1.6) + 's');
+    d.style.setProperty('--x', (Math.random()*200 - 100) + 'px');
+    d.style.setProperty('--r', (Math.random()*720 - 360) + 'deg');
+    d.style.animationDelay = (Math.random()*0.4) + 's';
+    layer.appendChild(d);
+    setTimeout(() => d.remove(), 3800);
+  }
+}
+
+function drawCert(name){
+  const c = document.getElementById('certCanvas');
+  const ctx = c.getContext('2d');
+  const W = c.width, H = c.height;
+
+  // Opak mermer arka plan
+  const g = ctx.createLinearGradient(0, 0, W, H);
+  g.addColorStop(0, '#f9fbfd');
+  g.addColorStop(1, '#e8f2f8');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, W, H);
+
+  // İznik Kobalt & Turkuaz Çerçeve
+  ctx.strokeStyle = '#12396d';
+  ctx.lineWidth = 16;
+  ctx.strokeRect(18, 18, W-36, H-36);
+
+  ctx.strokeStyle = '#128c99';
+  ctx.lineWidth = 5;
+  ctx.strokeRect(36, 36, W-72, H-72);
+
+  ctx.strokeStyle = '#c9922c';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(48, 48, W-96, H-96);
+
+  // Köşe İznik Rozetleri
+  [[54,54],[W-54,54],[54,H-54],[W-54,H-54]].forEach(([x,y]) => {
+    ctx.fillStyle = '#128c99';
+    ctx.beginPath(); ctx.arc(x, y, 13, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#f6e2b3';
+    ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI*2); ctx.fill();
+  });
+
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#128c99';
+  ctx.font = 'bold 19px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText('ÜLKEM YANIMDA · İSTANBUL MİMARİ VE TÜRKÇE YOLCULUĞU', W/2, 102);
+
+  ctx.fillStyle = '#0a2245';
+  ctx.font = 'bold 46px Georgia, serif';
+  ctx.fillText('BAŞARI SERTİFİKASI', W/2, 166);
+
+  ctx.fillStyle = '#c9922c';
+  ctx.fillRect(W/2 - 150, 184, 300, 4);
+
+  const student = (name && name.trim()) ? name.trim().toLocaleUpperCase('tr-TR') : 'GENÇ MİMAR';
+  ctx.fillStyle = '#12396d';
+  ctx.font = 'bold 42px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText(student, W/2, 266);
+
+  ctx.strokeStyle = 'rgba(18,57,109,.25)';
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(W/2 - 240, 282); ctx.lineTo(W/2 + 240, 282); ctx.stroke();
+
+  ctx.fillStyle = '#29405c';
+  ctx.font = '600 21px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText('Tarihi Yarımada ve Mabetler etkinliğinde;', W/2, 340);
+  ctx.fillText('niteleme sıfatları, isim tamlamaları, eş-zıt anlamlı sözcükler,', W/2, 374);
+  ctx.fillText('çoğul ekleri ve bağlaç görevlerini başarıyla tamamlamıştır.', W/2, 408);
+
+  // Turkuaz-Altın Mühür
+  ctx.fillStyle = '#12396d';
+  ctx.beginPath(); ctx.arc(W/2, 502, 48, 0, Math.PI*2); ctx.fill();
+  ctx.strokeStyle = '#c9922c';
+  ctx.lineWidth = 4; ctx.stroke();
+  ctx.fillStyle = '#f6e2b3';
+  ctx.font = 'bold 15px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText('MİMARİ', W/2, 498);
+  ctx.fillText('ELÇİ', W/2, 518);
+
+  const today = new Date().toLocaleDateString('tr-TR');
+  ctx.fillStyle = '#51647d';
+  ctx.font = 'bold 17px "Plus Jakarta Sans", sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText(`Tarih: ${today}`, 76, 540);
+  ctx.textAlign = 'right';
+  ctx.fillText('İstanbul · 2. Etkinlik', W-76, 540);
+}
+
+function initFinal(){
+  launchConfetti(90);
+  sfx.fanfare();
+  drawCert(document.getElementById('certNameInput').value);
+}
+
+document.getElementById('certNameInput').addEventListener('input', e => drawCert(e.target.value));
+
+document.getElementById('dlCertBtn').addEventListener('click', () => {
+  sfx.tap();
+  const msg = document.getElementById('certMsg');
+  try{
+    const c = document.getElementById('certCanvas');
+    drawCert(document.getElementById('certNameInput').value);
+    const url = c.toDataURL('image/jpeg', 0.92);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'tarihi-yarimada-mabetler-sertifika.jpg';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    msg.textContent = '✅ Sertifikan JPG olarak indirildi!';
+  }catch(e){
+    msg.textContent = 'ℹ️ Sertifika görseline sağ tıklayıp "Resmi Farklı Kaydet" seçeneğiyle kaydedebilirsin.';
+  }
+});
+
+document.getElementById('replayBtn').addEventListener('click', () => {
+  sfx.tap();
+  Object.keys(doneMap).forEach(k => doneMap[k] = false);
+  monIdx = 0; monTuned = [false,false,false]; monSolved = [false,false,false];
+  drumTaskIdx = 0; drumDone = [false,false,false];
+  insIdx = 0; insDone = [false,false,false];
+  bakedSet.clear(); selectedTileId = null;
+  bridgeIdx = 0; bridgeLocked = false;
+  goScreen('sc-intro');
+});
+
+})();
+</script>
+</body>
+</html>

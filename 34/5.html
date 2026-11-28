@@ -1,0 +1,1988 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Boğaz, Haliç ve Denizcilik Kültürü — Şehir Hatları Kaptan Köşkü</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800;9..144,900&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+<style>
+:root{
+  --sky-top:#F5FCFF;
+  --sky-mid:#E2F5FA;
+  --sand:#FFF8EB;
+  --paper:#FFFFFF;
+  --navy:#0C3B59;
+  --navy-soft:#255B7A;
+  --aqua:#15A5B8;
+  --aqua-light:#D8F6FA;
+  --foam:#EFFBFC;
+  --buoy:#E8563F;
+  --buoy-soft:#FFE5E0;
+  --teak:#D8933B;
+  --teak-soft:#FFF1D6;
+  --mint:#169B78;
+  --mint-soft:#D8F7ED;
+  --ink:#0E2C40;
+  --muted:#4D6B80;
+  --line:#C9E3EE;
+  --shadow:0 18px 44px rgba(12,59,89,.11);
+  --shadow-soft:0 8px 22px rgba(21,165,184,.12);
+  --font-display:'Fraunces', Georgia, serif;
+  --font-body:'Quicksand', system-ui, -apple-system, sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{
+  min-height:100%;
+  background:linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 52%, var(--sand) 100%);
+  color:var(--ink);font-family:var(--font-body);font-weight:600;overflow-x:hidden;
+}
+button,input{font-family:inherit}
+button{cursor:pointer;border:none;background:none;color:inherit}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--buoy);outline-offset:3px}
+h1,h2,h3,h4,.fd{font-family:var(--font-display)}
+
+/* 3D Güneşli Boğaz Dalga Şeridi (Tıklamayı engellemez) */
+#sea-bg-canvas{
+  position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;
+}
+.sun-glow{
+  position:fixed;top:-120px;right:-90px;width:420px;height:420px;border-radius:50%;z-index:0;pointer-events:none;
+  background:radial-gradient(circle, rgba(255,221,132,.55) 0%, rgba(255,241,214,.18) 55%, transparent 75%);
+}
+.gull-sky{
+  position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden;
+}
+.sky-gull{
+  position:absolute;font-size:24px;opacity:.22;animation:gullGlide 18s linear infinite;
+}
+@keyframes gullGlide{
+  0%{transform:translateX(-10vw) translateY(0)}
+  50%{transform:translateX(55vw) translateY(-18px)}
+  100%{transform:translateX(112vw) translateY(6px)}
+}
+
+/* Sabit Sol Üst Logo */
+.fixed-logo-wrap{position:fixed;top:12px;left:14px;z-index:140;pointer-events:none;display:flex;align-items:center}
+.fixed-logo{height:50px;width:auto;max-width:138px;object-fit:contain;filter:drop-shadow(0 4px 10px rgba(12,59,89,.18));pointer-events:auto}
+
+/* Özel Yazı Efektleri — Boğaz Dalga Gradyanı ve Vapur İskele Stili */
+.wave-title{
+  font-family:var(--font-display);font-weight:900;letter-spacing:-.02em;
+  background:linear-gradient(120deg, var(--navy) 0%, var(--aqua) 55%, var(--buoy) 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 4px 0 rgba(21,165,184,.16));
+}
+.ticket-stamp{
+  display:inline-flex;align-items:center;gap:8px;padding:6px 16px;
+  border-radius:10px;background:var(--teak-soft);color:#8A5212;
+  border:2px dashed var(--teak);font-size:12.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+}
+
+/* Yüzen Üst-Sağ Can Simidi İskele Menüsü (Farklı Yerleşim!) */
+.deck-header{
+  position:sticky;top:0;z-index:100;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  padding:12px 22px 12px 162px;
+  background:rgba(255,255,255,.78);backdrop-filter:blur(14px);
+  border-bottom:1.5px solid rgba(21,165,184,.22);
+}
+.buoy-rail{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.buoy-node{
+  display:inline-flex;align-items:center;gap:7px;padding:6px 14px;border-radius:999px;
+  background:#fff;border:1.5px solid var(--line);color:var(--muted);font-size:13px;font-weight:700;
+  box-shadow:0 4px 12px rgba(12,59,89,.05);transition:.25s;
+}
+.buoy-ring{
+  width:16px;height:16px;border-radius:50%;border:4px solid #C9DDE8;display:inline-block;transition:.25s;
+}
+.buoy-node.active{border-color:var(--buoy);color:var(--buoy);background:var(--buoy-soft);transform:translateY(-2px)}
+.buoy-node.active .buoy-ring{border-color:var(--buoy);border-top-color:#fff}
+.buoy-node.done{border-color:var(--mint);color:var(--mint);background:var(--mint-soft)}
+.buoy-node.done .buoy-ring{border-color:var(--mint);background:var(--mint)}
+
+.deck-tools{display:flex;align-items:center;gap:8px}
+.deck-chip{
+  padding:8px 15px;border-radius:999px;background:#fff;border:1.5px solid var(--line);
+  color:var(--navy);font-size:13px;font-weight:700;box-shadow:0 4px 10px rgba(12,59,89,.06);transition:.2s;
+}
+.deck-chip:hover{border-color:var(--aqua);background:var(--foam)}
+.deck-chip.muted{background:var(--buoy-soft);border-color:var(--buoy);color:var(--buoy)}
+
+/* Seslendirme Butonu — Can Simidi Formunda */
+.voice-btn{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:40px;height:40px;min-width:40px;border-radius:50%;flex-shrink:0;
+  background:linear-gradient(135deg, var(--buoy), #F57F5B);color:#fff;
+  border:3px solid #fff;box-shadow:0 6px 16px rgba(232,86,63,.35);
+  font-size:17px;transition:.16s;
+}
+.voice-btn:hover{transform:scale(1.1);box-shadow:0 0 20px rgba(232,86,63,.55)}
+.voice-btn.sm{width:32px;height:32px;min-width:32px;font-size:14px;border-width:2px}
+.voice-btn.speaking{animation:buoyWave .65s infinite alternate;background:linear-gradient(135deg, var(--aqua), var(--navy))}
+@keyframes buoyWave{to{transform:scale(1.13);box-shadow:0 0 0 10px rgba(21,165,184,.25)}}
+
+/* Ana Kap */
+.container{position:relative;z-index:10;max-width:1180px;margin:0 auto;padding:24px 18px 56px}
+.screen{display:none;animation:sailIn .45s cubic-bezier(.2,.85,.25,1)}
+.screen.active{display:block}
+@keyframes sailIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+
+/* Butonlar */
+.btn-ferry{
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  padding:15px 30px;border-radius:999px;font-family:var(--font-display);font-size:18px;font-weight:800;
+  background:linear-gradient(135deg, var(--buoy), #D63E2A);color:#fff;
+  box-shadow:0 12px 26px rgba(232,86,63,.32);text-decoration:none;transition:.2s;
+}
+.btn-ferry:hover{transform:translateY(-3px);box-shadow:0 16px 32px rgba(232,86,63,.42)}
+.btn-aqua{
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  padding:12px 24px;border-radius:999px;font-family:var(--font-display);font-size:16px;font-weight:800;
+  background:linear-gradient(135deg, var(--aqua), var(--navy));color:#fff;
+  box-shadow:0 10px 22px rgba(12,59,89,.22);text-decoration:none;transition:.2s;
+}
+.btn-aqua:hover{transform:translateY(-2px);filter:brightness(1.07)}
+.btn-outline{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:10px 18px;border-radius:999px;font-size:14px;font-weight:700;
+  background:#fff;border:1.5px solid var(--line);color:var(--navy);transition:.2s;
+}
+.btn-outline:hover{border-color:var(--aqua);background:var(--foam)}
+
+/* ==================== GİRİŞ EKRANI — KARTPOSTAL & LUMBOZ ==================== */
+.postcard-hero{
+  background:rgba(255,255,255,.88);backdrop-filter:blur(12px);
+  border-radius:34px;border:1.5px solid rgba(255,255,255,.95);
+  box-shadow:var(--shadow);padding:clamp(24px,4vw,44px);
+  display:grid;grid-template-columns:1.15fr .85fr;gap:28px;align-items:center;
+  position:relative;overflow:hidden;
+}
+.postcard-hero::before{
+  content:"";position:absolute;left:0;right:0;top:0;height:8px;
+  background:repeating-linear-gradient(90deg, var(--buoy) 0 26px, #fff 26px 38px, var(--aqua) 38px 64px, #fff 64px 76px);
+}
+.hero-copy h1{font-size:clamp(32px,4.6vw,54px);line-height:1.08;margin:14px 0}
+.hero-text-row{display:flex;align-items:flex-start;gap:12px;margin-bottom:22px}
+.hero-text-row p{font-size:16.5px;line-height:1.65;color:#2A4B61}
+.route-preview-pills{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
+.rp-pill{
+  padding:7px 14px;border-radius:999px;font-size:13px;font-weight:700;
+  background:var(--foam);border:1px solid var(--line);color:var(--navy);
+}
+
+/* Lumboz (Porthole) Fotoğraf Galerisi */
+.porthole-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;justify-items:center}
+.porthole{
+  position:relative;width:100%;max-width:205px;aspect-ratio:1/1;border-radius:50%;
+  padding:7px;background:linear-gradient(145deg, #F5CE7E, var(--teak));
+  box-shadow:0 12px 28px rgba(12,59,89,.18);transition:transform .25s;
+}
+.porthole:hover{transform:scale(1.04) rotate(-2deg)}
+.porthole-inner{
+  width:100%;height:100%;border-radius:50%;overflow:hidden;position:relative;
+  border:4px solid #fff;background:#165475;
+}
+.porthole-inner img{width:100%;height:100%;object-fit:cover;display:block}
+.porthole-cap{
+  position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);
+  background:#fff;border:1.5px solid var(--line);border-radius:999px;
+  padding:3px 12px;font-family:var(--font-display);font-size:12px;font-weight:800;color:var(--navy);
+  white-space:nowrap;box-shadow:0 4px 10px rgba(12,59,89,.12);
+}
+.sea-fb{
+  width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:12px;text-align:center;color:#fff;background:linear-gradient(155deg,#15A5B8,#0C3B59);
+}
+.sea-fb svg{width:54px;height:54px;margin-bottom:4px}
+
+/* Öğrenci Onurlandırma Bannerı — Vapur Bilet Şeridi */
+.ferry-banner{
+  margin-top:24px;display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;
+  padding:15px 26px;border-radius:22px;text-decoration:none;
+  background:linear-gradient(90deg, #FFFFFF, #E5F9FC, #FFF3DA, #FFFFFF);background-size:220% 100%;
+  border:2px solid var(--aqua);box-shadow:0 10px 26px rgba(21,165,184,.18);
+  color:var(--navy);font-family:var(--font-display);font-size:17px;font-weight:800;
+  animation:seaShimmer 7s ease infinite;transition:.2s;
+}
+.ferry-banner:hover{transform:translateY(-3px);border-color:var(--buoy);box-shadow:0 14px 32px rgba(232,86,63,.2)}
+.fb-tag{background:var(--buoy);color:#fff;padding:4px 13px;border-radius:999px;font-family:var(--font-body);font-size:12px;font-weight:700}
+@keyframes seaShimmer{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+
+/* Aşama Kartı Ortak */
+.deck-card{
+  background:rgba(255,255,255,.92);backdrop-filter:blur(10px);
+  border-radius:30px;border:1.5px solid #fff;box-shadow:var(--shadow);
+  padding:clamp(18px,3vw,32px);
+}
+.deck-head{
+  display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  padding-bottom:16px;margin-bottom:20px;border-bottom:2px dashed var(--line);
+}
+.deck-head h2{font-size:clamp(24px,3.2vw,34px);color:var(--navy);margin-top:6px}
+.captain-note{
+  display:flex;align-items:center;gap:12px;margin-top:10px;
+  background:linear-gradient(90deg, var(--foam), #fff);
+  border:1.5px solid var(--line);border-left:5px solid var(--aqua);
+  padding:12px 16px;border-radius:14px;font-size:15.5px;line-height:1.5;color:#204258;
+}
+.msg-bar{
+  margin-top:16px;padding:13px 18px;border-radius:16px;font-weight:700;font-size:15px;
+  display:none;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  animation:sailIn .28s ease;
+}
+.msg-bar.show{display:flex}
+.msg-bar.ok{background:var(--mint-soft);border:1.5px solid var(--mint);color:#0A5C46}
+.msg-bar.err{background:var(--buoy-soft);border:1.5px solid var(--buoy);color:#9B2715}
+.msg-bar.info{background:var(--teak-soft);border:1.5px solid var(--teak);color:#7D4909}
+
+/* ==================== AŞAMA 1: İSKELE ROTA & BİLET DELGEÇİ ==================== */
+.route-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:22px;align-items:start}
+.waterway-wrap{
+  position:relative;border-radius:24px;overflow:hidden;border:2px solid var(--line);
+  background:#DFF6FA;aspect-ratio:4/3;box-shadow:var(--shadow-soft);
+}
+#waterwayCanvas{width:100%;height:100%;display:block;cursor:pointer}
+.ticket-office{display:flex;flex-direction:column;gap:14px}
+.vintage-ticket{
+  position:relative;background:linear-gradient(145deg,#FFFDF7,#FFF2D6);
+  border:2px solid var(--teak);border-radius:20px;padding:18px;
+  box-shadow:0 10px 24px rgba(216,147,59,.16);
+}
+.vintage-ticket::before,.vintage-ticket::after{
+  content:"";position:absolute;top:50%;width:20px;height:20px;border-radius:50%;
+  background:#fff;border:2px solid var(--teak);transform:translateY(-50%);
+}
+.vintage-ticket::before{left:-12px}.vintage-ticket::after{right:-12px}
+.ticket-photo{
+  height:135px;border-radius:14px;overflow:hidden;border:1.5px solid var(--line);margin-bottom:12px;position:relative;background:#165475;
+}
+.ticket-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.punch-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.punch-btn{
+  padding:10px 18px;border-radius:12px;font-family:var(--font-display);font-size:17px;font-weight:800;
+  background:#fff;border:2px solid var(--navy);color:var(--navy);
+  box-shadow:0 4px 0 rgba(12,59,89,.2);transition:.15s;
+}
+.punch-btn:hover:not(:disabled){background:var(--aqua-light);transform:translateY(-2px)}
+.punch-btn:disabled{opacity:.42;cursor:not-allowed}
+
+/* ==================== AŞAMA 2: VİDEO & LİMAN KONTEYNER DENGE GEMİSİ ==================== */
+.port-grid{display:grid;grid-template-columns:.92fr 1.08fr;gap:22px;align-items:start}
+.deck-cinema{
+  border-radius:22px;overflow:hidden;border:2px solid var(--line);background:#0D3752;box-shadow:var(--shadow-soft);
+}
+.dc-video{position:relative;aspect-ratio:16/9}
+.dc-video video{width:100%;height:100%;object-fit:cover;display:block}
+.dc-fallback{
+  position:absolute;inset:0;display:none;flex-direction:column;justify-content:space-between;
+  padding:16px;background:linear-gradient(145deg,#E2F7FA,#FFF6E3);color:var(--navy);
+}
+.dc-fallback.active{display:flex}
+.ship-deck-arena{
+  background:linear-gradient(180deg, #E8F8FC 0%, #D3F1F8 62%, #15A5B8 62%, #0E6D8C 100%);
+  border:2px solid var(--line);border-radius:24px;padding:18px;
+  display:flex;flex-direction:column;gap:14px;overflow:hidden;
+}
+.crate-card{
+  background:#fff;border:2px solid var(--teak);border-radius:18px;padding:14px 16px;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  box-shadow:0 8px 18px rgba(12,59,89,.1);
+}
+.balance-ship-stage{
+  height:142px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:10px;
+}
+.cargo-hull{
+  position:relative;width:300px;height:66px;transition:transform .55s cubic-bezier(.3,1.4,.4,1);
+}
+.hull-body{
+  position:absolute;bottom:0;left:0;right:0;height:34px;
+  background:linear-gradient(180deg, var(--buoy) 0 42%, var(--navy) 42%);
+  border-radius:6px 6px 26px 26px;border:2px solid #fff;
+}
+.hull-crates{
+  position:absolute;bottom:32px;left:18px;right:18px;
+  display:flex;justify-content:space-between;align-items:flex-end;
+}
+.crate-stack{display:flex;gap:4px;flex-wrap:wrap;max-width:115px}
+.mini-crate{
+  width:26px;height:22px;border-radius:5px;border:1.5px solid #fff;
+  font-size:11px;font-weight:800;color:#fff;display:grid;place-items:center;
+}
+.crane-btns{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.crane-load{
+  padding:14px 12px;border-radius:18px;text-align:center;color:#fff;font-family:var(--font-display);
+  display:flex;flex-direction:column;align-items:center;gap:4px;transition:.16s;
+}
+.crane-load:hover{transform:translateY(-2px);filter:brightness(1.06)}
+.load-real{background:linear-gradient(135deg, #138DA1, var(--navy));box-shadow:0 8px 18px rgba(12,59,89,.22)}
+.load-meta{background:linear-gradient(135deg, #E87D3E, var(--buoy));box-shadow:0 8px 18px rgba(232,86,63,.24)}
+
+/* ==================== AŞAMA 3: 3D VAPUR & KAPTAN DÜMENİ (-yor) ==================== */
+.helm-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:22px;align-items:start}
+.three-ferry-box{
+  position:relative;border-radius:24px;overflow:hidden;border:2px solid var(--line);
+  background:linear-gradient(180deg, #BBEAF8 0%, #E7F9FD 55%, #1CA3BA 100%);
+  box-shadow:var(--shadow-soft);
+}
+#three-ferry{width:100%;height:340px;display:block;cursor:grab}
+#three-ferry:active{cursor:grabbing}
+.horn-btn{
+  position:absolute;top:12px;right:12px;padding:7px 14px;border-radius:999px;
+  background:#fff;border:1.5px solid var(--teak);color:var(--navy);font-weight:700;font-size:12.5px;
+  box-shadow:0 4px 12px rgba(12,59,89,.15);
+}
+.helm-console{
+  background:var(--sand);border:2px solid #EAD6B2;border-radius:24px;padding:20px;
+  display:flex;flex-direction:column;align-items:center;gap:14px;
+}
+.logbook-box{
+  width:100%;background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:14px 16px;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+}
+.wheel-wrap{
+  position:relative;width:210px;height:210px;display:grid;place-items:center;
+}
+.wheel-pointer{
+  position:absolute;top:-6px;left:50%;transform:translateX(-50%);z-index:5;
+  width:0;height:0;border-left:11px solid transparent;border-right:11px solid transparent;
+  border-top:18px solid var(--buoy);filter:drop-shadow(0 2px 3px rgba(0,0,0,.2));
+}
+.helm-svg{
+  width:190px;height:190px;transition:transform .42s cubic-bezier(.3,1.4,.4,1);
+  filter:drop-shadow(0 8px 16px rgba(12,59,89,.18));
+}
+.helm-readout{
+  background:#fff;border:2px solid var(--aqua);border-radius:16px;padding:10px 22px;
+  font-family:var(--font-display);font-size:24px;font-weight:900;color:var(--navy);
+  min-width:190px;text-align:center;box-shadow:0 6px 14px rgba(21,165,184,.16);
+}
+.helm-controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center}
+
+/* ==================== AŞAMA 4: MARTIYA SİMİT ATMA (SESTEŞ SÖZCÜKLER) ==================== */
+.gull-arena{
+  position:relative;border-radius:26px;overflow:hidden;border:2px solid var(--line);
+  background:linear-gradient(180deg, #C7EEFA 0%, #EAF9FE 62%, #1CA3BA 62%, #0E587A 100%);
+  padding:20px;min-height:390px;display:flex;flex-direction:column;justify-content:space-between;gap:16px;
+}
+.gull-photo-pill{
+  display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.92);
+  border:1.5px solid var(--line);border-radius:18px;padding:10px 14px;max-width:680px;margin:0 auto;width:100%;
+}
+.gull-thumb{
+  width:64px;height:64px;border-radius:14px;overflow:hidden;flex-shrink:0;border:2px solid var(--aqua);background:#15A5B8;
+}
+.gull-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.gull-targets{
+  display:grid;grid-template-columns:1fr 1fr;gap:18px;max-width:780px;margin:0 auto;width:100%;
+}
+.gull-btn{
+  background:rgba(255,255,255,.95);border:2.5px solid #fff;border-radius:24px;padding:18px 16px;
+  box-shadow:0 12px 26px rgba(12,59,89,.16);
+  display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;
+  transition:transform .2s, border-color .2s;animation:gullHover 2.8s ease-in-out infinite alternate;
+}
+.gull-btn:nth-child(2){animation-delay:-1.4s}
+@keyframes gullHover{from{transform:translateY(0)}to{transform:translateY(-9px)}}
+.gull-btn:hover{border-color:var(--buoy);transform:scale(1.03)}
+.gull-btn.caught{border-color:var(--mint);background:var(--mint-soft)}
+.simit-launcher{
+  display:flex;align-items:center;justify-content:center;gap:12px;color:#fff;font-weight:700;
+}
+.flying-simit{
+  position:fixed;font-size:38px;z-index:220;pointer-events:none;
+  transition:transform .65s cubic-bezier(.2,.9,.3,1), opacity .65s;
+}
+
+/* ==================== AŞAMA 5: KAPTAN ANONS MİKSERİ (NEZAKET KALIPLARI) ==================== */
+.pa-layout{display:grid;grid-template-columns:.82fr 1.18fr;gap:22px;align-items:start}
+.coast-photo-card{
+  border-radius:22px;overflow:hidden;border:2px solid var(--line);background:#fff;box-shadow:var(--shadow-soft);
+}
+.coast-photo-card img{width:100%;height:220px;object-fit:cover;display:block}
+.pa-mixer{
+  background:linear-gradient(160deg, #F4FBFD, #FFF9ED);border:2px solid var(--line);
+  border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:14px;
+}
+.pa-slots{display:flex;flex-direction:column;gap:10px}
+.pa-slot{
+  min-height:58px;border-radius:16px;padding:10px 14px;
+  border:2px dashed var(--aqua);background:rgba(255,255,255,.75);
+  display:flex;align-items:center;gap:10px;font-size:15px;font-weight:700;color:var(--muted);
+  transition:.2s;
+}
+.pa-slot.filled{border-style:solid;border-color:var(--navy);background:#fff;color:var(--navy)}
+.pa-bank{display:flex;flex-direction:column;gap:9px}
+.tape-btn{
+  padding:12px 15px;border-radius:14px;text-align:left;
+  background:#fff;border:2px solid var(--line);color:var(--navy);
+  font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:10px;
+  box-shadow:0 4px 12px rgba(12,59,89,.06);transition:.16s;
+}
+.tape-btn:hover{border-color:var(--buoy);transform:translateX(4px)}
+.tape-btn.used{opacity:.38;pointer-events:none}
+
+/* ==================== FİNAL & SERTİFİKA ==================== */
+.final-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:24px;align-items:center}
+.cert-wrap{
+  background:linear-gradient(135deg, var(--aqua), var(--navy));padding:12px;border-radius:24px;box-shadow:var(--shadow);
+}
+#certCanvas{width:100%;height:auto;border-radius:14px;display:block}
+.cert-input{
+  width:100%;padding:14px 18px;border-radius:999px;font-size:18px;font-weight:700;
+  border:2px solid var(--aqua);background:#fff;color:var(--navy);
+}
+.return-dock{
+  margin-top:16px;padding:16px 20px;border-radius:20px;
+  background:var(--foam);border:1.5px solid var(--aqua);
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+}
+
+/* Konfeti */
+#confetti-layer{position:fixed;inset:0;pointer-events:none;z-index:210;overflow:hidden}
+.cf-drop{position:absolute;top:-18px;width:11px;height:16px;border-radius:4px;animation:cfFall var(--d) linear forwards}
+@keyframes cfFall{to{transform:translate(var(--x),108vh) rotate(var(--r));opacity:.85}}
+
+@media(max-width:920px){
+  .deck-header{padding:10px 14px 10px 92px}
+  .fixed-logo{height:38px}
+  .postcard-hero,.route-grid,.port-grid,.helm-grid,.pa-layout,.final-grid{grid-template-columns:1fr}
+}
+@media(max-width:560px){
+  .buoy-rail{display:none}
+  .gull-targets,.crane-btns{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+
+<div class="sun-glow" aria-hidden="true"></div>
+<canvas id="sea-bg-canvas" aria-hidden="true"></canvas>
+<div class="gull-sky" aria-hidden="true">
+  <span class="sky-gull" style="top:12%;animation-duration:22s">🕊️</span>
+  <span class="sky-gull" style="top:26%;animation-duration:28s;animation-delay:-9s">🕊️</span>
+</div>
+<div id="confetti-layer" aria-hidden="true"></div>
+
+<!-- Sabit Sol Üst Logo -->
+<div class="fixed-logo-wrap">
+  <img src="orjinal.svg" alt="Ülkem Yanımda Logo" class="fixed-logo" onerror="this.style.display='none'">
+</div>
+
+<!-- Üst Can Simidi İskele Çubuğu -->
+<header class="deck-header">
+  <div class="buoy-rail" id="buoyRail" aria-label="Denizcilik Etapları">
+    <span class="buoy-node" data-n="1"><i class="buoy-ring"></i>1. Rota Bileti</span>
+    <span class="buoy-node" data-n="2"><i class="buoy-ring"></i>2. Denge Gemisi</span>
+    <span class="buoy-node" data-n="3"><i class="buoy-ring"></i>3. 3D Dümen</span>
+    <span class="buoy-node" data-n="4"><i class="buoy-ring"></i>4. Martı & Simit</span>
+    <span class="buoy-node" data-n="5"><i class="buoy-ring"></i>5. Kaptan Anonsu</span>
+  </div>
+  <div class="deck-tools">
+    <button class="deck-chip" id="muteBtn" aria-label="Sesi Aç veya Kapat">🔊 Ses Açık</button>
+    <button class="deck-chip" id="homeBtn">⛴️ İskele</button>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- ==================== GİRİŞ EKRANI ==================== -->
+  <section class="screen active" id="sc-intro">
+    <div class="postcard-hero">
+      <div class="hero-copy">
+        <span class="ticket-stamp">⛴️ Ülkem Yanımda · İstanbul Denizcilik Kartpostalı</span>
+        <h1 class="wave-title">Boğaz, Haliç ve Denizcilik Kültürü</h1>
+        <div class="hero-text-row">
+          <button class="voice-btn" data-audio="giris_merhaba" data-text="Vapura hoş geldin genç kaptan! Karadeniz ile Marmara'yı bağlayan Boğaziçi ve doğal bir liman olan Haliç kentin ticari can damarıdır. Uluslararası deniz lojistiği, yolcu vapurları ve kıyı yaşamı, metropolün denizle kurduğu asırlık, stratejik ve kopmaz bağı temsil eder. Beş denizcilik durağında bilet kesecek, kargo gemisi dengeleyecek, üç boyutlu vapur dümeni çevirecek ve martılara simit atacaksın!" aria-label="Giriş metnini dinle">🔊</button>
+          <p>
+            Karadeniz ile Marmara’yı bağlayan <strong>Boğaziçi</strong> ve doğal bir liman olan <strong>Haliç</strong> kentin ticari can damarıdır. Uluslararası deniz lojistiği, yolcu vapurları ve kıyı yaşamı, metropolün denizle kurduğu asırlık, stratejik ve kopmaz bağı temsil eder.
+          </p>
+        </div>
+        <div class="route-preview-pills">
+          <span class="rp-pill">🎫 İskele Bileti & Hâl Ekleri</span>
+          <span class="rp-pill">🚢 Yük Gemisi & Gerçek/Mecaz</span>
+          <span class="rp-pill">☸️ 3D Vapur Dümeni & -yor</span>
+          <span class="rp-pill">🥨 Martı Simidi & Sesteşler</span>
+          <span class="rp-pill">🎙️ Anons Mikseri & Nezaket</span>
+        </div>
+        <button class="btn-ferry" id="startBtn">⚓ Vapura Bin & Yola Çık</button>
+      </div>
+
+      <div class="porthole-grid">
+        <div class="porthole">
+          <div class="porthole-inner">
+            <img src="gorseller/5/bogazici.jpg" alt="İstanbul Boğaziçi" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+            <div class="sea-fb" style="display:none"><svg viewBox="0 0 80 80" fill="none"><path d="M8 52 Q24 44 40 52 T72 52" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M16 42 H64 M26 24 V42 M54 24 V42 M16 42 Q40 20 64 42" stroke="#FFE08A" stroke-width="3"/></svg><b>Boğaziçi</b></div>
+          </div>
+          <span class="porthole-cap">Boğaziçi</span>
+        </div>
+        <div class="porthole">
+          <div class="porthole-inner">
+            <img src="gorseller/5/halic.jpg" alt="Doğal Liman Haliç" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+            <div class="sea-fb" style="display:none;background:linear-gradient(155deg,#169B78,#0C3B59)"><svg viewBox="0 0 80 80" fill="none"><path d="M14 54 Q40 26 66 54" stroke="#FFF1D6" stroke-width="6" fill="none"/><circle cx="40" cy="30" r="10" fill="#F5CE7E"/></svg><b>Haliç</b></div>
+          </div>
+          <span class="porthole-cap">Doğal Liman Haliç</span>
+        </div>
+        <div class="porthole">
+          <div class="porthole-inner">
+            <img src="gorseller/5/vapur.jpg" alt="Şehir Hatları Vapuru" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+            <div class="sea-fb" style="display:none;background:linear-gradient(155deg,#E8563F,#D8933B)"><svg viewBox="0 0 80 80" fill="none"><path d="M14 48 H66 L60 60 H20 Z" fill="#fff"/><rect x="26" y="34" width="28" height="14" rx="3" fill="#0C3B59"/><rect x="37" y="20" width="8" height="14" fill="#FFE08A"/></svg><b>Vapur</b></div>
+          </div>
+          <span class="porthole-cap">Yolcu Vapurları</span>
+        </div>
+        <div class="porthole">
+          <div class="porthole-inner">
+            <img src="gorseller/5/liman.jpg" alt="Deniz Lojistiği ve Liman" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+            <div class="sea-fb" style="display:none;background:linear-gradient(155deg,#255B7A,#15A5B8)"><svg viewBox="0 0 80 80" fill="none"><rect x="18" y="34" width="18" height="14" fill="#E8563F"/><rect x="38" y="34" width="20" height="14" fill="#F5CE7E"/><path d="M10 52 H70 L64 64 H16 Z" fill="#0C3B59"/></svg><b>Liman</b></div>
+          </div>
+          <span class="porthole-cap">Deniz Lojistiği</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Öğrenci Onurlandırma Bannerı -->
+    <a class="ferry-banner" href="https://drive.google.com/file/d/1x7ARuAm5lhgrqS-1eEDf_MG0H3BBsVNm/view?usp=drive_link" target="_blank" rel="noopener noreferrer">
+      <span class="fb-tag">⭐ ÖĞRENCİ ÇALIŞMASI</span>
+      <span>Lara - Arda Canayaz'ın çalışmasının tamamına ulaşmak için tıklayınız.</span>
+      <span aria-hidden="true">↗</span>
+    </a>
+  </section>
+
+  <!-- ==================== AŞAMA 1: İSKELE ROTA & BİLET DELGEÇİ (-dan/-den, -a/-e) ==================== -->
+  <section class="screen" id="sc-1">
+    <div class="deck-card">
+      <div class="deck-head">
+        <div>
+          <span class="ticket-stamp">ETAP 1 / 5 · BOĞAZ ROTA HARİTASI & AYRILMA / YÖNELME HÂL EKLERİ</span>
+          <h2>Vapur Rotasını Çiz, Yolcu Biletini Delgeçle Onayla!</h2>
+          <div class="captain-note">
+            <button class="voice-btn" data-audio="a1_yonerge" data-text="Birinci etap! Soldaki güneşli Boğaz haritasında üç vapur seferi yapacağız. Önce haritadaki kalkış iskelesine, sonra varış iskelesine dokunup vapuru yüzdür. Ardından sağdaki yolcu biletindeki boşluğa doğru ayrılma veya yönelme ekini delgeçle bas!" aria-label="Yönergeyi dinle">🔊</button>
+            <span>1) Haritada önce <strong>kalkış</strong>, sonra <strong>varış</strong> iskelesine dokun ve vapuru yüzdür! 2) Vapur yanaşınca biletteki boşluğa doğru <strong>hâl ekini (-dan / -den / -a / -e)</strong> delgeçle bas!</span>
+          </div>
+        </div>
+        <span class="fd" id="voyageNum" style="font-size:18px;color:var(--buoy);font-weight:800">Sefer: 1 / 3</span>
+      </div>
+
+      <div class="route-grid">
+        <div>
+          <div class="waterway-wrap">
+            <canvas id="waterwayCanvas" width="640" height="480" aria-label="Boğaziçi ve Haliç interaktif vapur haritası"></canvas>
+          </div>
+          <p style="font-size:13px;color:var(--muted);margin-top:8px">
+            🧭 İpucu: Boğaziçi, kuzeydeki <strong>Karadeniz</strong> ile güneydeki <strong>Marmara Denizi</strong>'ni birbirine bağlar; <strong>Haliç</strong> ise doğal bir limandır.
+          </p>
+        </div>
+
+        <div class="ticket-office">
+          <div class="vintage-ticket">
+            <div class="ticket-photo" id="ticketPhoto"></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+              <strong class="fd" id="voyageTitle" style="font-size:18px;color:var(--navy)"></strong>
+              <button class="voice-btn sm" id="voyageTts" aria-label="Sefer biletini dinle">🔊</button>
+            </div>
+            <p id="voyageRouteHint" style="font-size:14px;color:var(--muted);margin:6px 0 10px"></p>
+            <p id="voyageSentence" style="font-family:var(--font-display);font-size:18px;color:var(--navy);line-height:1.5;background:#fff;padding:10px 12px;border-radius:12px;border:1px solid var(--line)"></p>
+
+            <div class="punch-row" id="punchRow"></div>
+          </div>
+          <div class="msg-bar" id="fb1"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== AŞAMA 2: VİDEO & LİMAN KONTEYNER DENGE GEMİSİ (GERÇEK / MECAZ) ==================== -->
+  <section class="screen" id="sc-2">
+    <div class="deck-card">
+      <div class="deck-head">
+        <div>
+          <span class="ticket-stamp">ETAP 2 / 5 · LİMAN SİNEMASI & GERÇEK – MECAZ ANLAM DENGE GEMİSİ</span>
+          <h2>Konteynerleri Doğru Güverteye Yükle, Gemiyi Dengede Tut!</h2>
+          <div class="captain-note">
+            <button class="voice-btn" data-audio="a2_yonerge" data-text="İkinci etap! Sol ekrandan Boğaz ve deniz lojistiği özetini izle. Sağdaki uluslararası kargo gemisine altı konteyner yükleyeceğiz. Cümledeki altı çizili sözcük ilk aklımıza gelen gerçek anlamındaysa sol güverteye, benzetme yoluyla kazandığı mecaz anlamındaysa sağ güverteye yükle!" aria-label="Yönergeyi dinle">🔊</button>
+            <span>Her konteynerdeki altı çizili sözcük <strong>Gerçek Anlam</strong> (somut) ise sol güverteye, <strong>Mecaz Anlam</strong> (soyut/benzetme) ise sağ güverteye yükle — gemi tam dengede kalsın!</span>
+          </div>
+        </div>
+        <span class="fd" id="crateCount" style="font-size:18px;color:var(--navy);font-weight:800">Yüklenen: 0 / 6</span>
+      </div>
+
+      <div class="port-grid">
+        <div class="deck-cinema">
+          <div class="dc-video">
+            <video id="seaVideo" controls playsinline preload="metadata">
+              <source src="videolar/5/bogaz-denizcilik.mp4" type="video/mp4">
+            </video>
+            <div class="dc-fallback" id="dcFallback">
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <span class="fd" style="font-size:13px;color:var(--buoy);font-weight:800">🎬 BOĞAZ DENİZCİLİK SEYİR DEFTERİ</span>
+                <button class="voice-btn sm" id="dcTts" aria-label="Seyir notunu dinle">🔊</button>
+              </div>
+              <div id="dcBody" style="background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:14px;margin:auto 0"></div>
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <button class="btn-outline" id="dcPrev" style="padding:5px 12px;font-size:12.5px">◀ Önceki</button>
+                <span id="dcNum" style="font-size:13px;font-weight:700">1 / 3</span>
+                <button class="btn-aqua" id="dcNext" style="padding:5px 14px;font-size:12.5px">Sonraki ▶</button>
+              </div>
+            </div>
+          </div>
+          <div style="padding:12px 15px;background:#fff;font-size:13.5px;color:var(--muted);border-top:1.5px solid var(--line)">
+            📘 <strong>Örnek:</strong> "Haliç kentin <em>can damarıdır</em>" (Mecaz — hayati önem taşır) · "Dalgalar <em>derin</em> sulara ulaştı" (Gerçek — suyun derinliği).
+          </div>
+        </div>
+
+        <div class="ship-deck-arena">
+          <div class="crate-card" id="crateCard"></div>
+
+          <div class="balance-ship-stage">
+            <div class="cargo-hull" id="cargoHull">
+              <div class="hull-crates">
+                <div class="crate-stack" id="stackReal"></div>
+                <div class="crate-stack" id="stackMeta"></div>
+              </div>
+              <div class="hull-body"></div>
+            </div>
+          </div>
+
+          <div class="crane-btns">
+            <button class="crane-load load-real" id="btnLoadReal">
+              <span style="font-size:22px">⚓</span>
+              <strong>SOL GÜVERTE: GERÇEK ANLAM</strong>
+              <small style="opacity:.9">Sözcüğün ilk, somut anlamı</small>
+            </button>
+            <button class="crane-load load-meta" id="btnLoadMeta">
+              <span style="font-size:22px">✨</span>
+              <strong>SAĞ GÜVERTE: MECAZ ANLAM</strong>
+              <small style="opacity:.9">Benzetme, yeni/soyut anlam</small>
+            </button>
+          </div>
+
+          <div class="msg-bar" id="fb2"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== AŞAMA 3: 3D VAPUR & KAPTAN DÜMENİ (-yor ÜNLÜ DARALMASI) ==================== -->
+  <section class="screen" id="sc-3">
+    <div class="deck-card">
+      <div class="deck-head">
+        <div>
+          <span class="ticket-stamp">ETAP 3 / 5 · 3D ŞEHİR HATLARI VAPURU & ŞİMDİKİ ZAMAN (-yor)</span>
+          <h2>Kaptan Dümenini Çevir, Doğru "-yor" Fiiline Hizala!</h2>
+          <div class="captain-note">
+            <button class="voice-btn" data-audio="a3_yonerge" data-text="Üçüncü etap! Sol taraftaki üç boyutlu Şehir Hatları vapurunu incele ve istersen düdüğüne bas! Sağdaki ahşap kaptan dümenini sola veya sağa çevirerek cümledeki fiilin şimdiki zaman ekli doğru yazımını ibreye hizala ve İleri Yol Ver düğmesine bas!" aria-label="Yönergeyi dinle">🔊</button>
+            <span>Türkçede <strong>a, e</strong> ile biten fiillere <strong>-yor</strong> gelince ünlü harf daralır (<em>izle → izliyor, bağla → bağlıyor</em>). <strong>Dümeni çevirip</strong> doğru yazımı kırmızı ibreye getir ve yola devam et!</span>
+          </div>
+        </div>
+        <span class="fd" id="helmCount" style="font-size:18px;color:var(--buoy);font-weight:800">Rota: 1 / 4</span>
+      </div>
+
+      <div class="helm-grid">
+        <div class="three-ferry-box">
+          <canvas id="three-ferry" aria-label="3D İstanbul Şehir Hatları Vapuru"></canvas>
+          <button class="horn-btn" id="ferryHornBtn">📯 Vapur Düdüğü Çal!</button>
+          <div style="position:absolute;bottom:10px;left:10px;right:10px;text-align:center;font-size:12.5px;font-weight:700;background:rgba(255,255,255,.85);padding:5px 12px;border-radius:999px;pointer-events:none;color:var(--navy)">
+            ✋ 3D Boğaz Vapurunu Döndürmek İçin Sürükle
+          </div>
+        </div>
+
+        <div class="helm-console">
+          <div class="logbook-box">
+            <div>
+              <small style="color:var(--aqua);font-weight:700;display:block" id="helmRootHint"></small>
+              <p id="helmSentence" style="font-family:var(--font-display);font-size:18px;color:var(--navy);margin-top:3px"></p>
+            </div>
+            <button class="voice-btn sm" id="helmTts" aria-label="Seyir cümlesini dinle">🔊</button>
+          </div>
+
+          <div class="wheel-wrap">
+            <div class="wheel-pointer" aria-hidden="true"></div>
+            <svg class="helm-svg" id="helmSvg" viewBox="0 0 200 200" aria-hidden="true">
+              <g stroke="#8A5212" stroke-width="11" stroke-linecap="round">
+                <line x1="100" y1="12" x2="100" y2="188"/>
+                <line x1="12" y1="100" x2="188" y2="100"/>
+                <line x1="36" y1="36" x2="164" y2="164"/>
+                <line x1="164" y1="36" x2="36" y2="164"/>
+              </g>
+              <circle cx="100" cy="100" r="62" fill="none" stroke="#D8933B" stroke-width="18"/>
+              <circle cx="100" cy="100" r="62" fill="none" stroke="#F5CE7E" stroke-width="4" stroke-dasharray="10 10"/>
+              <circle cx="100" cy="100" r="24" fill="#0C3B59" stroke="#F5CE7E" stroke-width="5"/>
+              <circle cx="100" cy="100" r="8" fill="#E8563F"/>
+            </svg>
+          </div>
+
+          <div class="helm-readout" id="helmReadout">---</div>
+
+          <div class="helm-controls">
+            <button class="btn-outline" id="turnLeftBtn">⟲ Sola Çevir</button>
+            <button class="btn-ferry" id="lockHelmBtn" style="padding:11px 22px;font-size:16px">⚓ İleri Yol Ver!</button>
+            <button class="btn-outline" id="turnRightBtn">Sağa Çevir ⟳</button>
+          </div>
+
+          <div class="msg-bar" id="fb3" style="width:100%"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== AŞAMA 4: MARTIYA SİMİT ATMA (SESTEŞ / EŞ SESLİ SÖZCÜKLER) ==================== -->
+  <section class="screen" id="sc-4">
+    <div class="deck-card">
+      <div class="deck-head">
+        <div>
+          <span class="ticket-stamp">ETAP 4 / 5 · BOĞAZ MARTILARI & SESTEŞ (EŞ SESLİ) SÖZCÜKLER</span>
+          <h2>Doğru Anlamı Taşıyan Martıya Sıcak Simit At!</h2>
+          <div class="captain-note">
+            <button class="voice-btn" data-audio="a4_yonerge" data-text="Dördüncü etap! Vapurun peşinden uçan martılar aynı yazılan ama farklı anlamlara gelen sesteş sözcükler taşıyor. Yukarıdaki cümleyi dinle, altı çizili sesteş sözcüğün bu cümledeki doğru anlamını taşıyan martıya dokunup simit fırlat!" aria-label="Yönergeyi dinle">🔊</button>
+            <span>Yazılışı aynı, anlamı farklı sözcüklere <strong>sesteş (eş sesli)</strong> denir. Cümledeki altı çizili sözcüğün <strong>bu cümledeki anlamını</strong> taşıyan martıya dokunup simit at!</span>
+          </div>
+        </div>
+        <span class="fd" id="gullCount" style="font-size:18px;color:var(--navy);font-weight:800">Simit: 1 / 4</span>
+      </div>
+
+      <div class="gull-arena">
+        <div class="gull-photo-pill">
+          <div class="gull-thumb">
+            <img src="gorseller/5/martilar.jpg" alt="Boğazda Vapur ve Martılar" onerror="this.style.display='none';this.parentElement.innerHTML='<div style=\\'display:grid;place-items:center;height:100%;font-size:30px\\'>🕊️</div>'">
+          </div>
+          <div style="flex:1">
+            <small id="gullWordTag" style="color:var(--buoy);font-weight:800;letter-spacing:.06em;text-transform:uppercase"></small>
+            <p id="gullSentence" style="font-family:var(--font-display);font-size:19px;color:var(--navy);margin-top:2px"></p>
+          </div>
+          <button class="voice-btn sm" id="gullTts" aria-label="Martı cümlesini dinle">🔊</button>
+        </div>
+
+        <div class="gull-targets" id="gullTargets"></div>
+
+        <div class="simit-launcher">
+          <span id="simitOrigin" style="font-size:34px">🥨</span>
+          <span>Doğru martıya dokununca çıtır vapur simidi havada süzülecek!</span>
+        </div>
+      </div>
+
+      <div class="msg-bar" id="fb4"></div>
+    </div>
+  </section>
+
+  <!-- ==================== AŞAMA 5: KAPTAN ANONS MİKSERİ (NEZAKET VE İLETİŞİM) ==================== -->
+  <section class="screen" id="sc-5">
+    <div class="deck-card">
+      <div class="deck-head">
+        <div>
+          <span class="ticket-stamp">ETAP 5 / 5 · KAPTAN KÖŞKÜ ANONS MİKSERİ & NEZAKET İFADELERİ</span>
+          <h2>Vapur Anonsunu Sırala ve Boğaz’a Yayınla!</h2>
+          <div class="captain-note">
+            <button class="voice-btn" data-audio="a5_yonerge" data-text="Final etabı! Vapurumuz iskeleye yaklaşıyor. Kaptan mikrofonundan yolculara nazik ve düzenli bir anons yapacağız. Aşağıdaki üç karışık ses bandına doğru sırayla — önce selamlama, sonra bilgilendirme, en son iyi dilek — dokunarak anonsu sıraya diz ve Yayına Ver düğmesine bas!" aria-label="Yönergeyi dinle">🔊</button>
+            <span>Nazik ve anlaşılır bir anonsun 3 adımı vardır: <strong>1) Selamlama → 2) Bilgilendirme / Rica → 3) İyi Dilek</strong>. Karışık bantlara doğru sırayla dokunup <strong>Mikrofondan Yayınla!</strong></span>
+          </div>
+        </div>
+        <span class="fd" id="paCount" style="font-size:18px;color:var(--buoy);font-weight:800">Anons: 1 / 2</span>
+      </div>
+
+      <div class="pa-layout">
+        <div class="coast-photo-card">
+          <img src="gorseller/5/kiyi-yasami.jpg" alt="İstanbul Kıyı Yaşamı ve Vapur İskelesi" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="sea-fb" style="display:none;height:220px"><span style="font-size:48px">🎙️</span><strong>Kaptan Köşkü Mikrofonu</strong><small>Boğaz kıyı yaşamı ve yolcu kültürü</small></div>
+          <div style="padding:14px;display:flex;justify-content:space-between;align-items:center;gap:10px">
+            <span style="font-size:13.5px;color:var(--navy);font-weight:700">🌊 İskelede saygılı ve açık Türkçe iletişim!</span>
+            <button class="voice-btn sm" id="paHintTts" data-audio="a5_kural" data-text="Unutma! Önce değerli yolcularımız diyerek selamla, sonra bilgi veya rica cümlesini söyle, en son iyi yolculuklar diyerek bitir." aria-label="Kuralı dinle">🔊</button>
+          </div>
+        </div>
+
+        <div class="pa-mixer">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <strong class="fd" style="font-size:17px;color:var(--navy)">🎛️ Anons Sırası (1 → 2 → 3)</strong>
+            <button class="btn-outline" id="clearPaBtn" style="padding:5px 12px;font-size:12.5px">↺ Temizle</button>
+          </div>
+
+          <div class="pa-slots" id="paSlots"></div>
+
+          <strong style="font-size:13px;color:var(--muted)">📼 Karışık Anons Bantları (Dokunarak sıraya ekle):</strong>
+          <div class="pa-bank" id="paBank"></div>
+
+          <button class="btn-ferry" id="broadcastBtn" style="width:100%">🎙️ Vapur Hoparlöründen Yayınla!</button>
+          <div class="msg-bar" id="fb5"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== FİNAL & SERTİFİKA ==================== -->
+  <section class="screen" id="sc-final">
+    <div class="deck-card">
+      <div style="text-align:center;margin-bottom:22px">
+        <span class="ticket-stamp" style="background:var(--mint-soft);color:var(--mint);border-color:var(--mint)">🏆 TÜM SEFERLER BAŞARIYLA TAMAMLANDI!</span>
+        <h2 class="wave-title" style="font-size:clamp(30px,4.2vw,44px);margin:10px 0">Boğaz’ın Fahri Kaptanı Oldun!</h2>
+        <div style="display:inline-flex;align-items:center;gap:10px;max-width:720px">
+          <button class="voice-btn" data-audio="final_tebrik" data-text="Tebrikler Fahri Kaptan! Boğaziçi, Haliç, yolcu vapurları ve deniz lojistiğini keşfettin; yönelme ve ayrılma ekleri, gerçek ve mecaz anlam, şimdiki zaman ünlü daralması, sesteş sözcükler ve nazik anons kalıplarıyla tüm seferleri başarıyla tamamladın! Adını yazıp kaptanlık sertifikanı indirebilirsin." aria-label="Tebriği dinle">🔊</button>
+          <p style="color:#2C4D63;font-size:15.5px">İstanbul’un denizle kurduğu asırlık bağı beş eşsiz güverte görevinde keşfettin. Adını yaz ve kaptanlık sertifikanı indir!</p>
+        </div>
+      </div>
+
+      <div class="final-grid">
+        <div class="cert-wrap">
+          <canvas id="certCanvas" width="900" height="620" aria-label="Boğaz Kaptanlık Başarı Sertifikası"></canvas>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:13px">
+          <label for="certNameInput" class="fd" style="font-size:16px;color:var(--navy)">✍️ Sertifikada Görünecek Adın Soyadın:</label>
+          <input type="text" id="certNameInput" class="cert-input" maxlength="32" placeholder="Adını buraya yaz..." autocomplete="off">
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button class="btn-ferry" id="dlCertBtn" style="padding:12px 24px;font-size:16px">📥 Sertifikayı JPG İndir</button>
+            <button class="btn-outline" id="replayBtn">🔄 Yeniden Yola Çık</button>
+          </div>
+          <p id="certMsg" style="font-size:13.5px;font-weight:700;color:var(--mint);min-height:20px"></p>
+
+          <div class="return-dock">
+            <div>
+              <strong class="fd" style="display:block;font-size:16px;color:var(--navy)">İstanbul Keşfine Devam Et!</strong>
+              <small style="color:var(--muted)">Haritaya dönerek yeni bir İstanbul etkinliği seçebilirsin.</small>
+            </div>
+            <a class="btn-aqua" href="https://memleketim.github.io/34/index.html">🗺️ Haritaya Dön</a>
+          </div>
+        </div>
+      </div>
+
+      <a class="ferry-banner" href="https://drive.google.com/file/d/1x7ARuAm5lhgrqS-1eEDf_MG0H3BBsVNm/view?usp=drive_link" target="_blank" rel="noopener noreferrer">
+        <span class="fb-tag">⭐ ÖĞRENCİ ÇALIŞMASI</span>
+        <span>Lara - Arda Canayaz'ın çalışmasının tamamına ulaşmak için tıklayınız.</span>
+        <span aria-hidden="true">↗</span>
+      </a>
+    </div>
+  </section>
+
+</main>
+
+<script>
+(() => {
+'use strict';
+
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i = a.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+/* =========================================================
+   1. HİBRİT SES MOTORU (MP3 -> AI TTS YEDEK + DENİZCİ SFX)
+   ========================================================= */
+let muted = false, curAudio = null, activeBtn = null, trVoice = null, ac = null;
+
+function initVoices(){
+  try{
+    const vs = window.speechSynthesis ? speechSynthesis.getVoices() : [];
+    trVoice = vs.find(v => /^tr/i.test(v.lang)) || null;
+  }catch(e){}
+}
+if('speechSynthesis' in window){ initVoices(); speechSynthesis.onvoiceschanged = initVoices; }
+
+function getAC(){
+  try{
+    if(!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+    if(ac.state === 'suspended') ac.resume();
+  }catch(e){}
+  return ac;
+}
+function playTone(f, d, dur, type='sine', vol=0.12){
+  if(muted) return;
+  const ctx = getAC(); if(!ctx) return;
+  try{
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type; o.frequency.value = f;
+    o.connect(g); g.connect(ctx.destination);
+    const t = ctx.currentTime + d;
+    g.gain.setValueAtTime(0.001, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.start(t); o.stop(t + dur + 0.05);
+  }catch(e){}
+}
+const sfx = {
+  click(){ playTone(640, 0, .07, 'sine', .11); playTone(920, .035, .07, 'sine', .07); },
+  punch(){ playTone(260, 0, .06, 'square', .08); playTone(740, .04, .09, 'triangle', .1); },
+  horn(){
+    // Sıcak Şehir Hatları vapur düdüğü akoru
+    playTone(174.6, 0, .65, 'sawtooth', .06);
+    playTone(220.0, 0, .65, 'triangle', .09);
+    playTone(261.6, 0, .65, 'sine', .08);
+  },
+  paChime(){ [659, 523, 784].forEach((f,i)=>playTone(f, i*.14, .32, 'sine', .12)); },
+  ok(){ [523, 659, 784, 1046].forEach((f,i)=>playTone(f, i*.07, .24, 'triangle', .13)); },
+  err(){ playTone(280, 0, .14, 'triangle', .11); playTone(215, .1, .2, 'triangle', .09); },
+  fanfare(){ [523,659,784,1046,1318].forEach((f,i)=>playTone(f, i*.085, .42, 'triangle', .14)); }
+};
+
+function stopVoice(){
+  if(curAudio){ try{ curAudio.pause(); curAudio.currentTime = 0; }catch(e){} curAudio = null; }
+  try{ if('speechSynthesis' in window) speechSynthesis.cancel(); }catch(e){}
+  if(activeBtn){ activeBtn.classList.remove('speaking'); activeBtn = null; }
+}
+function speakAI(txt, btn){
+  if(muted || !txt) return;
+  try{
+    if('speechSynthesis' in window){
+      const u = new SpeechSynthesisUtterance(txt);
+      u.lang = 'tr-TR'; if(trVoice) u.voice = trVoice;
+      u.rate = 0.89; u.pitch = 1.05;
+      u.onend = u.onerror = () => { if(btn) btn.classList.remove('speaking'); };
+      if(btn){ btn.classList.add('speaking'); activeBtn = btn; }
+      speechSynthesis.speak(u);
+    }
+  }catch(e){ if(btn) btn.classList.remove('speaking'); }
+}
+function playVoice(key, txt, btn=null){
+  stopVoice();
+  if(muted) return;
+  getAC();
+  if(!key){ speakAI(txt, btn); return; }
+  try{
+    const a = new Audio(`sesler/5/${key}.mp3`);
+    curAudio = a;
+    if(btn){ btn.classList.add('speaking'); activeBtn = btn; }
+    let fbDone = false;
+    const fb = () => { if(fbDone) return; fbDone = true; curAudio = null; speakAI(txt, btn); };
+    a.onerror = fb;
+    a.onended = () => { if(btn) btn.classList.remove('speaking'); curAudio = null; };
+    const p = a.play();
+    if(p && p.catch) p.catch(fb);
+  }catch(e){ speakAI(txt, btn); }
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('.voice-btn');
+  if(!b) return;
+  e.stopPropagation();
+  playVoice(b.dataset.audio || '', b.dataset.text || '', b);
+});
+const muteBtn = document.getElementById('muteBtn');
+muteBtn.addEventListener('click', () => {
+  muted = !muted;
+  if(muted) stopVoice();
+  muteBtn.classList.toggle('muted', muted);
+  muteBtn.textContent = muted ? '🔇 Ses Kapalı' : '🔊 Ses Açık';
+});
+
+/* =========================================================
+   2. THREE.JS GÜNEŞLİ ARKA PLAN DALGALARI & 3D ŞEHİR HATLARI VAPURU
+   ========================================================= */
+function initSeaBg(){
+  if(!window.THREE) return;
+  try{
+    const canvas = document.getElementById('sea-bg-canvas');
+    const r = new THREE.WebGLRenderer({ canvas, alpha:true, antialias:true });
+    r.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    r.setSize(window.innerWidth, window.innerHeight);
+
+    const sc = new THREE.Scene();
+    const cam = new THREE.PerspectiveCamera(45, window.innerWidth/window.innerHeight, 0.1, 100);
+    cam.position.set(0, 2.2, 8);
+    cam.lookAt(0, -1, 0);
+
+    const geo = new THREE.PlaneGeometry(24, 9, 28, 12);
+    const mat = new THREE.MeshBasicMaterial({ color:0x15A5B8, wireframe:true, transparent:true, opacity:0.13 });
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.rotation.x = -Math.PI / 2.2;
+    mesh.position.y = -2.3;
+    sc.add(mesh);
+
+    window.addEventListener('resize', () => {
+      cam.aspect = window.innerWidth/window.innerHeight;
+      cam.updateProjectionMatrix();
+      r.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const posAttr = geo.attributes.position;
+    function loop(){
+      requestAnimationFrame(loop);
+      if(!reduce){
+        const t = Date.now()*0.0014;
+        for(let i=0; i<posAttr.count; i++){
+          const x = posAttr.getX(i), y = posAttr.getY(i);
+          posAttr.setZ(i, Math.sin(x*0.5 + t)*0.22 + Math.cos(y*0.6 + t)*0.16);
+        }
+        posAttr.needsUpdate = true;
+      }
+      r.render(sc, cam);
+    }
+    loop();
+  }catch(e){}
+}
+window.addEventListener('load', initSeaBg);
+
+let ferry3dReady = false, ferryGrp, ferryBoost = 0, puffs = [];
+function initThreeFerry(){
+  if(ferry3dReady || !window.THREE) return;
+  try{
+    const canvas = document.getElementById('three-ferry');
+    const w = canvas.parentElement.clientWidth || 440;
+    const h = 340;
+    const renderer = new THREE.WebGLRenderer({ canvas, alpha:true, antialias:true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(w, h);
+
+    const scene = new THREE.Scene();
+    const cam = new THREE.PerspectiveCamera(40, w/h, 0.1, 60);
+    cam.position.set(0, 2.5, 7.2);
+    cam.lookAt(0, 0.3, 0);
+
+    scene.add(new THREE.AmbientLight(0xffffff, 0.85));
+    const sun = new THREE.DirectionalLight(0xfff4d6, 1.15);
+    sun.position.set(5, 8, 5);
+    scene.add(sun);
+
+    // 3D Turkuaz Deniz Tabanı
+    const sea = new THREE.Mesh(
+      new THREE.CylinderGeometry(4.2, 4.4, 0.35, 36),
+      new THREE.MeshStandardMaterial({ color:0x15A5B8, roughness:0.35, metalness:0.15 })
+    );
+    sea.position.y = -0.75;
+    scene.add(sea);
+
+    // Klasik Beyaz-Sarı-Lacivert Şehir Hatları Vapuru
+    ferryGrp = new THREE.Group();
+    const whiteMat = new THREE.MeshStandardMaterial({ color:0xffffff, roughness:0.4 });
+    const navyMat = new THREE.MeshStandardMaterial({ color:0x0C3B59, roughness:0.45 });
+    const yellowMat = new THREE.MeshStandardMaterial({ color:0xF4BA3A, roughness:0.35 });
+    const redMat = new THREE.MeshStandardMaterial({ color:0xE8563F, roughness:0.4 });
+    const glassMat = new THREE.MeshStandardMaterial({ color:0x7BE0F5, roughness:0.2, metalness:0.3 });
+
+    // Gövde alt (lacivert) + üst (beyaz)
+    const hullBot = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.42, 1.25), navyMat);
+    hullBot.position.y = -0.32; ferryGrp.add(hullBot);
+
+    const hullMid = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.48, 1.32), whiteMat);
+    hullMid.position.y = 0.1; ferryGrp.add(hullMid);
+
+    // Burun ve kıç yuvarlatması
+    const bow = new THREE.Mesh(new THREE.CylinderGeometry(0.64, 0.56, 0.88, 16), whiteMat);
+    bow.position.set(1.85, -0.09, 0); ferryGrp.add(bow);
+    const stern = new THREE.Mesh(new THREE.CylinderGeometry(0.64, 0.56, 0.88, 16), whiteMat);
+    stern.position.set(-1.85, -0.09, 0); ferryGrp.add(stern);
+
+    // Üst Yolcu Salonu + Kaptan Köşkü
+    const deck2 = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.55, 1.08), whiteMat);
+    deck2.position.y = 0.62; ferryGrp.add(deck2);
+    const windows = new THREE.Mesh(new THREE.BoxGeometry(2.54, 0.24, 0.96), glassMat);
+    windows.position.y = 0.66; ferryGrp.add(windows);
+
+    const bridge = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.46, 0.9), whiteMat);
+    bridge.position.set(0.65, 1.12, 0); ferryGrp.add(bridge);
+
+    // İkonik Sarı Baca (Siyah şeritli)
+    const stack = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.23, 0.95, 18), yellowMat);
+    stack.position.set(-0.25, 1.35, 0); ferryGrp.add(stack);
+    const stackBand = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.21, 0.16, 18), navyMat);
+    stackBand.position.set(-0.25, 1.68, 0); ferryGrp.add(stackBand);
+
+    // Can Simitleri (Kırmızı)
+    [-0.7, 0.7].forEach(x => {
+      const lb = new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.045, 8, 16), redMat);
+      lb.position.set(x, 0.14, 0.68); ferryGrp.add(lb);
+    });
+
+    // Baca Dumanı Küreleri
+    for(let i=0;i<5;i++){
+      const puff = new THREE.Mesh(
+        new THREE.SphereGeometry(0.16, 10, 10),
+        new THREE.MeshBasicMaterial({ color:0xffffff, transparent:true, opacity:0.65 })
+      );
+      puff.position.set(-0.25 - i*0.24, 1.9 + i*0.22, 0);
+      puff.userData = { t: i * 0.2 };
+      ferryGrp.add(puff);
+      puffs.push(puff);
+    }
+
+    ferryGrp.rotation.y = -0.45;
+    scene.add(ferryGrp);
+
+    let drag = false, px = 0;
+    canvas.addEventListener('pointerdown', e => { drag = true; px = e.clientX; });
+    window.addEventListener('pointerup', () => drag = false);
+    window.addEventListener('pointermove', e => {
+      if(!drag) return;
+      ferryGrp.rotation.y += (e.clientX - px)*0.015;
+      px = e.clientX;
+    });
+
+    document.getElementById('ferryHornBtn').addEventListener('click', () => {
+      sfx.horn();
+      ferryBoost = 1;
+    });
+
+    function animFerry(){
+      requestAnimationFrame(animFerry);
+      const t = Date.now()*0.0022;
+      ferryGrp.position.y = Math.sin(t)*0.12 + ferryBoost*0.18;
+      ferryGrp.rotation.z = Math.sin(t*0.8)*0.04;
+      if(!drag) ferryGrp.rotation.y += 0.003 + ferryBoost*0.02;
+      ferryBoost = Math.max(0, ferryBoost - 0.018);
+
+      puffs.forEach(p => {
+        p.userData.t = (p.userData.t + 0.012 + ferryBoost*0.02) % 1;
+        const k = p.userData.t;
+        p.position.set(-0.25 - k*1.1, 1.88 + k*1.1, Math.sin(k*5)*0.08);
+        const s = 0.5 + k*1.1;
+        p.scale.set(s, s, s);
+        p.material.opacity = (1 - k) * 0.65;
+      });
+      renderer.render(scene, cam);
+    }
+    animFerry();
+    ferry3dReady = true;
+  }catch(e){}
+}
+
+/* =========================================================
+   3. GEZİNME, İLERLEME & KONFETİ
+   ========================================================= */
+const doneSteps = {1:false, 2:false, 3:false, 4:false, 5:false};
+let curStage = 0;
+
+function goScreen(id){
+  stopVoice();
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({ top:0, behavior:'smooth' });
+
+  const m = id.match(/sc-(\d)/);
+  curStage = m ? +m[1] : 0;
+  document.querySelectorAll('.buoy-node').forEach(n => {
+    const idx = +n.dataset.n;
+    n.classList.toggle('active', idx === curStage);
+    n.classList.toggle('done', !!doneSteps[idx]);
+  });
+
+  if(id === 'sc-1') initStage1();
+  if(id === 'sc-2') initStage2();
+  if(id === 'sc-3'){ initStage3(); setTimeout(initThreeFerry, 80); }
+  if(id === 'sc-4') initStage4();
+  if(id === 'sc-5') initStage5();
+  if(id === 'sc-final') initFinal();
+}
+
+function setMsg(id, type, html, audioKey='', txt=''){
+  const el = document.getElementById(id);
+  el.className = `msg-bar show ${type}`;
+  el.innerHTML = `<span>${html}</span>`;
+  if(txt) playVoice(audioKey, txt);
+}
+
+function launchConfetti(n=60){
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const layer = document.getElementById('confetti-layer');
+  const cols = ['#15A5B8','#E8563F','#F4BA3A','#169B78','#0C3B59','#FFF1D6'];
+  for(let i=0;i<n;i++){
+    const d = document.createElement('div');
+    d.className = 'cf-drop';
+    d.style.left = Math.random()*100 + 'vw';
+    d.style.background = cols[i % cols.length];
+    d.style.setProperty('--d', (1.7 + Math.random()*1.5) + 's');
+    d.style.setProperty('--x', (Math.random()*220 - 110) + 'px');
+    d.style.setProperty('--r', (Math.random()*720 - 360) + 'deg');
+    d.style.animationDelay = (Math.random()*0.35) + 's';
+    layer.appendChild(d);
+    setTimeout(() => d.remove(), 3600);
+  }
+}
+
+document.getElementById('startBtn').addEventListener('click', () => { sfx.horn(); goScreen('sc-1'); });
+document.getElementById('homeBtn').addEventListener('click', () => { sfx.click(); goScreen('sc-intro'); });
+
+/* =========================================================
+   4. AŞAMA 1 — İSKELE ROTA HARİTASI & BİLET DELGEÇİ
+   ========================================================= */
+const PIERS = [
+  { id:'karadeniz', name:'Karadeniz Girişi', x:425, y:75, icon:'🌊' },
+  { id:'besiktas', name:'Beşiktaş', x:350, y:215, icon:'⛴️' },
+  { id:'halic', name:'Haliç Limanı', x:195, y:245, icon:'⚓' },
+  { id:'uskudar', name:'Üsküdar', x:465, y:275, icon:'🕌' },
+  { id:'marmara', name:'Marmara Denizi', x:310, y:415, icon:'🚢' }
+];
+const VOYAGES = [
+  {
+    title:'Sefer 1: İki Kıyı Arası Yolculuk',
+    from:'besiktas', to:'uskudar', img:'gorseller/5/vapur.jpg',
+    routeHint:'Haritada önce BEŞİKTAŞ, sonra ÜSKÜDAR iskelesine dokun!',
+    stem:"Vapur Beşiktaş'tan kalkıp Üsküdar'", blankPos:'to',
+    correct:'a', tail:' yanaştı.',
+    opts:['a', 'e', 'dan', 'te'],
+    full:"Vapur Beşiktaş'tan kalkıp Üsküdar'a yanaştı.", audio:'a1_s1'
+  },
+  {
+    title:'Sefer 2: İki Denizin Boğazı',
+    from:'karadeniz', to:'marmara', img:'gorseller/5/bogazici.jpg',
+    routeHint:'Haritada önce KARADENİZ GİRİŞİ, sonra MARMARA DENİZİ noktasına dokun!',
+    stem:"Büyük ticaret gemisi Karadeniz'", blankPos:'from',
+    correct:'den', tail:" Marmara'ya geçti.",
+    opts:['dan', 'den', 'a', 'e'],
+    full:"Büyük ticaret gemisi Karadeniz'den Marmara'ya geçti.", audio:'a1_s2'
+  },
+  {
+    title:'Sefer 3: Doğal Limana Dönüş',
+    from:'uskudar', to:'halic', img:'gorseller/5/halic.jpg',
+    routeHint:'Haritada önce ÜSKÜDAR, sonra HALİÇ LİMANI noktasına dokun!',
+    stem:"Tarihi yolcu vapuru Üsküdar'dan ayrılıp Haliç'", blankPos:'to',
+    correct:'e', tail:' girdi.',
+    opts:['a', 'e', 'dan', 'ten'],
+    full:"Tarihi yolcu vapuru Üsküdar'dan ayrılıp Haliç'e girdi.", audio:'a1_s3'
+  }
+];
+
+let voyIdx = 0;
+let routeStep = 0; // 0: pick from, 1: pick to, 2: arrived (punch ticket!)
+let ferryPos = { x:350, y:215 };
+let waterwayInited = false;
+let punchOrder = [];
+
+function initStage1(){
+  if(!waterwayInited){
+    waterwayInited = true;
+    setupWaterwayCanvas();
+  }
+  loadVoyage();
+}
+
+function loadVoyage(){
+  const v = VOYAGES[voyIdx];
+  routeStep = 0;
+  const fromPier = PIERS.find(p => p.id === v.from);
+  ferryPos = { x: fromPier.x, y: fromPier.y };
+  document.getElementById('voyageNum').textContent = `Sefer: ${voyIdx+1} / ${VOYAGES.length}`;
+  document.getElementById('ticketPhoto').innerHTML = `
+    <img src="${v.img}" alt="${v.title}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+    <div class="sea-fb" style="display:none"><strong>${v.title}</strong></div>
+  `;
+  document.getElementById('voyageTitle').textContent = v.title;
+  document.getElementById('voyageRouteHint').textContent = `🗺️ ${v.routeHint}`;
+  document.getElementById('voyageSentence').innerHTML = `${v.stem}<span id="vBlank" style="color:var(--buoy);border-bottom:3px dashed var(--buoy);padding:0 6px">___</span>${v.tail}`;
+  const tb = document.getElementById('voyageTts');
+  tb.dataset.audio = v.audio;
+  tb.dataset.text = `${v.routeHint} ${v.full}`;
+
+  punchOrder = shuffle(v.opts);
+  renderPunchButtons();
+  drawWaterway();
+  document.getElementById('fb1').className = 'msg-bar';
+}
+
+function renderPunchButtons(){
+  const v = VOYAGES[voyIdx];
+  const row = document.getElementById('punchRow');
+  row.innerHTML = punchOrder.map(opt => `
+    <button class="punch-btn" data-opt="${opt}" ${routeStep < 2 ? 'disabled' : ''}>🎫 -${opt}</button>
+  `).join('');
+
+  row.querySelectorAll('.punch-btn').forEach(btn => btn.addEventListener('click', () => {
+    if(routeStep < 2) return;
+    if(btn.dataset.opt === v.correct){
+      sfx.punch();
+      setTimeout(() => sfx.ok(), 120);
+      document.getElementById('vBlank').textContent = v.correct;
+      document.getElementById('vBlank').style.color = '#169B78';
+      document.getElementById('vBlank').style.borderBottomStyle = 'solid';
+      row.querySelectorAll('button').forEach(x => x.disabled = true);
+
+      if(voyIdx < VOYAGES.length - 1){
+        setMsg('fb1', 'ok', `🎫 Bilet onaylandı! "${v.full}" — Sıradaki sefere geçiliyor...`, '', `Harika! ${v.full}`);
+        setTimeout(() => { voyIdx++; loadVoyage(); }, 2100);
+      } else {
+        doneSteps[1] = true;
+        document.querySelector('.buoy-node[data-n="1"]').classList.add('done');
+        launchConfetti(55);
+        setMsg('fb1', 'ok',
+          '⛴️ Harika! Boğaz ve Haliç seferlerini çizip tüm hâl ekli biletleri delgeçledin! <button class="btn-aqua" style="padding:8px 18px;font-size:14px" id="toS2">2. Etapa Geç ▶</button>',
+          'a1_tamam', 'Harika! Boğaz ve Haliç rotalarını çizip ayrılma ve yönelme eklerini başarıyla tamamladın. İkinci etaba geçebilirsin!');
+        document.getElementById('toS2').addEventListener('click', () => { sfx.click(); goScreen('sc-2'); });
+      }
+    } else {
+      sfx.err();
+      setMsg('fb1', 'err', '💡 Bir yerden ayrılırken (-dan/-den), bir yere giderken (-a/-e) eki kullanılır ve ses uyumuna uyar!', 'tekrar_dene', 'Tekrar dene! Ayrılma mı yoksa yönelme eki mi gerektiğine ve ünlü uyumuna dikkat et.');
+    }
+  }));
+}
+
+function setupWaterwayCanvas(){
+  const c = document.getElementById('waterwayCanvas');
+  c.addEventListener('pointerdown', e => {
+    if(routeStep >= 2) return;
+    const r = c.getBoundingClientRect();
+    const x = (e.clientX - r.left)*(c.width/r.width);
+    const y = (e.clientY - r.top)*(c.height/r.height);
+    const v = VOYAGES[voyIdx];
+    const clicked = PIERS.find(p => Math.hypot(p.x - x, p.y - y) < 48);
+    if(!clicked) return;
+
+    if(routeStep === 0){
+      if(clicked.id === v.from){
+        sfx.click();
+        routeStep = 1;
+        ferryPos = { x: clicked.x, y: clicked.y };
+        drawWaterway();
+        setMsg('fb1', 'info', `⚓ Harika! Kalkış iskelesi (${clicked.name}) seçildi. Şimdi varış iskelesine dokun!`, '', `Şimdi varış iskelesine dokun.`);
+      } else {
+        sfx.err();
+        setMsg('fb1', 'err', `🧭 Önce kalkış noktasına dokunmalısın: ${v.routeHint}`, 'tekrar_dene', 'Önce kalkış iskelesine dokun.');
+      }
+    } else if(routeStep === 1){
+      if(clicked.id === v.to){
+        sfx.horn();
+        routeStep = 2;
+        animateFerrySail(PIERS.find(p=>p.id===v.from), clicked);
+        renderPunchButtons();
+        setMsg('fb1', 'ok', '⛴️ Vapur yanaştı! Şimdi sağdaki yolcu biletinde doğru eki delgeçle bas!', '', 'Vapur yanaştı! Şimdi biletteki doğru eki seç.');
+      } else {
+        sfx.err();
+        setMsg('fb1', 'err', `🧭 Varış noktası orası değil! ${v.routeHint}`, 'tekrar_dene', 'Doğru varış iskelesine dokun.');
+      }
+    }
+  });
+}
+
+function animateFerrySail(p1, p2){
+  let prog = 0;
+  function step(){
+    prog = Math.min(1, prog + 0.045);
+    ferryPos.x = p1.x + (p2.x - p1.x)*prog;
+    ferryPos.y = p1.y + (p2.y - p1.y)*prog;
+    drawWaterway();
+    if(prog < 1) requestAnimationFrame(step);
+  }
+  step();
+}
+
+function drawWaterway(){
+  const c = document.getElementById('waterwayCanvas');
+  if(!c) return;
+  const ctx = c.getContext('2d');
+  const W = c.width, H = c.height;
+  const v = VOYAGES[voyIdx];
+
+  // Parlak Güneşli Boğaz Suyu
+  const seaGrad = ctx.createLinearGradient(0, 0, 0, H);
+  seaGrad.addColorStop(0, '#6FD3E6');
+  seaGrad.addColorStop(0.5, '#35B8CF');
+  seaGrad.addColorStop(1, '#1A9BB5');
+  ctx.fillStyle = seaGrad;
+  ctx.fillRect(0, 0, W, H);
+
+  // Yeşil-Bej Kıyılar (Avrupa + Tarihi Yarımada + Anadolu)
+  ctx.fillStyle = '#EFE3C2';
+  ctx.strokeStyle = '#C9B382';
+  ctx.lineWidth = 4;
+  // Avrupa Kuzey (Beşiktaş)
+  ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(390,0); ctx.lineTo(355,140); ctx.lineTo(335,235); ctx.lineTo(140,185); ctx.lineTo(0,220); ctx.closePath(); ctx.fill(); ctx.stroke();
+  // Tarihi Yarımada (Haliç güneyi)
+  ctx.beginPath(); ctx.moveTo(0,275); ctx.lineTo(255,270); ctx.lineTo(285,335); ctx.lineTo(195,385); ctx.lineTo(0,395); ctx.closePath(); ctx.fill(); ctx.stroke();
+  // Anadolu Yakası (Üsküdar)
+  ctx.beginPath(); ctx.moveTo(475,0); ctx.lineTo(640,0); ctx.lineTo(640,480); ctx.lineTo(470,480); ctx.lineTo(455,305); ctx.lineTo(450,150); ctx.closePath(); ctx.fill(); ctx.stroke();
+
+  // Kıta Etiketleri
+  ctx.fillStyle = 'rgba(12,59,89,0.55)';
+  ctx.font = 'bold 14px Quicksand, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('AVRUPA YAKASI', 145, 95);
+  ctx.fillText('ANADOLU YAKASI', 555, 195);
+
+  // Rota Çizgisi
+  const pFrom = PIERS.find(p => p.id === v.from);
+  const pTo = PIERS.find(p => p.id === v.to);
+  if(routeStep >= 1){
+    ctx.beginPath();
+    ctx.setLineDash([8, 8]);
+    ctx.strokeStyle = '#FFF8EB';
+    ctx.lineWidth = 4;
+    ctx.moveTo(pFrom.x, pFrom.y);
+    ctx.lineTo(pTo.x, pTo.y);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  // İskele Noktaları
+  PIERS.forEach(p => {
+    const isTarget = (routeStep === 0 && p.id === v.from) || (routeStep === 1 && p.id === v.to);
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, isTarget ? 25 : 20, 0, Math.PI*2);
+    ctx.fillStyle = isTarget ? '#E8563F' : '#FFFFFF';
+    ctx.fill();
+    ctx.lineWidth = 3.5;
+    ctx.strokeStyle = '#0C3B59';
+    ctx.stroke();
+
+    ctx.font = '18px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(p.icon, p.x, p.y);
+
+    // İsim Etiketi
+    ctx.fillStyle = 'rgba(255,255,255,0.92)';
+    const tw = ctx.measureText(p.name).width + 18;
+    ctx.fillRect(p.x - tw/2, p.y + 24, tw, 22);
+    ctx.fillStyle = '#0C3B59';
+    ctx.font = 'bold 12px Quicksand, sans-serif';
+    ctx.fillText(p.name, p.x, p.y + 35);
+  });
+
+  // Yüzen Vapur
+  ctx.font = '34px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('⛴️', ferryPos.x, ferryPos.y - 14);
+}
+
+/* =========================================================
+   5. AŞAMA 2 — LİMAN SİNEMASI & DENGE GEMİSİ (GERÇEK / MECAZ)
+   ========================================================= */
+const DC_SLIDES = [
+  { title:'Boğaziçi: Stratejik Geçit', txt:'Karadeniz ile Marmara Denizi’ni birleştiren Boğaziçi, dünyanın en yoğun uluslararası deniz lojistiği rotalarından biridir.' },
+  { title:'Haliç: Doğal Liman', txt:'Rüzgârlardan korunan doğal yapısı sayesinde Haliç, binlerce yıldır gemilerin güvenle sığındığı ticari liman olmuştur.' },
+  { title:'Vapurlar ve Kıyı Yaşamı', txt:'Sabah vapur düdüğü, çay-simit eşliğinde kıtalararası yolculuk ve martılar İstanbul kıyı kültürünün kopmaz bir parçasıdır.' }
+];
+let dcIdx = 0, dcInited = false;
+
+const CRATES = [
+  { id:0, sentence:'Doğal liman olan Haliç, kentin ticari <u>can damarıdır</u>.', type:'meta', word:'can damarı', audio:'a2_c1' },
+  { id:1, sentence:'Yolcu vapuru Boğaz’ın <u>derin</u> sularında güvenle ilerledi.', type:'real', word:'derin', audio:'a2_c2' },
+  { id:2, sentence:'İstanbul’un denizle kurduğu asırlık ve <u>kopmaz</u> bir bağı vardır.', type:'meta', word:'kopmaz', audio:'a2_c3' },
+  { id:3, sentence:'Kaptan, iskeledeki kalın <u>halatı</u> sıkıca bağladı.', type:'real', word:'halat', audio:'a2_c4' },
+  { id:4, sentence:'Vapurun güvertesinde içilen <u>sıcak</u> çay yolcuları gülümsetti.', type:'real', word:'sıcak', audio:'a2_c5' },
+  { id:5, sentence:'Kıyıdaki <u>sıcak</u> sohbetler yolcuların kalbini ısıttı.', type:'meta', word:'sıcak', audio:'a2_c6' }
+];
+let crateQueue = [], loadedReal = [], loadedMeta = [];
+
+function initStage2(){
+  if(!dcInited){
+    dcInited = true;
+    const v = document.getElementById('seaVideo');
+    const fb = document.getElementById('dcFallback');
+    const showFb = () => { v.style.display='none'; fb.classList.add('active'); renderDcSlide(); };
+    v.addEventListener('error', showFb, true);
+    const s = v.querySelector('source'); if(s) s.addEventListener('error', showFb);
+    setTimeout(() => { if(v.networkState === 3 || (v.readyState === 0 && v.error)) showFb(); }, 1100);
+  }
+  renderDcSlide();
+  if(!crateQueue.length && !doneSteps[2]){
+    crateQueue = shuffle(CRATES);
+  }
+  renderCargoDeck();
+}
+
+function renderDcSlide(){
+  const sl = DC_SLIDES[dcIdx];
+  document.getElementById('dcBody').innerHTML = `<strong class="fd" style="color:var(--navy);font-size:16px;display:block;margin-bottom:5px">${sl.title}</strong><p style="font-size:13.5px;line-height:1.5;color:#2E5066">${sl.txt}</p>`;
+  document.getElementById('dcNum').textContent = `${dcIdx+1} / ${DC_SLIDES.length}`;
+  const tb = document.getElementById('dcTts');
+  tb.dataset.audio = `a2_slayt${dcIdx+1}`;
+  tb.dataset.text = `${sl.title}. ${sl.txt}`;
+}
+document.getElementById('dcPrev').addEventListener('click', () => { sfx.click(); dcIdx = (dcIdx - 1 + DC_SLIDES.length)%DC_SLIDES.length; renderDcSlide(); });
+document.getElementById('dcNext').addEventListener('click', () => { sfx.click(); dcIdx = (dcIdx + 1)%DC_SLIDES.length; renderDcSlide(); });
+
+function renderCargoDeck(){
+  const totalLoaded = loadedReal.length + loadedMeta.length;
+  document.getElementById('crateCount').textContent = `Yüklenen: ${totalLoaded} / ${CRATES.length}`;
+  document.getElementById('stackReal').innerHTML = loadedReal.map(() => `<span class="mini-crate" style="background:#0C3B59">G</span>`).join('');
+  document.getElementById('stackMeta').innerHTML = loadedMeta.map(() => `<span class="mini-crate" style="background:#E8563F">M</span>`).join('');
+
+  // Fiziksel denge eğimi!
+  const tilt = (loadedMeta.length - loadedReal.length) * 6;
+  document.getElementById('cargoHull').style.transform = `rotate(${tilt}deg)`;
+
+  const box = document.getElementById('crateCard');
+  if(!crateQueue.length){
+    box.innerHTML = `<strong class="fd" style="color:var(--mint);font-size:18px">⚖️ Gemi tam dengede! Uluslararası sefere hazır!</strong>`;
+    return;
+  }
+  const c = crateQueue[0];
+  box.innerHTML = `
+    <div>
+      <small style="color:var(--teak);font-weight:800">📦 KONTEYNER ${totalLoaded+1} / ${CRATES.length} · Odak Sözcük: "${c.word}"</small>
+      <p style="font-family:var(--font-display);font-size:17.5px;color:var(--navy);margin-top:4px">${c.sentence}</p>
+    </div>
+    <button class="voice-btn sm" data-audio="${c.audio}" data-text="${c.sentence.replace(/<[^>]+>/g,'')}" aria-label="Konteyner cümlesini dinle">🔊</button>
+  `;
+}
+
+function loadCrate(side){
+  if(!crateQueue.length) return;
+  const c = crateQueue[0];
+  if(c.type === side){
+    sfx.ok();
+    if(side === 'real') loadedReal.push(c.id); else loadedMeta.push(c.id);
+    crateQueue.shift();
+    renderCargoDeck();
+    if(!crateQueue.length){
+      doneSteps[2] = true;
+      document.querySelector('.buoy-node[data-n="2"]').classList.add('done');
+      launchConfetti(60);
+      setMsg('fb2', 'ok',
+        '🚢 Muhteşem! Gerçek ve mecaz anlamlı tüm konteynerlerle gemi tam dengede! <button class="btn-aqua" style="padding:8px 18px;font-size:14px" id="toS3">3. Etapa Geç ▶</button>',
+        'a2_tamam', 'Muhteşem! Gerçek ve mecaz anlamlı tüm konteynerleri doğru yükleyerek gemiyi dengede tuttun. Üçüncü etaba geçebilirsin!');
+      document.getElementById('toS3').addEventListener('click', () => { sfx.click(); goScreen('sc-3'); });
+    } else {
+      setMsg('fb2', 'ok', `✅ Doğru güverte! "${c.word}" burada ${side==='real'?'gerçek':'mecaz'} anlamda kullanılmış.`, '', `Doğru! ${side==='real'?'Gerçek anlam.':'Mecaz anlam.'}`);
+    }
+  } else {
+    sfx.err();
+    const hull = document.getElementById('cargoHull');
+    hull.style.transform = `rotate(${side==='real'?-14:14}deg)`;
+    setTimeout(() => renderCargoDeck(), 450);
+    setMsg('fb2', 'err', `⚖️ Gemi yalpaladı! "${c.word}" sözcüğü gerçekten elle tutulur/ilk anlamında mı, yoksa benzetme yoluyla mı kullanılmış?`, 'tekrar_dene', 'Tekrar dene! Gerçek anlam mı mecaz anlam mı dikkat et.');
+  }
+}
+document.getElementById('btnLoadReal').addEventListener('click', () => loadCrate('real'));
+document.getElementById('btnLoadMeta').addEventListener('click', () => loadCrate('meta'));
+
+/* =========================================================
+   6. AŞAMA 3 — 3D VAPUR & KAPTAN DÜMENİ (-yor ŞİMDİKİ ZAMAN)
+   ========================================================= */
+const HELM_TASKS = [
+  {
+    root:'izle + yor',
+    sentence:'Yolcular güverteden Boğaz’ı hayranlıkla ___.',
+    correct:'izliyor',
+    spokes:['izleyor', 'izliyor', 'izliyör', 'izlıyor'],
+    audio:'a3_h1', explain:'"izle" fiiline -yor gelince "e" harfi daralıp "i" olur: izliyor!'
+  },
+  {
+    root:'bağla + yor',
+    sentence:'Boğaziçi, Karadeniz ile Marmara’yı birbirine ___.',
+    correct:'bağlıyor',
+    spokes:['bağlayor', 'bağliyor', 'bağlıyor', 'bağluyor'],
+    audio:'a3_h2', explain:'"bağla" fiiline -yor gelince "a" harfi daralıp "ı" olur: bağlıyor!'
+  },
+  {
+    root:'bekle + yor',
+    sentence:'Yolcular iskelede sıradaki vapuru ___.',
+    correct:'bekliyor',
+    spokes:['beklıyor', 'bekleyor', 'bekluyor', 'bekliyor'],
+    audio:'a3_h3', explain:'"bekle" fiiline -yor gelince "e" harfi daralıp "i" olur: bekliyor!'
+  },
+  {
+    root:'süzül + yor',
+    sentence:'Beyaz yolcu vapuru Haliç sularında sessizce ___.',
+    correct:'süzülüyor',
+    spokes:['süzülüyor', 'süzüliyor', 'süzülıyor', 'süzüleyor'],
+    audio:'a3_h4', explain:'"süzül" fiiline -yor gelince araya uyumlu "ü" ünlüsü gelir: süzülüyor!'
+  }
+];
+let helmIdx = 0, helmAngle = 0, spokeIdx = 0, curSpokes = [];
+
+function initStage3(){
+  loadHelmTask();
+}
+
+function loadHelmTask(){
+  const t = HELM_TASKS[helmIdx];
+  document.getElementById('helmCount').textContent = `Rota: ${helmIdx+1} / ${HELM_TASKS.length}`;
+  document.getElementById('helmRootHint').textContent = `☸️ Fiil Kökü + Ek: ${t.root}`;
+  document.getElementById('helmSentence').textContent = t.sentence;
+  const tb = document.getElementById('helmTts');
+  tb.dataset.audio = t.audio;
+  tb.dataset.text = t.sentence.replace('___', 'boşluk');
+
+  // Dümen kollarını karıştır ve başlangıçta DOĞRU OLMAYAN bir kolda başlat!
+  curSpokes = shuffle(t.spokes);
+  spokeIdx = 0;
+  if(curSpokes[spokeIdx] === t.correct) spokeIdx = 1;
+  helmAngle = spokeIdx * 90;
+  updateHelmUI();
+  document.getElementById('fb3').className = 'msg-bar';
+}
+
+function updateHelmUI(){
+  document.getElementById('helmSvg').style.transform = `rotate(${helmAngle}deg)`;
+  document.getElementById('helmReadout').textContent = curSpokes[spokeIdx];
+}
+
+document.getElementById('turnLeftBtn').addEventListener('click', () => {
+  sfx.click();
+  helmAngle -= 90;
+  spokeIdx = (spokeIdx - 1 + curSpokes.length) % curSpokes.length;
+  updateHelmUI();
+});
+document.getElementById('turnRightBtn').addEventListener('click', () => {
+  sfx.click();
+  helmAngle += 90;
+  spokeIdx = (spokeIdx + 1) % curSpokes.length;
+  updateHelmUI();
+});
+
+document.getElementById('lockHelmBtn').addEventListener('click', () => {
+  const t = HELM_TASKS[helmIdx];
+  const chosen = curSpokes[spokeIdx];
+  if(chosen === t.correct){
+    sfx.horn();
+    ferryBoost = 1;
+    if(helmIdx < HELM_TASKS.length - 1){
+      setMsg('fb3', 'ok', `⚓ Dümen kilitlendi! ${t.explain}`, '', `Harika! ${t.explain}`);
+      setTimeout(() => { helmIdx++; loadHelmTask(); }, 2100);
+    } else {
+      doneSteps[3] = true;
+      document.querySelector('.buoy-node[data-n="3"]').classList.add('done');
+      launchConfetti(60);
+      setMsg('fb3', 'ok',
+        '☸️ Süper Kaptan! 3D vapuru doğru şimdiki zaman (-yor) rotasıyla ilerlettin! <button class="btn-aqua" style="padding:8px 18px;font-size:14px" id="toS4">4. Etapa Geç ▶</button>',
+        'a3_tamam', 'Süper kaptan! Şimdiki zaman ve ünlü daralması kurallarıyla üç boyutlu vapuru ustaca yönettin. Dördüncü etaba geçebilirsin!');
+      document.getElementById('toS4').addEventListener('click', () => { sfx.click(); goScreen('sc-4'); });
+    }
+  } else {
+    sfx.err();
+    setMsg('fb3', 'err', `☸️ "${chosen}" doğru yazım değil! Dümeni çevirip ünlünün daraldığı doğru hâli ibreye getir.`, 'tekrar_dene', 'Tekrar dene! Dümeni çevirip doğru şimdiki zaman yazımını bul.');
+  }
+});
+
+/* =========================================================
+   7. AŞAMA 4 — MARTIYA SİMİT ATMA (SESTEŞ SÖZCÜKLER)
+   ========================================================= */
+const GULL_ROUNDS = [
+  {
+    word:'YÜZ', sentence:'Güneşli Boğaz sabahında küçük balıklar kıyıya yakın <u>yüz</u>üyor.',
+    correctId:'swim',
+    gulls:[
+      { id:'swim', icon:'🏊', title:'Su içinde hareket etmek', sub:'Denizde / suda yüzmek' },
+      { id:'num', icon:'💯', title:'Sayı olan yüz (100)', sub:'Doksan dokuzdan sonra gelen sayı' }
+    ],
+    audio:'a4_m1'
+  },
+  {
+    word:'ÇAY', sentence:'Vapur yolculuğunda ince belli bardakta sıcacık <u>çay</u> içtik.',
+    correctId:'drink',
+    gulls:[
+      { id:'river', icon:'🏞️', title:'Küçük akarsu, dere', sub:'Topraktan akan su yolu' },
+      { id:'drink', icon:'☕', title:'Sıcak içecek', sub:'Vapurda simitle içilen çay' }
+    ],
+    audio:'a4_m2'
+  },
+  {
+    word:'KARA', sentence:'Yolcu vapuru uzun seferin ardından güvenle <u>kara</u>ya yanaştı.',
+    correctId:'land',
+    gulls:[
+      { id:'land', icon:'🏝️', title:'Toprak parçası, kıyı', sub:'Denizin bittiği yer' },
+      { id:'black', icon:'⬛', title:'Siyah renk', sub:'En koyu renk tonu' }
+    ],
+    audio:'a4_m3'
+  },
+  {
+    word:'SAL', sentence:'Eski denizciler ahşap kütüklerden yaptıkları <u>sal</u> ile karşıya geçti.',
+    correctId:'raft',
+    gulls:[
+      { id:'release', icon:'🕊️', title:'Serbest bırakmak', sub:'Bir şeyi elinden salmak' },
+      { id:'raft', icon:'🛶', title:'Düz su aracı', sub:'Kütüklerden yapılan deniz aracı' }
+    ],
+    audio:'a4_m4'
+  }
+];
+let gullIdx = 0, gullBusy = false;
+
+function initStage4(){
+  loadGullRound();
+}
+
+function loadGullRound(){
+  gullBusy = false;
+  const r = GULL_ROUNDS[gullIdx];
+  document.getElementById('gullCount').textContent = `Simit: ${gullIdx+1} / ${GULL_ROUNDS.length}`;
+  document.getElementById('gullWordTag').textContent = `🕊️ SESTEŞ SÖZCÜK: ${r.word}`;
+  document.getElementById('gullSentence').innerHTML = r.sentence;
+  const tb = document.getElementById('gullTts');
+  tb.dataset.audio = r.audio;
+  tb.dataset.text = r.sentence.replace(/<[^>]+>/g,'');
+
+  // İki martının yerini her turda karıştır!
+  const mixed = shuffle(r.gulls);
+  const box = document.getElementById('gullTargets');
+  box.innerHTML = mixed.map(g => `
+    <button class="gull-btn" data-gid="${g.id}">
+      <span style="font-size:44px">🕊️ ${g.icon}</span>
+      <strong class="fd" style="font-size:18px;color:var(--navy)">${g.title}</strong>
+      <small style="color:var(--muted);font-size:13.5px">${g.sub}</small>
+    </button>
+  `).join('');
+
+  box.querySelectorAll('.gull-btn').forEach(btn => btn.addEventListener('click', () => {
+    if(gullBusy) return;
+    tossSimit(btn, btn.dataset.gid === r.correctId);
+  }));
+  document.getElementById('fb4').className = 'msg-bar';
+}
+
+function tossSimit(targetBtn, isCorrect){
+  gullBusy = true;
+  const origin = document.getElementById('simitOrigin').getBoundingClientRect();
+  const dest = targetBtn.getBoundingClientRect();
+  const fly = document.createElement('div');
+  fly.className = 'flying-simit';
+  fly.textContent = '🥨';
+  fly.style.left = (origin.left) + 'px';
+  fly.style.top = (origin.top) + 'px';
+  document.body.appendChild(fly);
+
+  requestAnimationFrame(() => {
+    const dx = (dest.left + dest.width/2) - origin.left - 18;
+    const dy = (dest.top + dest.height/2) - origin.top - 18;
+    fly.style.transform = `translate(${dx}px, ${dy}px) rotate(360deg) scale(1.25)`;
+    fly.style.opacity = '0.2';
+  });
+
+  setTimeout(() => {
+    fly.remove();
+    if(isCorrect){
+      sfx.ok();
+      targetBtn.classList.add('caught');
+      if(gullIdx < GULL_ROUNDS.length - 1){
+        setMsg('fb4', 'ok', '🥨 Martı simidi havada kaptı! Harika sesteş anlam seçimi!', '', 'Harika! Martı simidi kaptı!');
+        setTimeout(() => { gullIdx++; loadGullRound(); }, 1700);
+      } else {
+        doneSteps[4] = true;
+        document.querySelector('.buoy-node[data-n="4"]').classList.add('done');
+        launchConfetti(60);
+        setMsg('fb4', 'ok',
+          '🕊️ Süpersin! Sesteş sözcüklerin tüm anlamlarını yakalayıp martıları doyurdun! <button class="btn-aqua" style="padding:8px 18px;font-size:14px" id="toS5">Final Etapına Geç ▶</button>',
+          'a4_tamam', 'Süpersin! Sesteş sözcüklerin bağlamdaki doğru anlamlarını bulup martılara simit attın. Final etabına geçebilirsin!');
+        document.getElementById('toS5').addEventListener('click', () => { sfx.click(); goScreen('sc-5'); });
+      }
+    } else {
+      sfx.err();
+      gullBusy = false;
+      setMsg('fb4', 'err', '🕊️ Simit diğer martıya gitmeliydi! Cümledeki altı çizili sesteş sözcüğün hangi anlamda kullanıldığını tekrar oku!', 'tekrar_dene', 'Tekrar dene! Cümledeki anlamı taşıyan diğer martıyı seç.');
+    }
+  }, 620);
+}
+
+/* =========================================================
+   8. AŞAMA 5 — KAPTAN ANONS MİKSERİ (NEZAKET VE İLETİŞİM)
+   ========================================================= */
+const PA_SCRIPTS = [
+  {
+    parts:[
+      'Değerli yolcularımız, Boğaziçi vapurumuza hoş geldiniz.',
+      'Vapurumuz iskeleye yanaşırken lütfen kapı kenarından uzak durunuz.',
+      'Güzel bir İstanbul günü ve iyi yolculuklar dileriz!'
+    ],
+    labels:['1. Selamlama', '2. Bilgilendirme / Rica', '3. İyi Dilek'],
+    audio:'a5_p1'
+  },
+  {
+    parts:[
+      'Sayın yolcularımız, Haliç hattı seferimiz başlamak üzeredir.',
+      'Kıyı yaşamını ve denizimizi korumak için lütfen çöplerimizi kutulara atalım.',
+      'Anlayışınız için teşekkür eder, keyifli bir sefer dileriz!'
+    ],
+    labels:['1. Selamlama', '2. Bilgilendirme / Rica', '3. Teşekkür & İyi Dilek'],
+    audio:'a5_p2'
+  }
+];
+let paIdx = 0, paPicked = [], paBankOrder = [];
+
+function initStage5(){
+  loadPaScript();
+}
+
+function loadPaScript(){
+  const s = PA_SCRIPTS[paIdx];
+  paPicked = [];
+  // Karışık sıra (asla 0,1,2 başlamasın)
+  do { paBankOrder = shuffle([0, 1, 2]); } while(paBankOrder[0]===0 && paBankOrder[1]===1);
+  document.getElementById('paCount').textContent = `Anons: ${paIdx+1} / ${PA_SCRIPTS.length}`;
+  renderPaMixer();
+  document.getElementById('fb5').className = 'msg-bar';
+}
+
+function renderPaMixer(){
+  const s = PA_SCRIPTS[paIdx];
+  document.getElementById('paSlots').innerHTML = [0,1,2].map(i => {
+    const pickedIdx = paPicked[i];
+    return `
+      <div class="pa-slot ${pickedIdx!==undefined?'filled':''}">
+        <span style="background:var(--aqua-light);color:var(--navy);padding:3px 10px;border-radius:999px;font-size:12px;font-weight:800;white-space:nowrap">${s.labels[i]}</span>
+        <span>${pickedIdx!==undefined ? s.parts[pickedIdx] : 'Aşağıdan uygun anons bandını seç...'}</span>
+      </div>
+    `;
+  }).join('');
+
+  const bank = document.getElementById('paBank');
+  bank.innerHTML = paBankOrder.map(partIdx => {
+    const used = paPicked.includes(partIdx);
+    return `
+      <div class="tape-btn ${used?'used':''}" data-pidx="${partIdx}" role="button" tabindex="0">
+        <span>📼 ${s.parts[partIdx]}</span>
+        <button class="voice-btn sm" data-audio="a5_b${paIdx+1}_${partIdx+1}" data-text="${s.parts[partIdx]}" aria-label="Bandı dinle">🔊</button>
+      </div>
+    `;
+  }).join('');
+
+  bank.querySelectorAll('.tape-btn').forEach(btn => btn.addEventListener('click', e => {
+    if(e.target.closest('.voice-btn')) return;
+    const pidx = +btn.dataset.pidx;
+    if(paPicked.includes(pidx) || paPicked.length >= 3) return;
+    sfx.click();
+    paPicked.push(pidx);
+    renderPaMixer();
+  }));
+}
+
+document.getElementById('clearPaBtn').addEventListener('click', () => {
+  sfx.click();
+  paPicked = [];
+  renderPaMixer();
+});
+
+document.getElementById('broadcastBtn').addEventListener('click', () => {
+  const s = PA_SCRIPTS[paIdx];
+  if(paPicked.length < 3){
+    setMsg('fb5', 'info', '🎙️ Anonsu yayınlamadan önce 3 bandın tamamını sıraya ekle!', '', 'Önce üç bandı sıraya koy.');
+    return;
+  }
+  const ok = paPicked[0] === 0 && paPicked[1] === 1 && paPicked[2] === 2;
+  if(ok){
+    sfx.paChime();
+    const fullText = s.parts.join(' ');
+    if(paIdx < PA_SCRIPTS.length - 1){
+      setMsg('fb5', 'ok', `🎙️ Vapur hoparlöründen harika yayınlandı! Şimdi 2. anons geliyor...`, s.audio, fullText);
+      setTimeout(() => { paIdx++; loadPaScript(); }, 4200);
+    } else {
+      doneSteps[5] = true;
+      document.querySelector('.buoy-node[data-n="5"]').classList.add('done');
+      launchConfetti(90);
+      setTimeout(() => sfx.fanfare(), 350);
+      setMsg('fb5', 'ok',
+        '⛴️ Tebrikler Fahri Kaptan! Nazik ve akıcı anonslarınla tüm seferler tamamlandı! <button class="btn-ferry" style="padding:9px 20px;font-size:15px" id="toFinal">🏆 Sertifikanı Al ▶</button>',
+        s.audio, fullText);
+      document.getElementById('toFinal').addEventListener('click', () => { sfx.click(); goScreen('sc-final'); });
+    }
+  } else {
+    sfx.err();
+    paPicked = [];
+    renderPaMixer();
+    setMsg('fb5', 'err', '💡 Sırayı kontrol et: 1) Önce selamlama, 2) Sonra bilgilendirme/rica, 3) En son iyi dilek gelmeli!', 'tekrar_dene', 'Tekrar dene! Önce selamla, sonra bilgi ver, en son iyi dilek söyle.');
+  }
+});
+
+/* =========================================================
+   9. FİNAL — DENİZCİLİK KARTPOSTALI JPG SERTİFİKA
+   ========================================================= */
+function drawCert(name){
+  const c = document.getElementById('certCanvas');
+  const ctx = c.getContext('2d');
+  const W = c.width, H = c.height;
+
+  // Güneşli Kıyı Opak Zemin
+  const bg = ctx.createLinearGradient(0, 0, W, H);
+  bg.addColorStop(0, '#F7FDFF');
+  bg.addColorStop(0.55, '#E7F7FA');
+  bg.addColorStop(1, '#FFF6E3');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  // Kartpostal Şerit Kenarlığı
+  ctx.strokeStyle = '#0C3B59';
+  ctx.lineWidth = 14;
+  ctx.strokeRect(18, 18, W-36, H-36);
+
+  ctx.strokeStyle = '#15A5B8';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(36, 36, W-72, H-72);
+
+  // Alt dalga bandı
+  ctx.fillStyle = '#15A5B8';
+  ctx.beginPath();
+  ctx.moveTo(38, H-95);
+  ctx.quadraticCurveTo(W*0.25, H-115, W*0.5, H-95);
+  ctx.quadraticCurveTo(W*0.75, H-75, W-38, H-95);
+  ctx.lineTo(W-38, H-38);
+  ctx.lineTo(38, H-38);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#E8563F';
+  ctx.font = 'bold 19px Quicksand, sans-serif';
+  ctx.fillText('ÜLKEM YANIMDA · BOĞAZ, HALİÇ VE DENİZCİLİK KÜLTÜRÜ', W/2, 98);
+
+  ctx.fillStyle = '#0C3B59';
+  ctx.font = 'bold 46px Georgia, serif';
+  ctx.fillText('FAHRİ KAPTAN SERTİFİKASI', W/2, 164);
+
+  ctx.fillStyle = '#D8933B';
+  ctx.fillRect(W/2 - 160, 182, 320, 4);
+
+  const student = (name && name.trim()) ? name.trim().toLocaleUpperCase('tr-TR') : 'GENÇ BOĞAZ KAPTANI';
+  ctx.fillStyle = '#0C3B59';
+  ctx.font = 'bold 42px Quicksand, sans-serif';
+  ctx.fillText(student, W/2, 264);
+
+  ctx.strokeStyle = 'rgba(21,165,184,0.35)';
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(W/2 - 230, 280); ctx.lineTo(W/2 + 230, 280); ctx.stroke();
+
+  ctx.fillStyle = '#254C66';
+  ctx.font = '600 21px Quicksand, sans-serif';
+  ctx.fillText('Boğaz, Haliç ve Denizcilik Kültürü etkinliğinde;', W/2, 336);
+  ctx.fillText('yönelme-ayrılma ekleri, gerçek-mecaz anlam, şimdiki zaman,', W/2, 370);
+  ctx.fillText('sesteş sözcükler ve nazik anons görevlerini başarıyla tamamlamıştır.', W/2, 404);
+
+  // Can Simidi Mührü
+  ctx.fillStyle = '#E8563F';
+  ctx.beginPath(); ctx.arc(W/2, 488, 46, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#FFFFFF';
+  ctx.beginPath(); ctx.arc(W/2, 488, 28, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#0C3B59';
+  ctx.font = 'bold 13px Quicksand, sans-serif';
+  ctx.fillText('BOĞAZ', W/2, 485);
+  ctx.fillText('KAPTANI', W/2, 501);
+
+  const today = new Date().toLocaleDateString('tr-TR');
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = 'bold 17px Quicksand, sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText(`Tarih: ${today}`, 68, H-58);
+  ctx.textAlign = 'right';
+  ctx.fillText('İstanbul · 5. Etkinlik', W-68, H-58);
+}
+
+function initFinal(){
+  launchConfetti(95);
+  sfx.fanfare();
+  drawCert(document.getElementById('certNameInput').value);
+}
+
+document.getElementById('certNameInput').addEventListener('input', e => drawCert(e.target.value));
+document.getElementById('dlCertBtn').addEventListener('click', () => {
+  sfx.click();
+  const msg = document.getElementById('certMsg');
+  try{
+    const c = document.getElementById('certCanvas');
+    drawCert(document.getElementById('certNameInput').value);
+    const a = document.createElement('a');
+    a.href = c.toDataURL('image/jpeg', 0.92);
+    a.download = 'bogaz-halic-denizcilik-sertifika.jpg';
+    document.body.appendChild(a); a.click(); a.remove();
+    msg.textContent = '✅ Sertifikan JPG olarak indirildi!';
+  }catch(e){
+    msg.textContent = 'ℹ️ Sertifika görseline sağ tıklayıp "Resmi Farklı Kaydet" seçeneğini kullanabilirsin.';
+  }
+});
+
+document.getElementById('replayBtn').addEventListener('click', () => {
+  sfx.click();
+  Object.keys(doneSteps).forEach(k => doneSteps[k] = false);
+  voyIdx = 0; routeStep = 0;
+  crateQueue = []; loadedReal = []; loadedMeta = [];
+  helmIdx = 0;
+  gullIdx = 0; gullBusy = false;
+  paIdx = 0; paPicked = [];
+  goScreen('sc-intro');
+});
+
+})();
+</script>
+</body>
+</html>

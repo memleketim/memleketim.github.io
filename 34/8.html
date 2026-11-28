@@ -1,0 +1,1668 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Yeraltındaki Mühendislik: Su Medeniyeti — Sarnıç ve Çeşme Atölyesi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=Yesevi+One&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+<style>
+:root{
+  --alabaster:#F2FAF9;
+  --mist:#E1F4F2;
+  --travertine:#FAF3E6;
+  --jade-deep:#083338;
+  --jade:#0E5A60;
+  --emerald:#128983;
+  --aqua:#2AC2B8;
+  --aqua-glow:#7EF2EA;
+  --amber:#D99536;
+  --amber-bright:#F5C469;
+  --amber-soft:#FDF2DC;
+  --copper:#B55C34;
+  --ink:#0A282C;
+  --muted:#45686C;
+  --ok:#149E72;
+  --ok-soft:#D5F7EB;
+  --err:#D64550;
+  --err-soft:#FDE6E8;
+  --line:#BCE3DF;
+  --shadow:0 18px 46px rgba(8,51,56,.13);
+  --font-display:'Yesevi One', Georgia, serif;
+  --font-body:'Outfit', system-ui, -apple-system, sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{
+  min-height:100%;color:var(--ink);font-family:var(--font-body);overflow-x:hidden;
+  background:linear-gradient(180deg, #EAF8F7 0%, #D9F0EE 52%, #EDF4F0 100%);
+}
+button,a{font-family:inherit}
+button{cursor:pointer;border:none;background:none;color:inherit}
+button:focus-visible,a:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+h1,h2,h3,h4,.fd{font-family:var(--font-display);font-weight:400}
+
+/* Canlı Su Yansıması (Caustics) Arka Plan Kanvası — Tıklamayı ASLA engellemez */
+#caustic-bg{
+  position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.55;
+}
+
+/* Sabit Sol Üst Logo */
+.fixed-logo-wrap{
+  position:fixed;top:12px;left:14px;z-index:160;pointer-events:none;display:flex;align-items:center;
+}
+.fixed-logo{
+  height:48px;width:auto;max-width:136px;object-fit:contain;
+  filter:drop-shadow(0 4px 10px rgba(8,51,56,.2));pointer-events:auto;
+}
+
+/* Üst Yüzen Kontrol Kapsülü (Tam Ekran + Ses + Giriş) */
+.ctrl-capsule{
+  position:fixed;top:12px;right:14px;z-index:150;
+  display:flex;align-items:center;gap:6px;padding:5px 8px;border-radius:999px;
+  background:rgba(8,51,56,.88);backdrop-filter:blur(10px);
+  border:1.5px solid rgba(126,242,234,.38);
+  box-shadow:0 8px 24px rgba(8,51,56,.22);
+}
+.cap-btn{
+  padding:7px 12px;border-radius:999px;font-size:12.5px;font-weight:700;color:#E8FAF8;
+  display:inline-flex;align-items:center;gap:5px;transition:.18s;white-space:nowrap;
+}
+.cap-btn:hover{background:rgba(42,194,184,.28);color:#fff}
+.cap-btn.muted{background:rgba(214,69,80,.35);color:#FFD0D4}
+
+/* BOZDOĞAN SU KEMERİ İLERLEME KÖPRÜSÜ (Tamamen Özgün Navigasyon Mimarisi!) */
+.aqueduct-nav-wrap{
+  position:relative;z-index:20;max-width:1160px;margin:0 auto;
+  padding:74px 18px 8px;
+}
+.aqueduct-bridge{
+  position:relative;background:linear-gradient(180deg, #FAF3E6 0%, #EADAC0 100%);
+  border:2px solid #C8B088;border-radius:20px 20px 10px 10px;
+  padding:10px 14px 12px;box-shadow:0 10px 26px rgba(8,51,56,.1);overflow:hidden;
+}
+.water-channel-track{
+  position:relative;height:12px;border-radius:999px;background:#D6C4A5;overflow:hidden;margin-bottom:10px;
+  border:1px solid #B8A078;
+}
+.water-channel-flow{
+  height:100%;width:12%;border-radius:999px;
+  background:linear-gradient(90deg, var(--jade), var(--aqua), var(--aqua-glow));
+  background-size:200% 100%;animation:waterShimmer 3s linear infinite;
+  transition:width .65s cubic-bezier(.2,.8,.2,1);
+}
+@keyframes waterShimmer{0%{background-position:0% 50%}100%{background-position:200% 50%}}
+.arches-row{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.arch-pill{
+  position:relative;padding:8px 8px 6px;text-align:center;
+  border-radius:26px 26px 8px 8px;border:1.5px solid #C8B088;
+  background:rgba(255,255,255,.72);color:var(--muted);
+  font-size:12.5px;font-weight:700;transition:.25s;
+}
+.arch-pill.active{
+  background:linear-gradient(180deg, var(--jade), var(--jade-deep));color:#fff;
+  border-color:var(--aqua);box-shadow:0 6px 16px rgba(14,90,96,.28);transform:translateY(-2px);
+}
+.arch-pill.done{
+  background:var(--ok-soft);color:#0B6145;border-color:var(--ok);
+}
+
+/* Su Damlası Seslendirme Butonu */
+.drop-tts{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:40px;height:40px;min-width:40px;flex-shrink:0;
+  border-radius:50% 50% 50% 8px;transform:rotate(-45deg);
+  background:linear-gradient(135deg, var(--aqua), var(--jade));color:#fff;
+  border:2px solid #fff;box-shadow:0 6px 16px rgba(14,90,96,.28);transition:.18s;
+}
+.drop-tts span{transform:rotate(45deg);font-size:17px;display:inline-block}
+.drop-tts:hover{transform:rotate(-45deg) scale(1.1);background:linear-gradient(135deg, var(--amber-bright), var(--copper))}
+.drop-tts.sm{width:32px;height:32px;min-width:32px}
+.drop-tts.sm span{font-size:13.5px}
+.drop-tts.speaking{animation:dropBeat .65s infinite alternate;background:linear-gradient(135deg, var(--amber), var(--copper))}
+@keyframes dropBeat{to{transform:rotate(-45deg) scale(1.14);box-shadow:0 0 0 10px rgba(217,149,54,.25)}}
+
+/* Özel Başlık Yazı Efekti: Mermer Üstünde Su Yansıması */
+.mirror-heading{
+  position:relative;font-family:var(--font-display);line-height:1.1;color:var(--jade-deep);
+  text-shadow:0 3px 0 rgba(42,194,184,.25);
+}
+.mirror-heading .gold-word{
+  background:linear-gradient(120deg, var(--jade), var(--emerald), var(--amber));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.mirror-echo{
+  font-family:var(--font-display);font-size:clamp(22px,3.2vw,34px);line-height:1;
+  transform:scaleY(-0.55);transform-origin:top;opacity:.14;color:var(--jade);
+  pointer-events:none;user-select:none;filter:blur(1.2px);margin-bottom:-6px;
+}
+
+/* Ana Alan */
+.stage-shell{position:relative;z-index:15;max-width:1160px;margin:0 auto;padding:14px 18px 52px}
+.stage{display:none;animation:rippleIn .45s cubic-bezier(.2,.85,.25,1)}
+.stage.active{display:block}
+@keyframes rippleIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+
+/* Ortak Butonlar */
+.btn-jade{
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  padding:14px 28px;border-radius:18px;font-family:var(--font-display);font-size:18px;
+  background:linear-gradient(135deg, var(--jade), var(--jade-deep));color:#fff;
+  border:2px solid var(--aqua);box-shadow:0 10px 24px rgba(8,51,56,.26);
+  text-decoration:none;transition:.2s;
+}
+.btn-jade:hover{transform:translateY(-2px);filter:brightness(1.09)}
+.btn-amber{
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  padding:12px 24px;border-radius:16px;font-family:var(--font-display);font-size:16.5px;
+  background:linear-gradient(135deg, var(--amber-bright), var(--amber));color:var(--jade-deep);
+  border:2px solid var(--jade-deep);box-shadow:0 8px 20px rgba(217,149,54,.28);
+  text-decoration:none;transition:.2s;
+}
+.btn-amber:hover{transform:translateY(-2px);filter:brightness(1.06)}
+.btn-stone{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:9px 16px;border-radius:14px;font-size:14px;font-weight:700;
+  background:#fff;border:1.5px solid var(--line);color:var(--jade-deep);transition:.18s;
+}
+.btn-stone:hover{border-color:var(--emerald);background:var(--mist)}
+
+/* Ortak Görev Kartı ve Yönerge */
+.marble-panel{
+  background:rgba(255,255,255,.92);backdrop-filter:blur(10px);
+  border:2px solid #fff;border-radius:28px;box-shadow:var(--shadow);
+  padding:clamp(18px,3vw,30px);
+}
+.guide-bar{
+  display:flex;align-items:center;gap:14px;margin-bottom:18px;
+  padding:12px 16px;border-radius:18px;
+  background:linear-gradient(90deg, var(--travertine), #fff);
+  border:1.5px solid #DFCDAE;border-left:5px solid var(--amber);
+}
+.guide-bar p{flex:1;font-size:15.5px;font-weight:600;line-height:1.5;color:#1D3E42}
+.fb-banner{
+  margin-top:14px;padding:13px 18px;border-radius:16px;font-weight:700;font-size:15px;
+  display:none;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  animation:rippleIn .26s ease;
+}
+.fb-banner.show{display:flex}
+.fb-banner.ok{background:var(--ok-soft);border:1.5px solid var(--ok);color:#08573C}
+.fb-banner.err{background:var(--err-soft);border:1.5px solid var(--err);color:#8F1C26}
+.fb-banner.info{background:var(--amber-soft);border:1.5px solid var(--amber);color:#754A08}
+
+/* ==================== GİRİŞ EKRANI ==================== */
+.cistern-hero{
+  background:linear-gradient(145deg, rgba(255,255,255,.94), rgba(242,250,249,.92));
+  border:2px solid #fff;border-radius:32px;box-shadow:var(--shadow);
+  padding:clamp(22px,4vw,40px);
+  display:grid;grid-template-columns:1.12fr .88fr;gap:26px;align-items:center;
+}
+.water-tag{
+  display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;
+  background:var(--jade-deep);color:var(--aqua-glow);font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;
+}
+.hero-lead{display:flex;align-items:flex-start;gap:14px;margin:14px 0 20px}
+.hero-lead p{font-size:16px;line-height:1.65;color:#22464B}
+.arch-gallery{
+  display:grid;grid-template-columns:1fr 1fr;gap:12px;
+}
+.arch-frame{
+  position:relative;border-radius:70px 70px 14px 14px;overflow:hidden;
+  border:3px solid #D8C39E;background:var(--jade-deep);aspect-ratio:4/4.2;
+  box-shadow:0 12px 26px rgba(8,51,56,.16);transition:transform .25s;
+}
+.arch-frame:hover{transform:translateY(-4px)}
+.arch-frame img{width:100%;height:100%;object-fit:cover;display:block}
+.arch-cap{
+  position:absolute;left:8px;right:8px;bottom:8px;
+  background:rgba(8,51,56,.85);color:#FAF3E6;border:1px solid rgba(245,196,105,.45);
+  border-radius:10px;padding:4px 8px;font-size:11.5px;font-weight:700;text-align:center;
+}
+.water-fb{
+  width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:12px;text-align:center;color:#fff;
+  background:radial-gradient(circle at 50% 25%, #168582, #072A2E 85%);
+}
+.water-fb svg{width:54px;height:54px;margin-bottom:4px}
+
+/* Öğrenci Onurlandırma Bannerı */
+.fountain-honor{
+  margin-top:22px;display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;
+  padding:15px 24px;border-radius:20px;text-decoration:none;
+  background:linear-gradient(90deg, var(--jade-deep), var(--jade), #117572, var(--jade-deep));
+  background-size:220% 100%;border:2px solid var(--amber-bright);color:#fff;
+  font-family:var(--font-display);font-size:17px;box-shadow:0 12px 26px rgba(8,51,56,.2);
+  animation:waterShimmer 7s ease infinite;transition:.2s;
+}
+.fountain-honor:hover{transform:translateY(-3px);box-shadow:0 16px 32px rgba(14,90,96,.3)}
+.fh-badge{
+  background:var(--amber-bright);color:var(--jade-deep);font-family:var(--font-body);
+  font-size:12px;font-weight:800;padding:4px 12px;border-radius:999px;
+}
+
+/* ==================== AŞAMA 1: BOZDOĞAN SU KEMERİ VANASI (İSİM / EYLEM) ==================== */
+.aqueduct-arena{
+  background:linear-gradient(180deg, #DDF3F8 0%, #F4EFE3 65%, #E4D4B7 100%);
+  border:2px solid #CBB692;border-radius:24px;padding:18px;overflow:hidden;
+}
+.aq-top-strip{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px;
+}
+.aq-photo-mini{
+  display:flex;align-items:center;gap:12px;background:#fff;border:1.5px solid #D8C39E;
+  border-radius:16px;padding:8px 12px;flex:1;min-width:240px;
+}
+.aq-thumb{width:64px;height:54px;border-radius:10px;overflow:hidden;flex-shrink:0;background:var(--jade-deep)}
+.aq-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.droplet-stage{
+  position:relative;padding:24px 16px;border-radius:20px;
+  background:radial-gradient(circle at 50% 20%, #157D7B, #083338 90%);
+  color:#fff;text-align:center;margin-bottom:16px;
+}
+.active-droplet{
+  display:inline-flex;align-items:center;gap:12px;
+  padding:14px 26px;border-radius:999px;background:rgba(255,255,255,.14);
+  border:2px solid var(--aqua-glow);box-shadow:0 0 28px rgba(126,242,234,.35);
+}
+.active-droplet strong{font-family:var(--font-display);font-size:clamp(26px,3.8vw,38px);letter-spacing:.02em}
+.valve-pipes{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.valve-btn{
+  padding:18px 14px;border-radius:20px;color:#fff;
+  display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;
+  transition:.16s;position:relative;overflow:hidden;
+}
+.valve-btn:hover{transform:translateY(-3px);filter:brightness(1.07)}
+.v-noun{background:linear-gradient(145deg, #B5692B, #7D4115);border:2.5px solid var(--amber-bright);box-shadow:0 10px 22px rgba(125,65,21,.25)}
+.v-verb{background:linear-gradient(145deg, #138F88, #08484D);border:2.5px solid var(--aqua-glow);box-shadow:0 10px 22px rgba(8,72,77,.28)}
+.pipe-fill-row{display:flex;gap:5px;margin-top:4px}
+.pipe-drop{width:14px;height:14px;border-radius:50%;background:rgba(255,255,255,.25);border:1.5px solid #fff}
+.pipe-drop.lit{background:var(--amber-bright);box-shadow:0 0 8px var(--amber-bright)}
+
+/* ==================== AŞAMA 2: VİDEO & SU DEĞİRMENİ ÇARKI (ATASÖZLERİ) ==================== */
+.mill-grid{display:grid;grid-template-columns:.92fr 1.08fr;gap:22px;align-items:start}
+.cistern-cinema{
+  border-radius:22px;overflow:hidden;border:2px solid var(--jade);background:var(--jade-deep);box-shadow:var(--shadow);
+}
+.cc-screen{position:relative;aspect-ratio:16/10}
+.cc-screen video{width:100%;height:100%;object-fit:cover;display:block}
+.cc-fb{
+  position:absolute;inset:0;display:none;flex-direction:column;justify-content:space-between;
+  padding:14px;background:linear-gradient(145deg, #0D585E, #06282C);color:#fff;
+}
+.cc-fb.active{display:flex}
+.wheel-station{
+  background:var(--travertine);border:2px solid #D8C39E;border-radius:24px;padding:20px;
+  display:flex;flex-direction:column;align-items:center;gap:14px;
+}
+.proverb-banner{
+  width:100%;background:#fff;border:2px solid var(--line);border-radius:16px;padding:14px 16px;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+}
+.mill-wheel-box{
+  position:relative;width:196px;height:196px;display:grid;place-items:center;
+}
+.mill-svg{width:186px;height:186px;transition:transform .48s cubic-bezier(.3,1.35,.4,1)}
+.mill-readout{
+  background:var(--jade-deep);color:var(--aqua-glow);padding:10px 24px;border-radius:999px;
+  font-family:var(--font-display);font-size:24px;min-width:190px;text-align:center;
+  border:2px solid var(--amber-bright);box-shadow:0 6px 16px rgba(8,51,56,.2);
+}
+
+/* ==================== AŞAMA 3: 3D YEREBATAN SARNICI & SOMUT / SOYUT FENERLERİ ==================== */
+.cistern3d-wrap{
+  position:relative;width:100%;height:330px;border-radius:24px;overflow:hidden;
+  border:2.5px solid var(--jade);background:#051B1E;box-shadow:var(--shadow);margin-bottom:16px;
+}
+#three-cistern{width:100%;height:100%;display:block;cursor:grab}
+#three-cistern:active{cursor:grabbing}
+.cistern-hud{
+  position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;
+  pointer-events:none;flex-wrap:wrap;gap:8px;
+}
+.ch-pill{
+  background:rgba(5,27,30,.82);color:var(--amber-bright);border:1px solid rgba(245,196,105,.4);
+  padding:6px 12px;border-radius:999px;font-size:12.5px;font-weight:700;pointer-events:auto;
+}
+.mirror-pools-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.lantern-rack{
+  background:var(--alabaster);border:1.5px solid var(--line);border-radius:20px;padding:16px;
+}
+.lantern-chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.lantern-chip{
+  padding:10px 15px;border-radius:14px;background:#fff;border:2px solid var(--jade);
+  color:var(--jade-deep);font-weight:800;font-size:15.5px;
+  display:inline-flex;align-items:center;gap:8px;transition:.16s;
+}
+.lantern-chip:hover{background:var(--amber-soft);transform:translateY(-2px)}
+.lantern-chip.selected{background:var(--amber-bright);border-color:var(--copper);box-shadow:0 0 0 4px rgba(217,149,54,.24)}
+.lantern-chip.placed{display:none}
+.pool-bins{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pool-bin{
+  padding:16px 12px;border-radius:20px;text-align:center;color:#fff;
+  display:flex;flex-direction:column;align-items:center;gap:6px;transition:.16s;
+}
+.pool-bin:hover{transform:translateY(-3px)}
+.pool-concrete{background:linear-gradient(155deg, #0F6E73, #073337);border:2px solid var(--aqua-glow)}
+.pool-abstract{background:linear-gradient(155deg, #B5692B, #6E3811);border:2px solid var(--amber-bright)}
+.pool-tags{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin-top:4px}
+.p-tag{font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.2)}
+
+/* ==================== AŞAMA 4: ŞEREFİYE IŞIK GÖSTERİSİ (DEVRİK -> KURALLI CÜMLE) ==================== */
+.projection-wall{
+  background:linear-gradient(160deg, #07292E 0%, #0E4A50 55%, #072024 100%);
+  border:2.5px solid var(--aqua);border-radius:24px;padding:22px;color:#fff;
+  box-shadow:var(--shadow);
+}
+.proj-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.serefiye-photo-bar{
+  display:flex;align-items:center;gap:14px;background:rgba(255,255,255,.08);
+  border:1px solid rgba(126,242,234,.3);border-radius:16px;padding:10px 14px;margin-bottom:18px;
+}
+.serefiye-thumb{width:76px;height:56px;border-radius:10px;overflow:hidden;flex-shrink:0;background:#0D585E}
+.serefiye-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.ripple-words{
+  display:flex;flex-wrap:wrap;justify-content:center;gap:10px;
+  padding:22px 14px;border-radius:18px;background:rgba(0,0,0,.28);
+  border:1.5px dashed rgba(126,242,234,.45);
+}
+.r-word{
+  padding:11px 18px;border-radius:14px;font-family:var(--font-display);font-size:clamp(18px,2.5vw,25px);
+  background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.26);color:#fff;
+  transition:transform .2s, background .25s, border-color .25s;
+}
+.r-word:hover{background:rgba(245,196,105,.25);border-color:var(--amber-bright);transform:translateY(-3px)}
+.r-word.moved-verb{
+  background:var(--ok);border-color:#A8FFE1;color:#04291C;
+  box-shadow:0 0 22px rgba(20,158,114,.55);
+}
+
+/* ==================== AŞAMA 5: OSMANLI ÇEŞMESİ KİTABESİ (BİTİŞİK -de / AYRI de) ==================== */
+.fountain-layout{display:grid;grid-template-columns:.85fr 1.15fr;gap:22px;align-items:start}
+.cesme-card{
+  border-radius:24px;overflow:hidden;border:2.5px solid #C8B088;background:var(--travertine);
+  box-shadow:var(--shadow);
+}
+.cesme-photo{height:210px;background:var(--jade-deep);position:relative;overflow:hidden}
+.cesme-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.pipe-meter{
+  padding:14px 16px;display:flex;flex-direction:column;gap:8px;
+}
+.pipe-nodes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.p-node{
+  height:14px;border-radius:999px;background:#D6C4A5;border:1.5px solid #B59C73;transition:.35s;
+}
+.p-node.flowing{background:linear-gradient(90deg, var(--aqua), var(--emerald));border-color:var(--jade);box-shadow:0 0 10px rgba(42,194,184,.5)}
+.tablet-desk{
+  background:#fff;border:2px solid var(--line);border-radius:24px;padding:22px;
+  display:flex;flex-direction:column;gap:16px;
+}
+.inscrip-box{
+  background:linear-gradient(145deg, #FBF6EB, #EFE3CB);
+  border:2.5px solid #C8B088;border-radius:18px;padding:18px;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+}
+.lever-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.lever-btn{
+  padding:16px 14px;border-radius:18px;text-align:center;color:#fff;
+  display:flex;flex-direction:column;align-items:center;gap:5px;transition:.16s;
+}
+.lever-btn:hover{transform:translateY(-2px);filter:brightness(1.07)}
+.lev-joined{background:linear-gradient(145deg, var(--jade), var(--jade-deep));border:2px solid var(--aqua-glow)}
+.lev-split{background:linear-gradient(145deg, var(--amber), var(--copper));border:2px solid #FFE4A3}
+
+/* ==================== FİNAL: TARİHİ ÇEŞME AÇILIŞI (ETKİLEŞİMLİ MUSLUK) ==================== */
+.finale-fountain-card{
+  background:linear-gradient(155deg, #083338 0%, #0E5A60 55%, #07292D 100%);
+  color:#fff;border:2.5px solid var(--amber-bright);border-radius:30px;
+  padding:clamp(22px,4vw,38px);box-shadow:var(--shadow);
+}
+.finale-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:24px;align-items:center;margin-top:18px}
+.interactive-fountain{
+  background:rgba(255,255,255,.08);border:2px solid rgba(245,196,105,.4);
+  border-radius:24px;padding:18px;text-align:center;
+}
+.interactive-fountain svg{width:100%;max-width:300px;height:auto;display:block;margin:0 auto}
+.water-stream{opacity:0;transition:opacity .5s ease}
+.water-stream.on{opacity:1}
+.heritage-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.h-card{
+  background:rgba(255,255,255,.1);border:1.5px solid rgba(126,242,234,.3);
+  border-radius:16px;padding:12px;
+}
+.h-card strong{display:block;color:var(--amber-bright);font-size:15px;margin-bottom:3px}
+.h-card small{font-size:12.5px;color:#D6F1EF;line-height:1.4;display:block}
+
+/* Konfeti */
+#confetti-layer{position:fixed;inset:0;pointer-events:none;z-index:220;overflow:hidden}
+.cf-drop{position:absolute;top:-18px;width:10px;height:16px;border-radius:50% 50% 50% 2px;animation:cfFall var(--d) linear forwards}
+@keyframes cfFall{to{transform:translate(var(--x),108vh) rotate(var(--r));opacity:.85}}
+
+@media(max-width:920px){
+  .fixed-logo{height:38px}
+  .aqueduct-nav-wrap{padding:66px 12px 6px}
+  .cistern-hero,.mill-grid,.mirror-pools-grid,.fountain-layout,.finale-grid{grid-template-columns:1fr}
+}
+@media(max-width:580px){
+  .arches-row{grid-template-columns:repeat(5,1fr);gap:4px}
+  .arch-pill span.a-txt{display:none}
+  .valve-pipes,.pool-bins,.lever-row,.heritage-cards{grid-template-columns:1fr}
+  .cap-btn span.c-txt{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+
+<canvas id="caustic-bg" aria-hidden="true"></canvas>
+<div id="confetti-layer" aria-hidden="true"></div>
+
+<!-- Sabit Sol Üst Logo -->
+<div class="fixed-logo-wrap">
+  <img src="orjinal.svg" alt="Ülkem Yanımda Logo" class="fixed-logo" onerror="this.style.display='none'">
+</div>
+
+<!-- Üst Sağ Yüzen Kontrol Kapsülü (Tam Ekran + Ses + Giriş) -->
+<div class="ctrl-capsule" role="toolbar" aria-label="Oyun Kontrolleri">
+  <button class="cap-btn" id="fullBtn" title="Tam Ekran Aç / Kapat" aria-label="Tam Ekran">⛶ <span class="c-txt">Tam Ekran</span></button>
+  <button class="cap-btn" id="muteBtn" title="Sesi Aç / Kapat" aria-label="Ses">🔊 <span class="c-txt">Ses</span></button>
+  <button class="cap-btn" id="homeBtn" title="Giriş Ekranı" aria-label="Giriş">💧 <span class="c-txt">Giriş</span></button>
+</div>
+
+<!-- BOZDOĞAN SU KEMERİ İLERLEME KÖPRÜSÜ -->
+<div class="aqueduct-nav-wrap">
+  <nav class="aqueduct-bridge" aria-label="Su Medeniyeti Aşamaları">
+    <div class="water-channel-track">
+      <div class="water-channel-flow" id="waterFlowBar"></div>
+    </div>
+    <div class="arches-row" id="archesRow">
+      <span class="arch-pill" data-a="1">1 <span class="a-txt">Su Kemeri</span></span>
+      <span class="arch-pill" data-a="2">2 <span class="a-txt">Değirmen</span></span>
+      <span class="arch-pill" data-a="3">3 <span class="a-txt">3D Sarnıç</span></span>
+      <span class="arch-pill" data-a="4">4 <span class="a-txt">Işık Gösterisi</span></span>
+      <span class="arch-pill" data-a="5">5 <span class="a-txt">Çeşme Kitabesi</span></span>
+    </div>
+  </nav>
+</div>
+
+<main class="stage-shell">
+
+  <!-- ==================== GİRİŞ EKRANI ==================== -->
+  <section class="stage active" id="st-intro">
+    <div class="cistern-hero">
+      <div>
+        <span class="water-tag">💧 Ülkem Yanımda · İstanbul Su Medeniyeti</span>
+        <h1 class="mirror-heading" style="font-size:clamp(30px,4.5vw,50px);margin-top:12px">
+          Yeraltındaki Mühendislik: <span class="gold-word">Su Medeniyeti</span>
+        </h1>
+        <div class="mirror-echo" aria-hidden="true">Su Medeniyeti</div>
+
+        <div class="hero-lead">
+          <button class="drop-tts" data-audio="giris_merhaba" data-text="İstanbul'un yeraltı su dünyasına hoş geldin! Kuşatmalar sırasında kentin su ihtiyacını karşılayan Yerebatan ve Şerefiye sarnıçları ile Bozdoğan Su Kemeri eşsizdir. Yüzlerce sütunlu bu yapılar ve Osmanlı'nın tarihi çeşmeleri, su idaresinin nasıl büyük bir medeniyet unsuru olduğunu gösterir. Beş su atölyesinde kemerlere su verip tarihi çeşmeyi birlikte açmaya hazır mısın?" aria-label="Girişi dinle"><span>🔊</span></button>
+          <p>
+            Kuşatmalar sırasında kentin su ihtiyacını karşılayan <strong>Yerebatan</strong> ve <strong>Şerefiye</strong> sarnıçları ile <strong>Bozdoğan Su Kemeri</strong> eşsizdir. Yüzlerce sütunlu bu yapılar ve Osmanlı’nın <strong>tarihi çeşmeleri</strong>, su idaresinin nasıl büyük bir medeniyet unsuru olduğunu gösterir.
+          </p>
+        </div>
+
+        <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+          <button class="btn-jade" id="startBtn">💧 Su Kemerlerini Aç & Başla</button>
+        </div>
+      </div>
+
+      <div class="arch-gallery">
+        <div class="arch-frame">
+          <img src="gorseller/8/yerebatan.jpg" alt="Yerebatan Sarnıcı" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="water-fb" style="display:none"><svg viewBox="0 0 80 80" fill="none"><rect x="16" y="18" width="8" height="44" fill="#F5C469"/><rect x="36" y="18" width="8" height="44" fill="#F5C469"/><rect x="56" y="18" width="8" height="44" fill="#F5C469"/><path d="M8 64 Q40 72 72 64" stroke="#7EF2EA" stroke-width="5"/></svg><b>Yerebatan Sarnıcı</b></div>
+          <span class="arch-cap">Yerebatan Sarnıcı</span>
+        </div>
+        <div class="arch-frame">
+          <img src="gorseller/8/serefiye.jpg" alt="Şerefiye Sarnıcı" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="water-fb" style="display:none;background:radial-gradient(circle,#128983,#062226)"><svg viewBox="0 0 80 80" fill="none"><path d="M12 44 Q26 20 40 44 Q54 20 68 44" stroke="#7EF2EA" stroke-width="4" fill="none"/><rect x="36" y="34" width="8" height="30" fill="#FAF3E6"/></svg><b>Şerefiye Sarnıcı</b></div>
+          <span class="arch-cap">Şerefiye Sarnıcı</span>
+        </div>
+        <div class="arch-frame">
+          <img src="gorseller/8/bozdogan.jpg" alt="Bozdoğan Su Kemeri" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="water-fb" style="display:none;background:radial-gradient(circle,#B5692B,#083338)"><svg viewBox="0 0 80 80" fill="none"><path d="M8 24 H72 V62 H56 V44 A8 8 0 0 0 40 44 V62 H24 V44 A8 8 0 0 0 8 44 Z" fill="#EADAC0"/></svg><b>Bozdoğan Kemeri</b></div>
+          <span class="arch-cap">Bozdoğan Su Kemeri</span>
+        </div>
+        <div class="arch-frame">
+          <img src="gorseller/8/osmanli-cesme.jpg" alt="Osmanlı Tarihi Çeşmesi" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="water-fb" style="display:none;background:radial-gradient(circle,#149E72,#083338)"><svg viewBox="0 0 80 80" fill="none"><path d="M18 62 V28 Q40 12 62 28 V62 Z" fill="#FAF3E6"/><path d="M40 42 V58" stroke="#2AC2B8" stroke-width="5" stroke-linecap="round"/></svg><b>Tarihi Çeşmeler</b></div>
+          <span class="arch-cap">Osmanlı Çeşmeleri</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Öğrenci Onurlandırma Bannerı -->
+    <a class="fountain-honor" href="https://drive.google.com/file/d/1lrop3PF-rmPfmWEzk6K7cwpD_oFA-iTt/view?usp=drive_link" target="_blank" rel="noopener noreferrer">
+      <span class="fh-badge">⭐ ÖĞRENCİ ÇALIŞMASI</span>
+      <span>Eren Çalıkıran'ın çalışmasının tamamına ulaşmak için tıklayınız.</span>
+      <span aria-hidden="true">↗</span>
+    </a>
+  </section>
+
+  <!-- ==================== AŞAMA 1: BOZDOĞAN SU KEMERİ VANASI (İSİM / EYLEM) ==================== -->
+  <section class="stage" id="st-1">
+    <div class="marble-panel">
+      <div class="guide-bar">
+        <button class="drop-tts" data-audio="a1_yonerge" data-text="Birinci atölye! Bozdoğan Su Kemeri kente temiz su taşır. Su damlasındaki sözcüğü dinle. Eğer bir iş veya hareket bildiriyorsa — yani sonuna mak, mek gelebiliyorsa — Eylem Vanasına; bir varlığın veya yapının adıysa İsim Vanasına dokun!" aria-label="Yönergeyi dinle"><span>🔊</span></button>
+        <p><strong>1. ATÖLYE · İSİM (AD) mi, EYLEM (FİİL) mi?</strong> Damladaki kelimeyi dinle! Varlık/yapı adıysa <strong>İsim Vanasına</strong>, iş/hareket bildiriyorsa (<em>-mak/-mek</em> alıyorsa) <strong>Eylem Vanasına</strong> dokun!</p>
+      </div>
+
+      <div class="aqueduct-arena">
+        <div class="aq-top-strip">
+          <div class="aq-photo-mini">
+            <div class="aq-thumb">
+              <img src="gorseller/8/bozdogan.jpg" alt="Bozdoğan Su Kemeri" onerror="this.style.display='none';this.parentElement.innerHTML='<div style=\\'display:grid;place-items:center;height:100%;font-size:26px;color:#fff\\'>🏛️</div>'">
+            </div>
+            <div>
+              <strong style="font-size:14.5px;color:var(--jade-deep);display:block">Bozdoğan Su Kemeri</strong>
+              <small style="color:var(--muted);font-size:12.5px">Roma döneminden beri şehre yüksek kemerlerle su taşıyan anıt.</small>
+            </div>
+          </div>
+          <span class="fd" id="dropCount" style="font-size:20px;color:var(--jade-deep)">Damla: 1 / 6</span>
+        </div>
+
+        <div class="droplet-stage">
+          <div class="active-droplet">
+            <span id="dropIcon" style="font-size:34px">💧</span>
+            <strong id="dropWord">akmak</strong>
+            <button class="drop-tts sm" id="dropWordTts" aria-label="Sözcüğü dinle"><span>🔊</span></button>
+          </div>
+          <p id="dropHint" style="margin-top:10px;font-size:13.5px;color:#B9EBE7">İpucu: Kelimenin sonuna "-mak / -mek" geliyorsa o bir Eylemdir (Fiil)!</p>
+        </div>
+
+        <div class="valve-pipes">
+          <button class="valve-btn v-noun" id="btnNoun">
+            <span style="font-size:28px">🏛️</span>
+            <strong class="fd" style="font-size:21px">İSİM (AD) VANASI</strong>
+            <small style="opacity:.92">Varlık, eşya veya yapı adı (sütun, çeşme...)</small>
+            <div class="pipe-fill-row" id="nounDots"></div>
+          </button>
+          <button class="valve-btn v-verb" id="btnVerb">
+            <span style="font-size:28px">🌊</span>
+            <strong class="fd" style="font-size:21px">EYLEM (FİİL) VANASI</strong>
+            <small style="opacity:.92">İş, oluş veya hareket (-mak / -mek alır)</small>
+            <div class="pipe-fill-row" id="verbDots"></div>
+          </button>
+        </div>
+      </div>
+
+      <div class="fb-banner" id="fb1"></div>
+    </div>
+  </section>
+
+  <!-- ==================== AŞAMA 2: VİDEO & SU DEĞİRMENİ ÇARKI (ATASÖZLERİ) ==================== -->
+  <section class="stage" id="st-2">
+    <div class="marble-panel">
+      <div class="guide-bar">
+        <button class="drop-tts" data-audio="a2_yonerge" data-text="İkinci atölye! Sol ekrandan İstanbul'un yeraltı su medeniyetini izle. Sağdaki ahşap su değirmeninde suyla ilgili üç güzel Türk atasözü var ama birer kelimesi eksik. Çarkı döndürerek doğru kelimeyi kovaya getir ve Suyu Bırak düğmesine bas!" aria-label="Yönergeyi dinle"><span>🔊</span></button>
+        <p><strong>2. ATÖLYE · SU DEĞİRMENİ & ATASÖZLERİ:</strong> Su çarkını <strong>sola / sağa</strong> döndürerek suyla ilgili Türk atasözündeki eksik kelimeyi kovaya getir ve çarkı çalıştır!</p>
+      </div>
+
+      <div class="mill-grid">
+        <div class="cistern-cinema">
+          <div class="cc-screen">
+            <video id="waterVideo" controls playsinline preload="metadata">
+              <source src="videolar/8/su-medeniyeti.mp4" type="video/mp4">
+            </video>
+            <div class="cc-fb" id="ccFb">
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <span style="font-size:12px;font-weight:800;letter-spacing:.08em;color:var(--amber-bright)">🎬 SU MEDENİYETİ ÖZETİ</span>
+                <button class="drop-tts sm" id="ccTts" aria-label="Özeti dinle"><span>🔊</span></button>
+              </div>
+              <div id="ccBody" style="background:rgba(0,0,0,.32);border-radius:14px;padding:12px;margin:auto 0"></div>
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <button class="btn-stone" id="ccPrev" style="padding:5px 12px;font-size:12px">◀ Önceki</button>
+                <span id="ccNum" style="font-size:12.5px;font-weight:700">1 / 3</span>
+                <button class="btn-amber" id="ccNext" style="padding:5px 14px;font-size:12.5px">Sonraki ▶</button>
+              </div>
+            </div>
+          </div>
+          <div style="padding:12px 15px;color:#CBEAE8;font-size:13.5px;line-height:1.5">
+            💧 Su bizim kültürümüzde hem yaşam kaynağı hem de paylaşma ve bereketin simgesidir.
+          </div>
+        </div>
+
+        <div class="wheel-station">
+          <div class="proverb-banner">
+            <div>
+              <small id="millNum" style="color:var(--emerald);font-weight:800;display:block">ATASÖZÜ 1 / 3</small>
+              <p id="millSentence" style="font-family:var(--font-display);font-size:20px;color:var(--jade-deep);margin-top:3px"></p>
+            </div>
+            <button class="drop-tts sm" id="millTts" aria-label="Atasözünü dinle"><span>🔊</span></button>
+          </div>
+
+          <div class="mill-wheel-box">
+            <svg class="mill-svg" id="millSvg" viewBox="0 0 200 200" aria-hidden="true">
+              <g stroke="#7D4C1E" stroke-width="10" stroke-linecap="round">
+                <line x1="100" y1="14" x2="100" y2="186"/>
+                <line x1="14" y1="100" x2="186" y2="100"/>
+                <line x1="38" y1="38" x2="162" y2="162"/>
+                <line x1="162" y1="38" x2="38" y2="162"/>
+              </g>
+              <circle cx="100" cy="100" r="64" fill="none" stroke="#B5692B" stroke-width="16"/>
+              <circle cx="100" cy="100" r="64" fill="none" stroke="#F5C469" stroke-width="4" stroke-dasharray="14 10"/>
+              <!-- 4 Su Kovası -->
+              <rect x="86" y="6" width="28" height="18" rx="4" fill="#128983" stroke="#fff" stroke-width="2"/>
+              <rect x="86" y="176" width="28" height="18" rx="4" fill="#128983" stroke="#fff" stroke-width="2"/>
+              <rect x="6" y="86" width="18" height="28" rx="4" fill="#128983" stroke="#fff" stroke-width="2"/>
+              <rect x="176" y="86" width="18" height="28" rx="4" fill="#128983" stroke="#fff" stroke-width="2"/>
+              <circle cx="100" cy="100" r="22" fill="#083338" stroke="#F5C469" stroke-width="5"/>
+            </svg>
+          </div>
+
+          <div class="mill-readout" id="millReadout">---</div>
+
+          <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+            <button class="btn-stone" id="millLeft">⟲ Çarkı Çevir</button>
+            <button class="btn-jade" id="millPour" style="padding:10px 22px;font-size:16px">💧 Suyu Bırak!</button>
+            <button class="btn-stone" id="millRight">Çarkı Çevir ⟳</button>
+          </div>
+
+          <div class="fb-banner" id="fb2" style="width:100%"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== AŞAMA 3: 3D YEREBATAN SARNICI & SOMUT / SOYUT İSİMLER ==================== -->
+  <section class="stage" id="st-3">
+    <div class="marble-panel">
+      <div class="guide-bar">
+        <button class="drop-tts" data-audio="a3_yonerge" data-text="Üçüncü atölye! Üç boyutlu Yerebatan Sarnıcı'nın mermer sütunları arasındasın. Aşağıdaki altı fenerden birini seç. Eğer beş duyumuzla görebiliyor veya dokunabiliyorsak Somut Havuza, yalnızca kalbimizle ve aklımızla hissediyorsak Soyut Aynaya bırak ki sarnıcın sütunları ışıkla dolsun!" aria-label="Yönergeyi dinle"><span>🔊</span></button>
+        <p><strong>3. ATÖLYE · 3D YEREBATAN SARNICI & SOMUT / SOYUT:</strong> Bir fener seç! Görebildiğimiz, dokunabildiğimiz varlıkları <strong>Somut Havuza</strong>, sadece hissettiğimiz kavramları <strong>Soyut Aynaya</strong> bırak!</p>
+      </div>
+
+      <div class="cistern3d-wrap">
+        <canvas id="three-cistern" aria-label="3D Yerebatan Sarnıcı sütunları ve su yansıması"></canvas>
+        <div class="cistern-hud">
+          <span class="ch-pill" id="pillarLitCount">🕯️ Aydınlanan Sütun: 0 / 6</span>
+          <button class="ch-pill" id="cisternLightToggle">✨ Sarnıç Işığı: Altın / Zümrüt</button>
+        </div>
+        <div style="position:absolute;bottom:10px;left:12px;right:12px;text-align:center;font-size:12.5px;font-weight:700;color:#D8F5F3;pointer-events:none;background:rgba(5,27,30,.65);padding:4px 10px;border-radius:999px">
+          ✋ 3D Sarnıç Sütunlarının Arasında Gezinmek İçin Sürükle
+        </div>
+      </div>
+
+      <div class="mirror-pools-grid">
+        <div class="lantern-rack">
+          <strong style="font-size:14.5px;color:var(--jade-deep)">1. Adım — Sarnıç Fenerini Seç:</strong>
+          <div class="lantern-chips" id="lanternChips"></div>
+        </div>
+
+        <div>
+          <strong style="font-size:14.5px;color:var(--jade-deep);display:block;margin-bottom:8px">2. Adım — Doğru Su Aynasına Bırak:</strong>
+          <div class="pool-bins">
+            <button class="pool-bin pool-concrete" id="binConcrete">
+              <span style="font-size:26px">✋</span>
+              <strong class="fd" style="font-size:19px">SOMUT İSİM</strong>
+              <small style="opacity:.9">Gözle görülür, elle tutulur</small>
+              <div class="pool-tags" id="tagsConcrete"></div>
+            </button>
+            <button class="pool-bin pool-abstract" id="binAbstract">
+              <span style="font-size:26px">💭</span>
+              <strong class="fd" style="font-size:19px">SOYUT İSİM</strong>
+              <small style="opacity:.9">Duygu, düşünce, kavram</small>
+              <div class="pool-tags" id="tagsAbstract"></div>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="fb-banner" id="fb3"></div>
+    </div>
+  </section>
+
+  <!-- ==================== AŞAMA 4: ŞEREFİYE IŞIK GÖSTERİSİ (DEVRİK -> KURALLI CÜMLE) ==================== -->
+  <section class="stage" id="st-4">
+    <div class="marble-panel">
+      <div class="guide-bar">
+        <button class="drop-tts" data-audio="a4_yonerge" data-text="Dördüncü atölye! Şerefiye Sarnıcı'ndaki muhteşem ışık gösterisindeyiz. Duvardaki devrik cümlelerde eylem olan yüklem ortada kalmış. Cümleyi kurallı hâle getirmek için eylem bildiren sözcüğe dokun ve onu cümlenin en sonuna ışınla!" aria-label="Yönergeyi dinle"><span>🔊</span></button>
+        <p><strong>4. ATÖLYE · ŞEREFİYE IŞIK GÖSTERİSİ (DEVRİK ➔ KURALLI):</strong> Türkçede <strong>kurallı cümlede</strong> eylem (yüklem) <strong>en sonda</strong> olur. Ortada kalmış <strong>eylem sözcüğüne dokun</strong> ve cümleyi düzelt!</p>
+      </div>
+
+      <div class="projection-wall">
+        <div class="proj-top">
+          <span style="font-size:13px;font-weight:800;letter-spacing:.08em;color:var(--aqua-glow)">✨ ŞEREFİYE SARNICI 360° IŞIK PROJEKSİYONU</span>
+          <span id="projCount" style="font-weight:800;color:var(--amber-bright)">Cümle: 1 / 4</span>
+        </div>
+
+        <div class="serefiye-photo-bar">
+          <div class="serefiye-thumb">
+            <img src="gorseller/8/serefiye.jpg" alt="Şerefiye Sarnıcı Işık Gösterisi" onerror="this.style.display='none';this.parentElement.innerHTML='<div style=\\'display:grid;place-items:center;height:100%;font-size:26px\\'>✨</div>'">
+          </div>
+          <div style="flex:1">
+            <small style="color:var(--aqua-glow);font-weight:700;display:block">1.600 Yıllık Şerefiye Sarnıcı</small>
+            <span style="font-size:13.5px;color:#E2F4F3">Işık gösterisi için bu devrik cümledeki <strong>eylem (yüklem)</strong> sözcüğünü bulup tıkla!</span>
+          </div>
+          <button class="drop-tts sm" id="projTts" aria-label="Cümleyi dinle"><span>🔊</span></button>
+        </div>
+
+        <div class="ripple-words" id="rippleWords"></div>
+        <div class="fb-banner" id="fb4"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== AŞAMA 5: OSMANLI ÇEŞMESİ KİTABESİ (BİTİŞİK -de / AYRI de) ==================== -->
+  <section class="stage" id="st-5">
+    <div class="marble-panel">
+      <div class="guide-bar">
+        <button class="drop-tts" data-audio="a5_yonerge" data-text="Final atölyesi! Tarihi Osmanlı çeşmesinin mermer kitabesini tamamlayıp su borularını bağlayacağız. Cümleyi dinle: eğer de veya da cümleden çıkarıldığında anlam bozulmuyorsa ayrı yazılan bağlaçtır; nerede sorusuna cevap veriyorsa bitişik yazılan bulunma ekidir. Doğru pirinç kola dokun!" aria-label="Yönergeyi dinle"><span>🔊</span></button>
+        <p><strong>5. ATÖLYE · TARİHİ ÇEŞME KİTABESİ (BİTİŞİK "-de/-da" mi, AYRI "de/da" mı?):</strong> Cümleden çıkarınca anlam bozulmuyorsa <strong>Ayrı (Bağlaç)</strong>, yer bildiriyorsa <strong>Bitişik (Ek)</strong> kolunu çevir!</p>
+      </div>
+
+      <div class="fountain-layout">
+        <div class="cesme-card">
+          <div class="cesme-photo">
+            <img src="gorseller/8/osmanli-cesme.jpg" alt="Osmanlı Tarihi Meydan Çeşmesi" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+            <div class="water-fb" style="display:none"><span style="font-size:48px">⛲</span><strong>Osmanlı Tarihi Çeşmesi</strong><small>Herkese ücretsiz su sunan zarif mermer mimari</small></div>
+          </div>
+          <div class="pipe-meter">
+            <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;color:var(--jade-deep)">
+              <span>🚰 Mermer Su Boruları</span>
+              <span id="pipeStatus">0 / 4 Bağlandı</span>
+            </div>
+            <div class="pipe-nodes" id="pipeNodes">
+              <div class="p-node"></div><div class="p-node"></div><div class="p-node"></div><div class="p-node"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tablet-desk">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <strong class="fd" id="kitabeNum" style="font-size:18px;color:var(--jade-deep)">Kitabe Satırı 1 / 4</strong>
+            <span style="font-size:12.5px;font-weight:700;color:var(--muted)">İpucu: "dahi / bile" anlamı varsa AYRI!</span>
+          </div>
+
+          <div class="inscrip-box">
+            <p id="kitabeText" style="font-family:var(--font-display);font-size:21px;color:var(--jade-deep);line-height:1.5"></p>
+            <button class="drop-tts sm" id="kitabeTts" aria-label="Kitabeyi dinle"><span>🔊</span></button>
+          </div>
+
+          <div class="lever-row" id="leverRow"></div>
+          <div class="fb-banner" id="fb5"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== FİNAL: TARİHİ ÇEŞME AÇILIŞ TÖRENİ (ETKİLEŞİMLİ MUSLUK) ==================== -->
+  <section class="stage" id="st-final">
+    <div class="finale-fountain-card">
+      <div style="text-align:center">
+        <span class="water-tag" style="background:rgba(245,196,105,.2);color:var(--amber-bright);border:1px solid var(--amber-bright)">⛲ TÜM SU KEMERLERİ DOLDU!</span>
+        <h2 style="font-size:clamp(28px,4.2vw,44px);margin:10px 0 8px;color:#fff">İstanbul Su Medeniyeti Ustası Oldun!</h2>
+        <div style="display:inline-flex;align-items:center;gap:12px;max-width:700px">
+          <button class="drop-tts" data-audio="final_tebrik" data-text="Tebrikler Su Medeniyeti Ustası! Bozdoğan Su Kemeri, Yerebatan ve Şerefiye sarnıçları ile Osmanlı'nın tarihi çeşmelerini keşfettin; isim ve eylem, atasözleri, somut ve soyut isimler, kurallı cümle ve de da yazımı görevlerini başarıyla tamamladın! Şimdi altın musluğu çevirip tarihi çeşmeyi açabilirsin." aria-label="Tebriği dinle"><span>🔊</span></button>
+          <p style="color:#D2EEEC;font-size:15.5px;text-align:left">Aşağıdaki <strong>Altın Musluğa</strong> dokunarak tarihi Osmanlı çeşmesinin açılışını yap ve su şırıltısını dinle!</p>
+        </div>
+      </div>
+
+      <div class="finale-grid">
+        <div class="interactive-fountain">
+          <svg viewBox="0 0 300 260" aria-label="Etkileşimli Osmanlı Çeşmesi">
+            <!-- Mermer Çeşme Gövdesi -->
+            <path d="M40 230 V74 Q150 18 260 74 V230 Z" fill="#FAF3E6" stroke="#D99536" stroke-width="5"/>
+            <path d="M62 220 V86 Q150 42 238 86 V220 Z" fill="#E8D8B9" stroke="#B5986B" stroke-width="3"/>
+            <!-- Kitabe Plakası -->
+            <rect x="88" y="88" width="124" height="30" rx="8" fill="#083338" stroke="#F5C469" stroke-width="2.5"/>
+            <text x="150" y="108" text-anchor="middle" fill="#F5C469" font-family="Yesevi One, serif" font-size="13">SU GİBİ AZİZ OL</text>
+            <!-- Altın Musluk -->
+            <rect x="138" y="138" width="24" height="14" rx="4" fill="#F5C469" stroke="#7D4C1E" stroke-width="2"/>
+            <circle cx="150" cy="145" r="9" fill="#D99536" stroke="#fff" stroke-width="2"/>
+            <!-- Akan Su Animasyonu -->
+            <g class="water-stream" id="fountainStream">
+              <path d="M150 152 Q150 184 150 212" stroke="#7EF2EA" stroke-width="10" stroke-linecap="round">
+                <animate attributeName="stroke-width" values="8;12;8" dur=".6s" repeatCount="indefinite"/>
+              </path>
+              <ellipse cx="150" cy="216" rx="48" ry="10" fill="#2AC2B8">
+                <animate attributeName="rx" values="42;56;42" dur="1.1s" repeatCount="indefinite"/>
+              </ellipse>
+            </g>
+            <!-- Mermer Yalak -->
+            <path d="M74 214 H226 L212 246 H88 Z" fill="#FFFFFF" stroke="#B5986B" stroke-width="4"/>
+          </svg>
+          <button class="btn-amber" id="openTapBtn" style="margin-top:12px;width:100%">🚰 Altın Musluğu Çevir & Çeşmeyi Aç!</button>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div class="heritage-cards">
+            <div class="h-card"><strong>🏛️ Yerebatan Sarnıcı</strong><small>336 mermer sütunlu devasa yeraltı su deposu.</small></div>
+            <div class="h-card"><strong>✨ Şerefiye Sarnıcı</strong><small>1.600 yıllık zarif sütunlar ve ışık mirası.</small></div>
+            <div class="h-card"><strong>🌉 Bozdoğan Kemeri</strong><small>Kente kilometrelerce öteden su taşıyan taş kemer.</small></div>
+            <div class="h-card"><strong>⛲ Osmanlı Çeşmeleri</strong><small>Mahallelerde paylaşmayı yaşatan zarif su mimarisi.</small></div>
+          </div>
+
+          <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:6px">
+            <a class="btn-amber" href="https://memleketim.github.io/34/index.html" style="flex:1">🗺️ Haritaya Dön</a>
+            <button class="btn-stone" id="replayBtn">🔄 Yeniden Keşfet</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <a class="fountain-honor" href="https://drive.google.com/file/d/1lrop3PF-rmPfmWEzk6K7cwpD_oFA-iTt/view?usp=drive_link" target="_blank" rel="noopener noreferrer">
+      <span class="fh-badge">⭐ ÖĞRENCİ ÇALIŞMASI</span>
+      <span>Eren Çalıkıran'ın çalışmasının tamamına ulaşmak için tıklayınız.</span>
+      <span aria-hidden="true">↗</span>
+    </a>
+  </section>
+
+</main>
+
+<script>
+(() => {
+'use strict';
+
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i = a.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+/* =========================================================
+   1. HİBRİT SES MOTORU (MP3 -> AI TTS YEDEK + SU DAMLA SFX)
+   ========================================================= */
+let muted = false, curAudio = null, activeTts = null, trVoice = null, ac = null;
+
+function initVoices(){
+  try{
+    const vs = window.speechSynthesis ? speechSynthesis.getVoices() : [];
+    trVoice = vs.find(v => /^tr/i.test(v.lang)) || null;
+  }catch(e){}
+}
+if('speechSynthesis' in window){ initVoices(); speechSynthesis.onvoiceschanged = initVoices; }
+
+function getAC(){
+  try{
+    if(!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+    if(ac.state === 'suspended') ac.resume();
+  }catch(e){}
+  return ac;
+}
+function playTone(f, d, dur, type='sine', vol=0.12, slideTo=null){
+  if(muted) return;
+  const ctx = getAC(); if(!ctx) return;
+  try{
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, ctx.currentTime + d);
+    if(slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, ctx.currentTime + d + dur);
+    o.connect(g); g.connect(ctx.destination);
+    const t = ctx.currentTime + d;
+    g.gain.setValueAtTime(0.001, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.start(t); o.stop(t + dur + 0.04);
+  }catch(e){}
+}
+
+const sfx = {
+  droplet(){ playTone(460, 0, .12, 'sine', .14, 980); }, // Gerçekçi su damlası sesi
+  splash(){ [520,680,860,1040].forEach((f,i)=>playTone(f, i*.045, .16, 'sine', .09, f*1.25)); },
+  wheel(){ playTone(260, 0, .09, 'triangle', .1, 340); },
+  ok(){ [523, 659, 784, 1046].forEach((f,i)=>playTone(f, i*.075, .26, 'sine', .13)); },
+  err(){ playTone(270, 0, .14, 'triangle', .1); playTone(205, .1, .2, 'triangle', .09); },
+  fanfare(){ [523,659,784,1046,1318,1568].forEach((f,i)=>playTone(f, i*.085, .45, 'triangle', .13)); }
+};
+
+function stopVoice(){
+  if(curAudio){ try{ curAudio.pause(); curAudio.currentTime = 0; }catch(e){} curAudio = null; }
+  try{ if('speechSynthesis' in window) speechSynthesis.cancel(); }catch(e){}
+  if(activeTts){ activeTts.classList.remove('speaking'); activeTts = null; }
+}
+function speakAI(txt, btn){
+  if(muted || !txt) return;
+  try{
+    if('speechSynthesis' in window){
+      const u = new SpeechSynthesisUtterance(txt);
+      u.lang = 'tr-TR'; if(trVoice) u.voice = trVoice;
+      u.rate = 0.88; u.pitch = 1.05;
+      u.onend = u.onerror = () => { if(btn) btn.classList.remove('speaking'); };
+      if(btn){ btn.classList.add('speaking'); activeTts = btn; }
+      speechSynthesis.speak(u);
+    }
+  }catch(e){ if(btn) btn.classList.remove('speaking'); }
+}
+function playVoice(key, txt, btn=null){
+  stopVoice();
+  if(muted) return;
+  getAC();
+  if(!key){ speakAI(txt, btn); return; }
+  try{
+    const a = new Audio(`sesler/8/${key}.mp3`);
+    curAudio = a;
+    if(btn){ btn.classList.add('speaking'); activeTts = btn; }
+    let fbDone = false;
+    const fb = () => { if(fbDone) return; fbDone = true; curAudio = null; speakAI(txt, btn); };
+    a.onerror = fb;
+    a.onended = () => { if(btn) btn.classList.remove('speaking'); curAudio = null; };
+    const p = a.play();
+    if(p && p.catch) p.catch(fb);
+  }catch(e){ speakAI(txt, btn); }
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('.drop-tts');
+  if(!b) return;
+  e.stopPropagation();
+  playVoice(b.dataset.audio || '', b.dataset.text || '', b);
+});
+
+/* Tam Ekran ve Ses Kontrolleri */
+const muteBtn = document.getElementById('muteBtn');
+muteBtn.addEventListener('click', () => {
+  muted = !muted;
+  if(muted) stopVoice();
+  muteBtn.classList.toggle('muted', muted);
+  muteBtn.innerHTML = muted ? '🔇 <span class="c-txt">Kapalı</span>' : '🔊 <span class="c-txt">Ses</span>';
+});
+
+const fullBtn = document.getElementById('fullBtn');
+const canFS = !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
+if(!canFS) fullBtn.style.display = 'none';
+fullBtn.addEventListener('click', () => {
+  sfx.droplet();
+  try{
+    const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+    if(!fsEl){
+      const req = document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen;
+      if(req) req.call(document.documentElement).catch?.(()=>{});
+    } else {
+      const exit = document.exitFullscreen || document.webkitExitFullscreen;
+      if(exit) exit.call(document).catch?.(()=>{});
+    }
+  }catch(e){}
+});
+document.addEventListener('fullscreenchange', () => {
+  const isFS = !!document.fullscreenElement;
+  fullBtn.innerHTML = isFS ? '🗗 <span class="c-txt">Çık</span>' : '⛶ <span class="c-txt">Tam Ekran</span>';
+});
+
+/* =========================================================
+   2. ARKA PLAN SU HALKALARI KANVASI (Hafif ve Sakin)
+   ========================================================= */
+(function initCaustics(){
+  const c = document.getElementById('caustic-bg');
+  const ctx = c.getContext('2d');
+  let rings = [];
+  function resize(){ c.width = window.innerWidth; c.height = window.innerHeight; }
+  resize();
+  window.addEventListener('resize', resize);
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(reduce) return;
+
+  for(let i=0;i<7;i++){
+    rings.push({ x:Math.random()*c.width, y:Math.random()*c.height, r:Math.random()*160, max:160+Math.random()*140, spd:0.45+Math.random()*0.4 });
+  }
+  function draw(){
+    requestAnimationFrame(draw);
+    ctx.clearRect(0, 0, c.width, c.height);
+    rings.forEach(rg => {
+      rg.r += rg.spd;
+      if(rg.r > rg.max){ rg.r = 8; rg.x = Math.random()*c.width; rg.y = Math.random()*c.height; }
+      const alpha = (1 - rg.r/rg.max) * 0.28;
+      ctx.beginPath();
+      ctx.arc(rg.x, rg.y, rg.r, 0, Math.PI*2);
+      ctx.strokeStyle = `rgba(18, 137, 131, ${alpha})`;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    });
+  }
+  draw();
+})();
+
+/* =========================================================
+   3. EKRAN GEÇİŞİ, SU KEMERİ İLERLEME ÇUBUĞU & KONFETİ
+   ========================================================= */
+const doneArch = {1:false, 2:false, 3:false, 4:false, 5:false};
+let curStage = 0;
+
+function updateAqueductNav(){
+  let doneCount = 0;
+  document.querySelectorAll('.arch-pill').forEach(p => {
+    const n = +p.dataset.a;
+    if(doneArch[n]) doneCount++;
+    p.classList.toggle('active', n === curStage);
+    p.classList.toggle('done', !!doneArch[n]);
+  });
+  const pct = Math.max(10, Math.round((doneCount / 5) * 100));
+  document.getElementById('waterFlowBar').style.width = pct + '%';
+}
+
+function goStage(id){
+  stopVoice();
+  document.querySelectorAll('.stage').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({ top:0, behavior:'smooth' });
+
+  const m = id.match(/st-(\d)/);
+  curStage = m ? +m[1] : 0;
+  updateAqueductNav();
+
+  if(id === 'st-1') initStage1();
+  if(id === 'st-2') initStage2();
+  if(id === 'st-3'){ initStage3(); setTimeout(initThreeCistern, 80); }
+  if(id === 'st-4') initStage4();
+  if(id === 'st-5') initStage5();
+  if(id === 'st-final') initFinal();
+}
+
+function setFB(id, type, html, audioKey='', txt=''){
+  const el = document.getElementById(id);
+  el.className = `fb-banner show ${type}`;
+  el.innerHTML = `<span>${html}</span>`;
+  if(txt) playVoice(audioKey, txt);
+}
+
+function waterConfetti(n=60){
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const layer = document.getElementById('confetti-layer');
+  const cols = ['#2AC2B8','#7EF2EA','#F5C469','#149E72','#0E5A60','#D99536'];
+  for(let i=0;i<n;i++){
+    const d = document.createElement('div');
+    d.className = 'cf-drop';
+    d.style.left = Math.random()*100 + 'vw';
+    d.style.background = cols[i % cols.length];
+    d.style.setProperty('--d', (1.7 + Math.random()*1.5) + 's');
+    d.style.setProperty('--x', (Math.random()*210 - 105) + 'px');
+    d.style.setProperty('--r', (Math.random()*720 - 360) + 'deg');
+    d.style.animationDelay = (Math.random()*0.35) + 's';
+    layer.appendChild(d);
+    setTimeout(() => d.remove(), 3600);
+  }
+}
+
+document.getElementById('startBtn').addEventListener('click', () => { sfx.splash(); goStage('st-1'); });
+document.getElementById('homeBtn').addEventListener('click', () => { sfx.droplet(); goStage('st-intro'); });
+
+/* =========================================================
+   4. AŞAMA 1 — BOZDOĞAN SU KEMERİ VANASI (İSİM / EYLEM)
+   ========================================================= */
+const WATER_WORDS = [
+  { word:'akmak', type:'verb', icon:'🌊', audio:'a1_w1' },
+  { word:'sütun', type:'noun', icon:'🏛️', audio:'a1_w2' },
+  { word:'çeşme', type:'noun', icon:'⛲', audio:'a1_w3' },
+  { word:'biriktirmek', type:'verb', icon:'💧', audio:'a1_w4' },
+  { word:'kemer', type:'noun', icon:'🌉', audio:'a1_w5' },
+  { word:'süzülmek', type:'verb', icon:'✨', audio:'a1_w6' }
+];
+let dropQueue = [], nounCnt = 0, verbCnt = 0;
+
+function initStage1(){
+  if(!dropQueue.length && !doneArch[1]) dropQueue = shuffle(WATER_WORDS);
+  renderDroplet();
+}
+
+function renderDroplet(){
+  const doneN = nounCnt + verbCnt;
+  document.getElementById('dropCount').textContent = `Damla: ${Math.min(doneN+1, WATER_WORDS.length)} / ${WATER_WORDS.length}`;
+  document.getElementById('nounDots').innerHTML = [0,1,2].map(i => `<span class="pipe-drop ${i<nounCnt?'lit':''}"></span>`).join('');
+  document.getElementById('verbDots').innerHTML = [0,1,2].map(i => `<span class="pipe-drop ${i<verbCnt?'lit':''}"></span>`).join('');
+
+  if(!dropQueue.length){
+    document.getElementById('dropIcon').textContent = '🎉';
+    document.getElementById('dropWord').textContent = 'Kemer Doldu!';
+    return;
+  }
+  const cur = dropQueue[0];
+  document.getElementById('dropIcon').textContent = cur.icon;
+  document.getElementById('dropWord').textContent = cur.word;
+  const tb = document.getElementById('dropWordTts');
+  tb.dataset.audio = cur.audio;
+  tb.dataset.text = cur.word;
+}
+
+function routeDrop(chosen){
+  if(!dropQueue.length) return;
+  const cur = dropQueue[0];
+  if(cur.type === chosen){
+    sfx.droplet();
+    if(chosen === 'noun') nounCnt++; else verbCnt++;
+    dropQueue.shift();
+    renderDroplet();
+
+    if(!dropQueue.length){
+      doneArch[1] = true;
+      updateAqueductNav();
+      waterConfetti(55);
+      sfx.ok();
+      setFB('fb1', 'ok',
+        '💧 Harika! Bozdoğan Su Kemeri’nin tüm vanaları açıldı! <button class="btn-amber" style="padding:8px 18px;font-size:14.5px" id="toS2">2. Atölyeye Geç ▶</button>',
+        'a1_tamam', 'Harika! İsim ve eylem sözcüklerini ayırarak Bozdoğan Su Kemeri vanalarını doldurdun. İkinci atölyeye geçebilirsin!');
+      document.getElementById('toS2').addEventListener('click', () => { sfx.splash(); goStage('st-2'); });
+    } else {
+      setFB('fb1', 'ok', `✅ Doğru vana! "${cur.word}" bir ${chosen==='verb'?'eylemdir (fiil)':'isimdir (ad)'}.`, '', `Doğru! ${cur.word}.`);
+    }
+  } else {
+    sfx.err();
+    setFB('fb1', 'err', `💡 "${cur.word}" bir iş/hareket mi bildiriyor (-mak/-mek alıyor), yoksa bir varlığın adı mı?`, 'tekrar_dene', 'Tekrar dene! Bu sözcük varlık adı mı yoksa hareket mi bildiriyor?');
+  }
+}
+document.getElementById('btnNoun').addEventListener('click', () => routeDrop('noun'));
+document.getElementById('btnVerb').addEventListener('click', () => routeDrop('verb'));
+
+/* =========================================================
+   5. AŞAMA 2 — VİDEO & SU DEĞİRMENİ ÇARKI (ATASÖZLERİ)
+   ========================================================= */
+const CC_SLIDES = [
+  { title:'Yerebatan & Şerefiye Sarnıçları', txt:'Kuşatma ve kuraklık günlerinde İstanbul’un su ihtiyacını karşılamak için yerin altına yüzlerce sütunlu dev su sarayları yapılmıştır.' },
+  { title:'Bozdoğan Su Kemeri', txt:'Yüksek taş kemerleriyle kilometrelerce uzaklıktaki orman sularını şehrin merkezindeki sarnıçlara taşımıştır.' },
+  { title:'Osmanlı Tarihi Çeşmeleri', txt:'Her mahalle meydanında kurulan mermer çeşmeler, suyun herkesle ücretsiz paylaşıldığı zarif bir medeniyet kültürüdür.' }
+];
+let ccIdx = 0, ccInit = false;
+
+const PROVERBS = [
+  {
+    sentence:'Damlaya damlaya ___ olur.',
+    correct:'göl', opts:['taş', 'göl', 'çatı', 'kum'],
+    full:'Damlaya damlaya göl olur.', meaning:'Küçük birikimler zamanla büyük değerlere ulaşır.', audio:'a2_p1'
+  },
+  {
+    sentence:'Taşıma ___ ile değirmen dönmez.',
+    correct:'su', opts:['rüzgâr', 'kum', 'su', 'bulut'],
+    full:'Taşıma su ile değirmen dönmez.', meaning:'Kalıcı başarı için kendi sürekli kaynağımız ve emeğimiz gerekir.', audio:'a2_p2'
+  },
+  {
+    sentence:'Su gibi ___ ol!',
+    correct:'aziz', opts:['sessiz', 'soğuk', 'hızlı', 'aziz'],
+    full:'Su gibi aziz ol!', meaning:'Su ikram eden kişiye söylenen çok güzel bir Türk teşekkür ve dua sözüdür.', audio:'a2_p3'
+  }
+];
+let millIdx = 0, wheelAngle = 0, bucketIdx = 0, curBuckets = [];
+
+function initStage2(){
+  if(!ccInit){
+    ccInit = true;
+    const v = document.getElementById('waterVideo');
+    const fb = document.getElementById('ccFb');
+    const showFb = () => { v.style.display='none'; fb.classList.add('active'); renderCcSlide(); };
+    v.addEventListener('error', showFb, true);
+    const s = v.querySelector('source'); if(s) s.addEventListener('error', showFb);
+    setTimeout(() => { if(v.networkState === 3 || (v.readyState === 0 && v.error)) showFb(); }, 1100);
+  }
+  renderCcSlide();
+  loadMill();
+}
+
+function renderCcSlide(){
+  const sl = CC_SLIDES[ccIdx];
+  document.getElementById('ccBody').innerHTML = `<strong class="fd" style="color:var(--amber-bright);display:block;margin-bottom:5px;font-size:16px">${sl.title}</strong><p style="font-size:13.5px;line-height:1.5">${sl.txt}</p>`;
+  document.getElementById('ccNum').textContent = `${ccIdx+1} / ${CC_SLIDES.length}`;
+  const tb = document.getElementById('ccTts');
+  tb.dataset.audio = `a2_slayt${ccIdx+1}`;
+  tb.dataset.text = `${sl.title}. ${sl.txt}`;
+}
+document.getElementById('ccPrev').addEventListener('click', () => { sfx.droplet(); ccIdx = (ccIdx - 1 + CC_SLIDES.length)%CC_SLIDES.length; renderCcSlide(); });
+document.getElementById('ccNext').addEventListener('click', () => { sfx.droplet(); ccIdx = (ccIdx + 1)%CC_SLIDES.length; renderCcSlide(); });
+
+function loadMill(){
+  const p = PROVERBS[millIdx];
+  document.getElementById('millNum').textContent = `ATASÖZÜ ${millIdx+1} / ${PROVERBS.length}`;
+  document.getElementById('millSentence').textContent = p.sentence;
+  const tb = document.getElementById('millTts');
+  tb.dataset.audio = p.audio;
+  tb.dataset.text = p.sentence.replace('___', 'boşluk');
+
+  // Başlangıçta doğru cevaptan FARKLI bir kovada başlat!
+  curBuckets = shuffle(p.opts);
+  bucketIdx = 0;
+  if(curBuckets[bucketIdx] === p.correct) bucketIdx = 1;
+  wheelAngle = bucketIdx * 90;
+  updateMillUI();
+  document.getElementById('fb2').className = 'fb-banner';
+}
+
+function updateMillUI(){
+  document.getElementById('millSvg').style.transform = `rotate(${wheelAngle}deg)`;
+  document.getElementById('millReadout').textContent = curBuckets[bucketIdx];
+}
+
+document.getElementById('millLeft').addEventListener('click', () => {
+  sfx.wheel(); wheelAngle -= 90; bucketIdx = (bucketIdx - 1 + curBuckets.length)%curBuckets.length; updateMillUI();
+});
+document.getElementById('millRight').addEventListener('click', () => {
+  sfx.wheel(); wheelAngle += 90; bucketIdx = (bucketIdx + 1)%curBuckets.length; updateMillUI();
+});
+
+document.getElementById('millPour').addEventListener('click', () => {
+  const p = PROVERBS[millIdx];
+  const chosen = curBuckets[bucketIdx];
+  if(chosen === p.correct){
+    sfx.splash();
+    setTimeout(() => sfx.ok(), 160);
+    wheelAngle += 360;
+    document.getElementById('millSvg').style.transform = `rotate(${wheelAngle}deg)`;
+    document.getElementById('millSentence').textContent = p.full;
+
+    if(millIdx < PROVERBS.length - 1){
+      setFB('fb2', 'ok', `💧 Değirmen döndü! "${p.full}" — ${p.meaning}`, '', `${p.full} ${p.meaning}`);
+      setTimeout(() => { millIdx++; loadMill(); }, 2700);
+    } else {
+      doneArch[2] = true;
+      updateAqueductNav();
+      waterConfetti(55);
+      setFB('fb2', 'ok',
+        `🎡 Harika! "${p.full}" — Tüm su atasözlerini tamamladın! <button class="btn-amber" style="padding:8px 18px;font-size:14.5px" id="toS3">3D Sarnıca İn ▶</button>`,
+        'a2_tamam', 'Harika! Suyla ilgili tüm atasözlerini su değirmeni çarkıyla doğru tamamladın. Şimdi üç boyutlu Yerebatan Sarnıcı\'na inebilirsin!');
+      document.getElementById('toS3').addEventListener('click', () => { sfx.splash(); goStage('st-3'); });
+    }
+  } else {
+    sfx.err();
+    setFB('fb2', 'err', `🎡 "${chosen}" bu atasözüne uymadı! Çarkı çevirip diğer kovaları dene.`, 'tekrar_dene', 'Tekrar dene! Çarkı çevirip doğru sözcüğü kovaya getir.');
+  }
+});
+
+/* =========================================================
+   6. AŞAMA 3 — 3D YEREBATAN SARNICI & SOMUT / SOYUT FENERLERİ
+   ========================================================= */
+let cistern3dReady = false, cisternGrp, pillarLights = [], koiMesh, cisternToneAmber = true;
+function initThreeCistern(){
+  if(cistern3dReady || !window.THREE) return;
+  try{
+    const canvas = document.getElementById('three-cistern');
+    const w = canvas.parentElement.clientWidth || 760;
+    const h = 330;
+    const renderer = new THREE.WebGLRenderer({ canvas, alpha:true, antialias:true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(w, h);
+
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x051B1E, 0.065);
+    const cam = new THREE.PerspectiveCamera(45, w/h, 0.1, 60);
+    cam.position.set(0, 1.4, 8.2);
+    cam.lookAt(0, 0.5, -1);
+
+    scene.add(new THREE.AmbientLight(0x2d7876, 0.72));
+    const mainPt = new THREE.PointLight(0xF5C469, 1.8, 22);
+    mainPt.position.set(0, 2.5, 4);
+    scene.add(mainPt);
+
+    cisternGrp = new THREE.Group();
+
+    // Sarnıç Zümrüt Su Zemini
+    const waterFloor = new THREE.Mesh(
+      new THREE.PlaneGeometry(18, 18),
+      new THREE.MeshStandardMaterial({ color:0x0A4B4F, roughness:0.12, metalness:0.65 })
+    );
+    waterFloor.rotation.x = -Math.PI/2;
+    waterFloor.position.y = -1.2;
+    cisternGrp.add(waterFloor);
+
+    // 6 Öne Çıkan Mermer Sütun + Kaide + Işık Halkası (Her doğru cevapta 1 sütun parlar!)
+    const colMat = new THREE.MeshStandardMaterial({ color:0xE8DCC8, roughness:0.65 });
+    const coords = [[-3.2, 1.4], [3.2, 1.4], [-3.2, -1.6], [3.2, -1.6], [-3.2, -4.6], [3.2, -4.6]];
+    pillarLights = [];
+    coords.forEach(([cx, cz]) => {
+      const col = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.32, 4.2, 20), colMat);
+      col.position.set(cx, 0.9, cz); cisternGrp.add(col);
+
+      const cap = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.35, 0.85), colMat);
+      cap.position.set(cx, 3.05, cz); cisternGrp.add(cap);
+
+      const base = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.45, 0.88), colMat);
+      base.position.set(cx, -0.95, cz); cisternGrp.add(base);
+
+      // Sütun tabanı aydınlatma halkası
+      const ringMat = new THREE.MeshBasicMaterial({ color:0x1E4B4E });
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.54, 0.05, 8, 24), ringMat);
+      ring.rotation.x = Math.PI/2;
+      ring.position.set(cx, -1.14, cz);
+      cisternGrp.add(ring);
+      pillarLights.push(ringMat);
+    });
+
+    // Ortada Ahşap Yürüyüş Yolu
+    const walkway = new THREE.Mesh(
+      new THREE.BoxGeometry(1.7, 0.14, 12),
+      new THREE.MeshStandardMaterial({ color:0x6E4725, roughness:0.85 })
+    );
+    walkway.position.set(0, -0.92, -1.5);
+    cisternGrp.add(walkway);
+
+    // Suyun içinde yüzen altın Koi balığı
+    koiMesh = new THREE.Mesh(
+      new THREE.ConeGeometry(0.16, 0.65, 10),
+      new THREE.MeshStandardMaterial({ color:0xFF8C42, emissive:0x8A320A, roughness:0.3 })
+    );
+    koiMesh.rotation.z = Math.PI/2;
+    koiMesh.position.set(1.5, -1.08, 0.5);
+    cisternGrp.add(koiMesh);
+
+    scene.add(cisternGrp);
+
+    let drag = false, px = 0;
+    canvas.addEventListener('pointerdown', e => { drag = true; px = e.clientX; });
+    window.addEventListener('pointerup', () => drag = false);
+    window.addEventListener('pointermove', e => {
+      if(!drag) return;
+      cisternGrp.rotation.y = Math.max(-0.55, Math.min(0.55, cisternGrp.rotation.y + (e.clientX - px)*0.006));
+      px = e.clientX;
+    });
+
+    document.getElementById('cisternLightToggle').addEventListener('click', () => {
+      sfx.droplet();
+      cisternToneAmber = !cisternToneAmber;
+      mainPt.color.setHex(cisternToneAmber ? 0xF5C469 : 0x7EF2EA);
+      syncCisternLights();
+    });
+
+    function animC(){
+      requestAnimationFrame(animC);
+      const t = Date.now()*0.0012;
+      if(!drag) cisternGrp.rotation.y = Math.sin(t*0.5)*0.14;
+      koiMesh.position.x = Math.cos(t)*1.8;
+      koiMesh.position.z = -0.5 + Math.sin(t)*2.2;
+      koiMesh.rotation.y = -t;
+      renderer.render(scene, cam);
+    }
+    animC();
+    cistern3dReady = true;
+    syncCisternLights();
+  }catch(e){}
+}
+
+const LANTERNS = [
+  { id:0, word:'mermer', type:'concrete', audio:'a3_l1' },
+  { id:1, word:'huzur', type:'abstract', audio:'a3_l2' },
+  { id:2, word:'sütun', type:'concrete', audio:'a3_l3' },
+  { id:3, word:'sabır', type:'abstract', audio:'a3_l4' },
+  { id:4, word:'çeşme', type:'concrete', audio:'a3_l5' },
+  { id:5, word:'emek', type:'abstract', audio:'a3_l6' }
+];
+let lanternPlaced = new Set(), selectedLanternId = null, concreteList = [], abstractList = [], lanternOrder = [];
+
+function syncCisternLights(){
+  const litCnt = lanternPlaced.size;
+  const colHex = cisternToneAmber ? 0xF5C469 : 0x7EF2EA;
+  pillarLights.forEach((mat, i) => {
+    mat.color.setHex(i < litCnt ? colHex : 0x1E4B4E);
+  });
+}
+
+function initStage3(){
+  if(!lanternOrder.length) lanternOrder = shuffle(LANTERNS.map(l => l.id));
+  renderStage3();
+}
+
+function renderStage3(){
+  document.getElementById('pillarLitCount').textContent = `🕯️ Aydınlanan Sütun: ${lanternPlaced.size} / ${LANTERNS.length}`;
+  syncCisternLights();
+
+  const box = document.getElementById('lanternChips');
+  box.innerHTML = lanternOrder.map(id => {
+    const l = LANTERNS[id];
+    return `
+      <div class="lantern-chip ${lanternPlaced.has(id)?'placed':''} ${selectedLanternId===id?'selected':''}" data-lid="${id}" role="button" tabindex="0">
+        <span>🕯️ ${l.word}</span>
+        <button class="drop-tts sm" data-audio="${l.audio}" data-text="${l.word}" aria-label="Sözcüğü dinle"><span>🔊</span></button>
+      </div>
+    `;
+  }).join('');
+
+  box.querySelectorAll('.lantern-chip').forEach(el => el.addEventListener('click', e => {
+    if(e.target.closest('.drop-tts')) return;
+    sfx.droplet();
+    selectedLanternId = +el.dataset.lid;
+    renderStage3();
+  }));
+
+  document.getElementById('tagsConcrete').innerHTML = concreteList.map(w => `<span class="p-tag">✓ ${w}</span>`).join('');
+  document.getElementById('tagsAbstract').innerHTML = abstractList.map(w => `<span class="p-tag">✓ ${w}</span>`).join('');
+}
+
+function dropLantern(poolType){
+  if(selectedLanternId === null){
+    setFB('fb3', 'info', '🕯️ Önce sol taraftan bir sarnıç fenerine dokunup seç!', '', 'Önce bir fener seç.');
+    return;
+  }
+  const l = LANTERNS[selectedLanternId];
+  if(l.type === poolType){
+    sfx.splash();
+    lanternPlaced.add(l.id);
+    if(poolType === 'concrete') concreteList.push(l.word); else abstractList.push(l.word);
+    selectedLanternId = null;
+    renderStage3();
+
+    if(lanternPlaced.size === LANTERNS.length){
+      doneArch[3] = true;
+      updateAqueductNav();
+      waterConfetti(60);
+      sfx.ok();
+      setFB('fb3', 'ok',
+        '🕯️ Muhteşem! 3D Yerebatan Sarnıcı’nın 6 sütunu da somut ve soyut fenerlerle aydınlandı! <button class="btn-amber" style="padding:8px 18px;font-size:14.5px" id="toS4">4. Atölyeye Geç ▶</button>',
+        'a3_tamam', 'Muhteşem! Somut ve soyut isimleri hatasız ayırarak üç boyutlu Yerebatan Sarnıcı\'nın tüm sütunlarını aydınlattın. Dördüncü atölyeye geçebilirsin!');
+      document.getElementById('toS4').addEventListener('click', () => { sfx.splash(); goStage('st-4'); });
+    } else {
+      setFB('fb3', 'ok', `✨ Sütun aydınlandı! "${l.word}" bir ${poolType==='concrete'?'somut (elle tutulur/gözle görülür)':'soyut (hissedilen)'} isimdir.`, '', `Doğru! ${l.word}.`);
+    }
+  } else {
+    sfx.err();
+    setFB('fb3', 'err', `💡 "${l.word}" kelimesine elinle dokunup gözünle görebilir misin (Somut), yoksa sadece kalbinle mi hissedersin (Soyut)?`, 'tekrar_dene', 'Tekrar dene! Bu kelimeyi görebiliyor musun yoksa sadece hissediyor musun?');
+  }
+}
+document.getElementById('binConcrete').addEventListener('click', () => dropLantern('concrete'));
+document.getElementById('binAbstract').addEventListener('click', () => dropLantern('abstract'));
+
+/* =========================================================
+   7. AŞAMA 4 — ŞEREFİYE IŞIK GÖSTERİSİ (DEVRİK -> KURALLI CÜMLE)
+   ========================================================= */
+const PROJ_SENTENCES = [
+  {
+    words:['Yerebatan', 'Sarnıcı’nda', 'yükselir', 'yüzlerce', 'sütun'],
+    verbIdx:2,
+    fixed:'Yerebatan Sarnıcı’nda yüzlerce sütun yükselir.',
+    audio:'a4_s1'
+  },
+  {
+    words:['Bozdoğan', 'Kemeri', 'taşırdı', 'şehre', 'temiz', 'su'],
+    verbIdx:2,
+    fixed:'Bozdoğan Kemeri şehre temiz su taşırdı.',
+    audio:'a4_s2'
+  },
+  {
+    words:['Parlıyor', 'Şerefiye', 'Sarnıcı’nın', 'tarihi', 'duvarları'],
+    verbIdx:0,
+    fixed:'Şerefiye Sarnıcı’nın tarihi duvarları parlıyor.',
+    audio:'a4_s3'
+  },
+  {
+    words:['Osmanlı', 'çeşmeleri', 'anlatır', 'paylaşma', 'kültürünü'],
+    verbIdx:2,
+    fixed:'Osmanlı çeşmeleri paylaşma kültürünü anlatır.',
+    audio:'a4_s4'
+  }
+];
+let projIdx = 0, projBusy = false;
+
+function initStage4(){
+  loadProjection();
+}
+
+function loadProjection(){
+  projBusy = false;
+  const p = PROJ_SENTENCES[projIdx];
+  document.getElementById('projCount').textContent = `Cümle: ${projIdx+1} / ${PROJ_SENTENCES.length}`;
+  const tb = document.getElementById('projTts');
+  tb.dataset.audio = p.audio;
+  tb.dataset.text = p.words.join(' ');
+
+  const box = document.getElementById('rippleWords');
+  box.innerHTML = p.words.map((w, i) => `<button class="r-word" data-wi="${i}">${w}</button>`).join('');
+  box.querySelectorAll('.r-word').forEach(btn => btn.addEventListener('click', () => {
+    if(projBusy) return;
+    const wi = +btn.dataset.wi;
+    if(wi === p.verbIdx){
+      projBusy = true;
+      sfx.splash();
+      setTimeout(() => sfx.ok(), 120);
+      // Yüklemi sona ışınlayarak kurallı hâlini göster!
+      const ordered = p.words.filter((_, idx) => idx !== p.verbIdx);
+      const verbWord = p.words[p.verbIdx].toLocaleLowerCase('tr-TR');
+      ordered[0] = ordered[0].charAt(0).toLocaleUpperCase('tr-TR') + ordered[0].slice(1);
+      box.innerHTML = ordered.map(w => `<span class="r-word">${w}</span>`).join('') +
+                      `<span class="r-word moved-verb">${verbWord}.</span>`;
+
+      if(projIdx < PROJ_SENTENCES.length - 1){
+        setFB('fb4', 'ok', `✨ Kurallı oldu: "${p.fixed}" — Sıradaki ışık yansıması geliyor...`, '', `Harika! ${p.fixed}`);
+        setTimeout(() => { projIdx++; loadProjection(); }, 2200);
+      } else {
+        doneArch[4] = true;
+        updateAqueductNav();
+        waterConfetti(60);
+        setFB('fb4', 'ok',
+          '✨ Müthiş! Tüm devrik cümleleri kurallı hâle getirerek Şerefiye ışık gösterisini tamamladın! <button class="btn-amber" style="padding:8px 18px;font-size:14.5px" id="toS5">Final Atölyesine Geç ▶</button>',
+          'a4_tamam', 'Müthiş! Tüm devrik cümlelerin yüklemlerini en sona taşıyarak kurallı cümleler kurdun. Final atölyesine geçebilirsin!');
+        document.getElementById('toS5').addEventListener('click', () => { sfx.splash(); goStage('st-5'); });
+      }
+    } else {
+      sfx.err();
+      setFB('fb4', 'err', '💡 Cümlede yapılan işi, hareketi bildiren kelime (yüklem) hangisi? Onu bulup dokun!', 'tekrar_dene', 'Tekrar dene! Cümledeki eylem kelimesini bulup dokun.');
+    }
+  }));
+  document.getElementById('fb4').className = 'fb-banner';
+}
+
+/* =========================================================
+   8. AŞAMA 5 — OSMANLI ÇEŞMESİ KİTABESİ (BİTİŞİK -de / AYRI de)
+   ========================================================= */
+const KITABES = [
+  {
+    prompt:"Yerebatan Sarnıcı'n[ ? ] yüzlerce mermer sütun bulunur.",
+    type:'joined',
+    fixed:"Yerebatan Sarnıcı'nda yüzlerce mermer sütun bulunur.",
+    explain:'Nerede? Sarnıçta! Yer bildirdiği için "-da" bulunma ekidir ve BİTİŞİK (kesmeyle) yazılır.',
+    audio:'a5_k1'
+  },
+  {
+    prompt:"Şerefiye Sarnıcı [ ? ] İstanbul'un en eski su yapılarındandır.",
+    type:'split',
+    fixed:"Şerefiye Sarnıcı da İstanbul'un en eski su yapılarındandır.",
+    explain:'"da" çıkarılınca anlam bozulmuyor ("dahi/bile" anlamında). O yüzden AYRI yazılan bağlaçtır!',
+    audio:'a5_k2'
+  },
+  {
+    prompt:"Osmanlı meydan çeşmelerin[ ? ] herkes ücretsiz su içerdi.",
+    type:'joined',
+    fixed:"Osmanlı meydan çeşmelerinde herkes ücretsiz su içerdi.",
+    explain:'Nerede? Çeşmelerinde! Bulunma hâl eki olduğu için kelimeye BİTİŞİK yazılır.',
+    audio:'a5_k3'
+  },
+  {
+    prompt:"Bozdoğan Su Kemeri [ ? ] asırlardır şehrin kalbinde ayaktadır.",
+    type:'split',
+    fixed:"Bozdoğan Su Kemeri de asırlardır şehrin kalbinde ayaktadır.",
+    explain:'"de" çıkarılınca cümle hâlâ anlamlı kalır; bağlaç olduğu için AYRI yazılır!',
+    audio:'a5_k4'
+  }
+];
+let kitIdx = 0, kitBusy = false;
+
+function initStage5(){
+  loadKitabe();
+}
+
+function loadKitabe(){
+  kitBusy = false;
+  const k = KITABES[kitIdx];
+  document.getElementById('kitabeNum').textContent = `Kitabe Satırı ${kitIdx+1} / ${KITABES.length}`;
+  document.getElementById('pipeStatus').textContent = `${kitIdx} / ${KITABES.length} Bağlandı`;
+  document.querySelectorAll('#pipeNodes .p-node').forEach((n, i) => n.classList.toggle('flowing', i < kitIdx));
+
+  document.getElementById('kitabeText').textContent = k.prompt;
+  const tb = document.getElementById('kitabeTts');
+  tb.dataset.audio = k.audio;
+  tb.dataset.text = k.fixed;
+
+  // İki kolun yerini her satırda karıştır!
+  const levers = shuffle([
+    { type:'joined', cls:'lev-joined', icon:'🔗', title:'BİTİŞİK (-de / -da)', sub:'Yer bildirir (Nerede?)' },
+    { type:'split', cls:'lev-split', icon:'✂️', title:'AYRI (de / da)', sub:'Bağlaçtır (Çıkarınca bozulmaz)' }
+  ]);
+  const row = document.getElementById('leverRow');
+  row.innerHTML = levers.map(lv => `
+    <button class="lever-btn ${lv.cls}" data-t="${lv.type}">
+      <span style="font-size:26px">${lv.icon}</span>
+      <strong class="fd" style="font-size:19px">${lv.title}</strong>
+      <small style="opacity:.92">${lv.sub}</small>
+    </button>
+  `).join('');
+
+  row.querySelectorAll('.lever-btn').forEach(btn => btn.addEventListener('click', () => {
+    if(kitBusy) return;
+    if(btn.dataset.t === k.type){
+      kitBusy = true;
+      sfx.splash();
+      setTimeout(() => sfx.ok(), 150);
+      document.getElementById('kitabeText').textContent = k.fixed;
+      document.querySelectorAll('#pipeNodes .p-node')[kitIdx].classList.add('flowing');
+      document.getElementById('pipeStatus').textContent = `${kitIdx+1} / ${KITABES.length} Bağlandı`;
+
+      if(kitIdx < KITABES.length - 1){
+        setFB('fb5', 'ok', `🚰 Boru bağlandı! ${k.explain}`, '', `Doğru! ${k.explain}`);
+        setTimeout(() => { kitIdx++; loadKitabe(); }, 2500);
+      } else {
+        doneArch[5] = true;
+        updateAqueductNav();
+        waterConfetti(90);
+        sfx.fanfare();
+        setFB('fb5', 'ok',
+          '⛲ Tüm mermer borular bağlandı! Tarihi çeşme açılışa hazır! <button class="btn-amber" style="padding:9px 20px;font-size:15px" id="toFinal">🚰 Çeşmeyi Aç ▶</button>',
+          'a5_tamam', 'Harika! Bitişik ve ayrı de da yazımını ustalıkla tamamlayıp tüm su borularını bağladın. Şimdi tarihi çeşmeyi açabilirsin!');
+        document.getElementById('toFinal').addEventListener('click', () => { sfx.splash(); goStage('st-final'); });
+      }
+    } else {
+      sfx.err();
+      setFB('fb5', 'err', '💡 Küçük test: "de / da"yı cümleden çıkarıp oku! Anlam bozulmuyorsa AYRI, yer bildiriyorsa BİTİŞİK yazılır.', 'tekrar_dene', 'Tekrar dene! De veya da yı cümleden çıkarınca anlam bozuluyor mu diye kontrol et.');
+    }
+  }));
+  document.getElementById('fb5').className = 'fb-banner';
+}
+
+/* =========================================================
+   9. FİNAL — ETKİLEŞİMLİ OSMANLI ÇEŞMESİ AÇILIŞI
+   ========================================================= */
+let tapOpened = false;
+function initFinal(){
+  tapOpened = false;
+  document.getElementById('fountainStream').classList.remove('on');
+  document.getElementById('openTapBtn').textContent = '🚰 Altın Musluğu Çevir & Çeşmeyi Aç!';
+  waterConfetti(70);
+}
+
+document.getElementById('openTapBtn').addEventListener('click', () => {
+  sfx.splash();
+  tapOpened = !tapOpened;
+  document.getElementById('fountainStream').classList.toggle('on', tapOpened);
+  if(tapOpened){
+    sfx.fanfare();
+    waterConfetti(95);
+    document.getElementById('openTapBtn').textContent = '💧 Çeşme GÜRÜL GÜRÜL Akıyor! (Su Gibi Aziz Ol!)';
+    playVoice('final_cesme', 'Su gibi aziz ol! İstanbul su medeniyeti çeşmesi senin emeğinle açıldı!');
+  } else {
+    document.getElementById('openTapBtn').textContent = '🚰 Altın Musluğu Çevir & Çeşmeyi Aç!';
+  }
+});
+
+document.getElementById('replayBtn').addEventListener('click', () => {
+  sfx.droplet();
+  Object.keys(doneArch).forEach(k => doneArch[k] = false);
+  dropQueue = []; nounCnt = 0; verbCnt = 0;
+  millIdx = 0;
+  lanternPlaced.clear(); selectedLanternId = null; concreteList = []; abstractList = []; lanternOrder = [];
+  projIdx = 0;
+  kitIdx = 0;
+  goStage('st-intro');
+});
+
+updateAqueductNav();
+})();
+</script>
+</body>
+</html>

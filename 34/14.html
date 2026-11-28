@@ -1,0 +1,1787 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spor Endüstrisi ve Taraftarlık Kültürü — İstanbul Arena</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700;800&family=Chakra+Petch:ital,wght@0,700;1,700&family=Oswald:wght@600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+<style>
+:root{
+  --arena:#F3F6FA;
+  --panel:#FFFFFF;
+  --navy:#0F172A;
+  --navy-2:#1E293B;
+  --turf:#0E9F6E;
+  --turf-dark:#06704C;
+  --turf-soft:#D4F8EA;
+  --gold:#F59E0B;
+  --gold-soft:#FEF3C7;
+  --crimson:#E11D48;
+  --crimson-soft:#FFE4E9;
+  --cyan:#06B6D4;
+  --cyan-soft:#CFFAFE;
+  --ink:#0F172A;
+  --muted:#475569;
+  --line:#D8E2EE;
+  --shadow:0 18px 44px rgba(15,23,42,.11);
+  --font-display:'Chakra Petch', system-ui, sans-serif;
+  --font-score:'Oswald', sans-serif;
+  --font-body:'Barlow', system-ui, -apple-system, sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{
+  min-height:100%;color:var(--ink);font-family:var(--font-body);overflow-x:hidden;
+  background:
+    radial-gradient(circle at 12% 0%, rgba(6,182,212,.16), transparent 36%),
+    radial-gradient(circle at 88% 4%, rgba(245,158,11,.16), transparent 34%),
+    linear-gradient(180deg, #EAF2FA 0%, #F5F8FC 50%, #ECF7F2 100%);
+}
+button,a{font-family:inherit}
+button{cursor:pointer;border:none;background:none;color:inherit}
+button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+h1,h2,h3,h4,.fd{font-family:var(--font-display)}
+
+/* Stadyum Çim Şerit Dokusu (Tıklamayı ASLA engellemez) */
+.pitch-stripes{
+  position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.04;
+  background:repeating-linear-gradient(
+    -24deg,
+    var(--turf) 0 42px,
+    transparent 42px 84px
+  );
+}
+
+/* Sabit Sol Üst Logo */
+.fixed-logo-wrap{
+  position:fixed;top:10px;left:14px;z-index:160;pointer-events:none;display:flex;align-items:center;
+}
+.fixed-logo{
+  height:48px;width:auto;max-width:136px;object-fit:contain;
+  filter:drop-shadow(0 3px 8px rgba(15,23,42,.2));pointer-events:auto;
+}
+
+/* Sağ Üst Yayın Kontrol Barı (Tam Ekran + Ses + Giriş) */
+.broadcast-tools{
+  position:fixed;top:10px;right:14px;z-index:150;
+  display:flex;align-items:center;gap:6px;padding:5px 8px;border-radius:12px;
+  background:rgba(15,23,42,.92);backdrop-filter:blur(10px);
+  border:2px solid var(--cyan);box-shadow:0 8px 24px rgba(15,23,42,.24);
+}
+.bt-btn{
+  padding:6px 11px;border-radius:8px;font-size:12.5px;font-weight:700;color:#F8FAFC;
+  display:inline-flex;align-items:center;gap:5px;transition:.16s;white-space:nowrap;
+}
+.bt-btn:hover{background:rgba(6,182,212,.28)}
+.bt-btn.muted{background:rgba(225,29,72,.45);color:#FECDD3}
+
+/* CANLI LED SKORBORD NAVİGASYON BAR (Tamamen Özgün Stadyum Yayınları Arayüzü!) */
+.scoreboard-wrap{
+  position:relative;z-index:20;max-width:1180px;margin:0 auto;padding:68px 16px 8px;
+}
+.led-scoreboard{
+  background:linear-gradient(90deg, #0B1325 0%, #172542 50%, #0B1325 100%);
+  border:2.5px solid var(--gold);border-radius:18px;padding:10px 14px;
+  box-shadow:0 12px 28px rgba(15,23,42,.22);color:#fff;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+}
+.sb-live-tag{
+  display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border-radius:8px;
+  background:var(--crimson);font-family:var(--font-score);font-size:13px;letter-spacing:.08em;
+}
+.sb-live-tag::before{
+  content:"";width:8px;height:8px;border-radius:50%;background:#fff;animation:liveBlink 1s infinite;
+}
+@keyframes liveBlink{50%{opacity:.2}}
+.periods-row{display:flex;align-items:center;gap:7px;flex:1;overflow-x:auto}
+.period-cell{
+  flex:1;min-width:110px;padding:6px 10px;border-radius:10px;text-align:center;
+  background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.15);
+  color:#94A3B8;font-family:var(--font-display);font-size:12.5px;font-weight:700;
+  white-space:nowrap;transition:.2s;
+}
+.period-cell.active{
+  background:var(--gold);color:var(--navy);border-color:#fff;
+  box-shadow:0 0 18px rgba(245,158,11,.5);transform:skewX(-6deg);
+}
+.period-cell.done{
+  background:rgba(14,159,110,.28);color:#6EE7B7;border-color:var(--turf);
+}
+.crowd-meter{
+  display:flex;align-items:center;gap:7px;font-family:var(--font-score);font-size:14px;color:var(--gold);
+}
+
+/* ÖZEL YAZI EFEKTİ: KİNETİK FORMA EĞİMİ + STADYUM IŞIĞI PARLAMASI */
+.stadium-title{
+  font-family:var(--font-display);font-style:italic;font-weight:700;line-height:1.06;
+  color:var(--navy);letter-spacing:-.01em;text-transform:uppercase;
+}
+.stadium-title .flash-grad{
+  background:linear-gradient(110deg, var(--turf-dark), var(--cyan), var(--gold));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 3px 0 rgba(15,23,42,.14));
+}
+.jersey-stripe{
+  height:8px;width:210px;margin:10px 0 14px;transform:skewX(-18deg);
+  background:linear-gradient(90deg, var(--navy) 0 25%, var(--gold) 25% 50%, var(--crimson) 50% 75%, var(--turf) 75% 100%);
+}
+
+/* Hakem Düdüğü / Mikrofon Seslendirme Butonu */
+.mic-tts{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:40px;height:40px;min-width:40px;border-radius:12px;flex-shrink:0;
+  background:linear-gradient(135deg, var(--gold), #D97706);color:var(--navy);
+  border:2px solid var(--navy);box-shadow:0 4px 0 var(--navy);font-size:17px;transition:.14s;
+}
+.mic-tts:hover{transform:scale(1.1) rotate(-5deg)}
+.mic-tts.sm{width:32px;height:32px;min-width:32px;font-size:14px;border-radius:9px;box-shadow:0 3px 0 var(--navy)}
+.mic-tts.speaking{background:var(--cyan);color:#fff;animation:micWave .55s infinite alternate}
+@keyframes micWave{to{transform:scale(1.14)}}
+
+/* Ana Sayfa */
+.arena-shell{position:relative;z-index:15;max-width:1180px;margin:0 auto;padding:12px 16px 56px}
+.match-view{display:none;animation:kickoffIn .38s cubic-bezier(.2,.85,.25,1)}
+.match-view.active{display:block}
+@keyframes kickoffIn{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+
+/* Sportif Eğimli Butonlar */
+.btn-kick{
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  padding:14px 28px;border-radius:12px;transform:skewX(-6deg);
+  font-family:var(--font-display);font-size:18px;font-weight:700;
+  background:linear-gradient(135deg, var(--turf), var(--turf-dark));color:#fff;
+  border:2.5px solid var(--navy);box-shadow:0 5px 0 var(--navy);text-decoration:none;transition:.14s;
+}
+.btn-kick > span{transform:skewX(6deg);display:inline-flex;align-items:center;gap:8px}
+.btn-kick:hover{transform:skewX(-6deg) translateY(-2px);filter:brightness(1.08)}
+.btn-kick:active{transform:skewX(-6deg) translateY(3px);box-shadow:0 1px 0 var(--navy)}
+.btn-gold{
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  padding:12px 24px;border-radius:12px;transform:skewX(-6deg);
+  font-family:var(--font-display);font-size:16px;font-weight:700;
+  background:var(--gold);color:var(--navy);border:2px solid var(--navy);
+  box-shadow:0 4px 0 var(--navy);text-decoration:none;transition:.14s;
+}
+.btn-gold > span{transform:skewX(6deg);display:inline-flex;align-items:center;gap:8px}
+.btn-gold:hover{filter:brightness(1.07);transform:skewX(-6deg) translateY(-2px)}
+.btn-light{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:9px 16px;border-radius:10px;font-size:14px;font-weight:700;
+  background:#fff;border:2px solid var(--line);color:var(--navy);transition:.15s;
+}
+.btn-light:hover{border-color:var(--navy);background:var(--gold-soft)}
+
+/* Ortak Saha Paneli & Yönerge */
+.arena-panel{
+  background:var(--panel);border:2.5px solid var(--navy);border-radius:24px;
+  box-shadow:var(--shadow);padding:clamp(16px,2.8vw,28px);
+}
+.coach-bar{
+  display:flex;align-items:center;gap:12px;margin-bottom:16px;
+  padding:12px 16px;border-radius:14px;
+  background:linear-gradient(90deg, var(--turf-soft), #fff);
+  border:2px solid var(--turf);
+}
+.coach-bar p{flex:1;font-size:15.5px;font-weight:700;line-height:1.45;color:var(--navy)}
+.fb-led{
+  margin-top:14px;padding:13px 18px;border-radius:14px;font-size:15px;font-weight:700;
+  display:none;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  animation:kickoffIn .25s ease;
+}
+.fb-led.show{display:flex}
+.fb-led.ok{background:var(--turf-soft);border:2px solid var(--turf);color:#064E3B}
+.fb-led.err{background:var(--crimson-soft);border:2px solid var(--crimson);color:#881337}
+.fb-led.info{background:var(--gold-soft);border:2px solid var(--gold);color:#78350F}
+
+/* Fotoğraf Yedeği */
+.sport-fb{
+  width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:10px;text-align:center;color:#fff;
+  background:linear-gradient(135deg, var(--navy), var(--turf-dark));
+}
+
+/* ==================== GİRİŞ EKRANI: MAÇ PROGRAMI & 6 GERÇEK FOTOĞRAF ==================== */
+.matchday-hero{
+  background:#fff;border:3px solid var(--navy);border-radius:26px;
+  box-shadow:10px 10px 0 var(--turf);padding:clamp(20px,3.8vw,38px);
+  display:grid;grid-template-columns:1.05fr .95fr;gap:24px;align-items:center;
+}
+.brand-pill{
+  display:inline-flex;align-items:center;gap:8px;padding:5px 14px;border-radius:8px;
+  background:var(--navy);color:var(--gold);font-family:var(--font-score);
+  font-size:13px;letter-spacing:.08em;text-transform:uppercase;
+}
+.hero-speech{display:flex;align-items:flex-start;gap:12px;margin:12px 0 20px}
+.hero-speech p{font-size:16px;line-height:1.62;color:#334155;font-weight:600}
+.stadium-mosaic{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.sm-card{
+  position:relative;border-radius:14px;overflow:hidden;border:2.5px solid var(--navy);
+  background:var(--navy);aspect-ratio:1/1.02;transition:transform .22s;
+}
+.sm-card:hover{transform:translateY(-4px) scale(1.04);z-index:4;border-color:var(--gold)}
+.sm-card img{width:100%;height:100%;object-fit:cover;display:block}
+.sm-cap{
+  position:absolute;left:4px;right:4px;bottom:4px;padding:3px 6px;border-radius:6px;
+  background:rgba(15,23,42,.86);color:#fff;font-size:11px;font-weight:700;text-align:center;
+}
+
+/* Öğrenci Onurlandırma Bannerı — Şampiyonluk Atkısı Şeridi */
+.scarf-honor{
+  margin-top:20px;display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;
+  padding:14px 24px;border-radius:16px;text-decoration:none;
+  background:linear-gradient(90deg, var(--navy), var(--turf-dark), #0B4A6F, var(--navy));
+  background-size:240% 100%;border:2.5px solid var(--gold);color:#fff;
+  font-family:var(--font-display);font-size:16.5px;font-weight:700;
+  box-shadow:0 12px 26px rgba(15,23,42,.22);animation:scarfWave 7s ease infinite;transition:.18s;
+}
+.scarf-honor:hover{transform:translateY(-3px);box-shadow:0 16px 32px rgba(14,159,110,.28)}
+.sh-tag{background:var(--gold);color:var(--navy);font-family:var(--font-body);font-size:11.5px;font-weight:800;padding:4px 12px;border-radius:999px}
+@keyframes scarfWave{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+
+/* ==================== AŞAMA 1: KITALARARASI PENALTI VURUŞU (ÖZNE–YÜKLEM UYUMU) ==================== */
+.penalty-box{
+  border:2.5px solid var(--navy);border-radius:20px;overflow:hidden;background:#0D6E4E;
+}
+.penalty-top{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  padding:12px 16px;background:var(--navy);color:#fff;
+}
+#penaltyCanvas{width:100%;height:320px;display:block;cursor:crosshair;touch-action:none}
+.kick-targets-bar{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:14px 16px;
+  background:#fff;border-top:2.5px solid var(--navy);
+}
+.net-zone-btn{
+  padding:14px 10px;border-radius:14px;border:2.5px solid var(--navy);
+  background:var(--arena);color:var(--navy);box-shadow:0 4px 0 var(--navy);
+  font-family:var(--font-display);font-size:19px;font-weight:700;
+  display:flex;flex-direction:column;align-items:center;gap:3px;transition:.13s;
+}
+.net-zone-btn:hover{background:var(--turf-soft);border-color:var(--turf);transform:translateY(-2px)}
+.net-zone-btn:active{transform:translateY(3px);box-shadow:none}
+
+/* ==================== AŞAMA 2: DEV VOLEYBOL ARENASI SMAÇ/PAS + VİDEO (TERİM ANLAM) ==================== */
+.volley-grid{display:grid;grid-template-columns:.88fr 1.12fr;gap:20px;align-items:start}
+.sports-tv{border-radius:18px;overflow:hidden;border:2.5px solid var(--navy);background:var(--navy)}
+.st-screen{position:relative;aspect-ratio:16/10}
+.st-screen video{width:100%;height:100%;object-fit:cover;display:block}
+.st-fb{
+  position:absolute;inset:0;display:none;flex-direction:column;justify-content:space-between;
+  padding:12px;background:var(--navy);color:#fff;
+}
+.st-fb.active{display:flex}
+.st-slide-img{height:112px;border-radius:10px;overflow:hidden;margin:6px 0;border:1.5px solid rgba(255,255,255,.22)}
+.st-slide-img img{width:100%;height:100%;object-fit:cover;display:block}
+
+.volley-court{
+  background:linear-gradient(180deg, #E0F2FE 0 46%, #F59E0B 46% 52%, #0284C7 52% 100%);
+  border:2.5px solid var(--navy);border-radius:20px;padding:16px;
+  display:flex;flex-direction:column;gap:14px;position:relative;overflow:hidden;
+}
+.court-visual{
+  position:relative;height:130px;border-radius:14px;overflow:hidden;
+  background:linear-gradient(180deg, #1E293B 0 58%, #E67E22 58% 100%);
+  border:2px solid var(--navy);
+}
+.volley-net{
+  position:absolute;left:50%;top:22%;bottom:16%;width:6px;transform:translateX(-50%);
+  background:repeating-linear-gradient(0deg, #fff 0 6px, rgba(255,255,255,.3) 6px 12px);
+}
+.volley-ball{
+  position:absolute;left:22%;top:42%;font-size:38px;
+  transition:left .55s cubic-bezier(.3,1.2,.4,1), top .55s ease;
+  filter:drop-shadow(0 6px 8px rgba(0,0,0,.45));
+}
+.rally-card{
+  background:#fff;border:2.5px solid var(--navy);border-radius:16px;padding:14px 16px;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+}
+.volley-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.v-act-btn{
+  padding:15px 12px;border-radius:16px;color:#fff;border:2.5px solid var(--navy);
+  box-shadow:0 5px 0 var(--navy);text-align:center;
+  display:flex;flex-direction:column;align-items:center;gap:4px;transition:.13s;
+}
+.v-act-btn:hover{transform:translateY(-2px);filter:brightness(1.07)}
+.v-act-btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--navy)}
+.va-term{background:linear-gradient(145deg, var(--crimson), #9F1239)}
+.va-daily{background:linear-gradient(145deg, var(--cyan), #0E7490)}
+
+/* ==================== AŞAMA 3: 3D İSTANBUL STADYUMU & ŞAMPİYONLUK KÜRSÜSÜ (SIRA SAYI) ==================== */
+.stad3d-wrap{
+  position:relative;width:100%;height:320px;border-radius:22px;overflow:hidden;
+  border:2.5px solid var(--navy);background:radial-gradient(circle at 50% 20%, #1D3B64, #081224 85%);
+  margin-bottom:16px;
+}
+#three-stadium{width:100%;height:100%;display:block;cursor:grab}
+#three-stadium:active{cursor:grabbing}
+.team-wave-btns{
+  position:absolute;bottom:10px;left:12px;display:flex;gap:6px;flex-wrap:wrap;z-index:5;
+}
+.tw-btn{
+  padding:5px 10px;border-radius:999px;font-size:11.5px;font-weight:800;
+  background:rgba(15,23,42,.85);color:#fff;border:1.5px solid rgba(255,255,255,.35);transition:.15s;
+}
+.tw-btn:hover{border-color:var(--gold);transform:scale(1.05)}
+.podium-grid{
+  display:grid;grid-template-columns:.85fr 1.15fr;gap:20px;align-items:center;
+  background:var(--arena);border:2px solid var(--line);border-radius:20px;padding:18px;
+}
+.podium-visual{
+  display:flex;align-items:flex-end;justify-content:center;gap:10px;height:150px;
+  background:#fff;border:2px solid var(--navy);border-radius:16px;padding:14px 12px 0;
+}
+.pod-col{
+  flex:1;border-radius:10px 10px 0 0;color:#fff;text-align:center;padding:8px 4px;
+  font-family:var(--font-score);font-weight:700;display:flex;flex-direction:column;justify-content:space-between;
+  transition:.35s;border:2px solid var(--navy);border-bottom:none;
+}
+.pod-2{height:82px;background:#64748B}
+.pod-1{height:118px;background:var(--gold);color:var(--navy)}
+.pod-3{height:64px;background:#B45309}
+.pod-col.lit{box-shadow:0 -8px 20px rgba(245,158,11,.45)}
+.ord-options{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.ord-btn{
+  padding:13px 10px;border-radius:14px;background:#fff;border:2.5px solid var(--navy);
+  box-shadow:0 4px 0 var(--navy);font-family:var(--font-display);font-size:19px;font-weight:700;
+  color:var(--navy);transition:.13s;
+}
+.ord-btn:hover{background:var(--gold);transform:translateY(-2px)}
+
+/* ==================== AŞAMA 4: CANLI YAYIN ALT YAZI TAMİRİ (ÜNSÜZ BENZEŞMESİ) ==================== */
+.broadcast-studio{
+  background:var(--navy);color:#fff;border:3px solid var(--navy);border-radius:22px;
+  overflow:hidden;box-shadow:var(--shadow);
+}
+.tv-match-frame{
+  position:relative;height:210px;overflow:hidden;background:#091326;
+}
+.tv-match-frame img{width:100%;height:100%;object-fit:cover;display:block;opacity:.82}
+.tv-overlay-bug{
+  position:absolute;top:12px;left:12px;background:var(--crimson);color:#fff;
+  padding:4px 12px;border-radius:6px;font-family:var(--font-score);font-size:13px;letter-spacing:.08em;
+}
+.ticker-belt{
+  background:linear-gradient(90deg, #0E172A, #1E293B);border-top:3px solid var(--gold);
+  border-bottom:3px solid var(--gold);padding:16px 20px;
+  display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+}
+.glitch-word{
+  display:inline-block;padding:2px 10px;border-radius:8px;
+  background:rgba(225,29,72,.3);border:2px dashed var(--crimson);color:#FDA4AF;
+  font-family:var(--font-display);font-weight:800;animation:glitchPulse 1s infinite alternate;
+}
+.glitch-word.fixed{
+  background:rgba(14,159,110,.3);border:2px solid var(--turf);color:#6EE7B7;animation:none;
+}
+@keyframes glitchPulse{to{transform:scale(1.06)}}
+.repair-keys{padding:18px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;background:#111C33}
+.rep-btn{
+  padding:14px 10px;border-radius:14px;background:#1E293B;border:2px solid var(--cyan);
+  color:#fff;font-family:var(--font-display);font-size:19px;font-weight:700;transition:.15s;
+}
+.rep-btn:hover{background:var(--cyan);color:var(--navy);transform:translateY(-2px)}
+
+/* ==================== AŞAMA 5: 3 KULVARLI STADYUM SPRINTİ (CENTİLMENLİK / FAIR PLAY) ==================== */
+.sprint-arcade{
+  border:3px solid var(--navy);border-radius:24px;overflow:hidden;background:#0F172A;
+}
+.sprint-hud{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  padding:10px 16px;background:var(--crimson);color:#fff;
+}
+.sprint-canvas-box{position:relative;width:100%;height:365px;touch-action:none;user-select:none}
+#sprintCanvas{width:100%;height:100%;display:block;cursor:pointer}
+.lane-pad-bar{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:12px 16px;
+  background:#fff;border-top:2.5px solid var(--navy);
+}
+.lane-tap-btn{
+  padding:12px;border-radius:14px;background:var(--arena);border:2.5px solid var(--navy);
+  box-shadow:0 4px 0 var(--navy);font-family:var(--font-display);font-size:16px;font-weight:700;color:var(--navy);
+}
+.lane-tap-btn.active-lane{background:var(--gold)}
+.lane-tap-btn:active{transform:translateY(3px);box-shadow:none}
+
+/* ==================== FİNAL: ŞAMPİYONLUK KUPASI & TRİBÜN COŞKUSU ==================== */
+.trophy-finale{
+  background:linear-gradient(150deg, #0F172A 0%, #1E293B 55%, #064E3B 100%);
+  color:#fff;border:3px solid var(--gold);border-radius:28px;
+  padding:clamp(22px,4vw,42px);text-align:center;box-shadow:var(--shadow);
+}
+.cup-lift-box{
+  max-width:420px;margin:18px auto;padding:18px;border-radius:20px;
+  background:rgba(255,255,255,.08);border:2px solid rgba(245,158,11,.5);
+}
+.trophy-emoji{font-size:74px;display:inline-block;transition:transform .5s cubic-bezier(.3,1.6,.4,1)}
+.trophy-emoji.lifted{transform:translateY(-16px) scale(1.22)}
+.sport-strip{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:22px 0;
+}
+.sp-shot{
+  background:#fff;border:2px solid var(--gold);border-radius:16px;overflow:hidden;color:var(--navy);
+}
+.sp-shot img{width:100%;height:105px;object-fit:cover;display:block}
+.sp-shot strong{display:block;padding:7px 6px;font-family:var(--font-display);font-size:13px}
+
+/* Konfeti */
+#confetti-layer{position:fixed;inset:0;pointer-events:none;z-index:220;overflow:hidden}
+.cf-s{position:absolute;top:-18px;width:12px;height:16px;border-radius:3px;animation:cfFall var(--d) linear forwards}
+@keyframes cfFall{to{transform:translate(var(--x),108vh) rotate(var(--r));opacity:.85}}
+
+@media(max-width:920px){
+  .fixed-logo{height:38px}
+  .scoreboard-wrap{padding:64px 12px 6px}
+  .matchday-hero,.volley-grid,.podium-grid{grid-template-columns:1fr}
+  .sport-strip{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:580px){
+  .bt-btn span.c-txt{display:none}
+  .stadium-mosaic{grid-template-columns:repeat(2,1fr)}
+  .kick-targets-bar,.volley-actions,.ord-options,.repair-keys{grid-template-columns:1fr}
+  .sprint-canvas-box{height:330px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+
+<div class="pitch-stripes" aria-hidden="true"></div>
+<div id="confetti-layer" aria-hidden="true"></div>
+
+<!-- Sabit Sol Üst Logo -->
+<div class="fixed-logo-wrap">
+  <img src="orjinal.svg" alt="Ülkem Yanımda Logo" class="fixed-logo" onerror="this.style.display='none'">
+</div>
+
+<!-- Sağ Üst Yayın Kontrol Barı (Tam Ekran + Ses + Giriş) -->
+<div class="broadcast-tools" role="toolbar" aria-label="Oyun Kontrolleri">
+  <button class="bt-btn" id="fullBtn" title="Tam Ekran Aç / Kapat" aria-label="Tam Ekran">⛶ <span class="c-txt">Tam Ekran</span></button>
+  <button class="bt-btn" id="muteBtn" title="Sesi Aç / Kapat" aria-label="Ses">🔊 <span class="c-txt">Ses</span></button>
+  <button class="bt-btn" id="homeBtn" title="Maç Girişi" aria-label="Giriş">🏅 <span class="c-txt">Giriş</span></button>
+</div>
+
+<!-- CANLI LED SKORBORD NAVİGASYONU -->
+<div class="scoreboard-wrap">
+  <nav class="led-scoreboard" aria-label="Maç Periyotları">
+    <span class="sb-live-tag">CANLI · İST 14</span>
+    <div class="periods-row">
+      <span class="period-cell" data-p="1">1. Penaltı</span>
+      <span class="period-cell" data-p="2">2. Voleybol</span>
+      <span class="period-cell" data-p="3">3. 3D Stadyum</span>
+      <span class="period-cell" data-p="4">4. Canlı Yayın</span>
+      <span class="period-cell" data-p="5">5. Fair-Play Sprint</span>
+    </div>
+    <span class="crowd-meter" id="crowdMeter">🏟️ COŞKU: 0%</span>
+  </nav>
+</div>
+
+<main class="arena-shell">
+
+  <!-- ==================== GİRİŞ EKRANI ==================== -->
+  <section class="match-view active" id="mv-intro">
+    <div class="matchday-hero">
+      <div>
+        <span class="brand-pill">🏅 ÜLKEM YANIMDA · KÜRESEL SPOR MARKASI İSTANBUL</span>
+        <h1 class="stadium-title" style="font-size:clamp(30px,4.4vw,50px);margin-top:12px">
+          Spor Endüstrisi ve <span class="flash-grad">Taraftarlık Kültürü</span>
+        </h1>
+        <div class="jersey-stripe"></div>
+
+        <div class="hero-speech">
+          <button class="mic-tts" data-audio="giris_merhaba" data-text="İstanbul Arena'ya hoş geldin şampiyon! Beşiktaş, Fenerbahçe ve Galatasaray'ın kıtalararası derbileri kentin sosyal dinamosudur. Şampiyonlar Ligi finallerine, dünya şampiyonalarına ve dev voleybol organizasyonlarına ev sahipliği yapması, İstanbul'u küresel spor endüstrisinde dev bir marka yapmıştır. Hazırsan beş hareketli spor etabında penaltı atacak, voleybol smacı vuracak, üç boyutlu stadyum ışıklarını yakacak, canlı yayın alt yazısı onaracak ve Fair Play koşusuna çıkacaksın!" aria-label="Girişi dinle">🔊</button>
+          <p>
+            <strong>Beşiktaş, Fenerbahçe ve Galatasaray</strong>’ın kıtalararası derbileri kentin sosyal dinamosudur. <strong>Şampiyonlar Ligi finallerine</strong>, dünya şampiyonalarına ve <strong>dev voleybol organizasyonlarına</strong> ev sahipliği yapması, şehri küresel spor endüstrisinde bir marka yapmıştır.
+          </p>
+        </div>
+
+        <button class="btn-kick" id="startBtn"><span>⚽ Başlama Düdüğünü Çal ▶</span></button>
+      </div>
+
+      <!-- 6 GERÇEK FOTOĞRAFLI SPOR KÜLTÜRÜ VİTRİNİ -->
+      <div class="stadium-mosaic">
+        <div class="sm-card">
+          <img src="gorseller/14/stadyum-derbi.jpg" alt="İstanbul Derbi Stadyumu" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="sport-fb" style="display:none"><span style="font-size:32px">🏟️</span><b>Kıtalararası Derbi</b></div>
+          <span class="sm-cap">Derbi Atmosferi</span>
+        </div>
+        <div class="sm-card">
+          <img src="gorseller/14/sampiyonlar-ligi.jpg" alt="İstanbul Şampiyonlar Ligi Finali" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="sport-fb" style="display:none;background:linear-gradient(135deg,#1D4ED8,#0F172A)"><span style="font-size:32px">🏆</span><b>Final Şehri</b></div>
+          <span class="sm-cap">Şampiyonlar Ligi</span>
+        </div>
+        <div class="sm-card">
+          <img src="gorseller/14/voleybol-arena.jpg" alt="İstanbul Dev Voleybol Organizasyonu" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="sport-fb" style="display:none;background:linear-gradient(135deg,#E11D48,#0F172A)"><span style="font-size:32px">🏐</span><b>Voleybol</b></div>
+          <span class="sm-cap">Dev Voleybol</span>
+        </div>
+        <div class="sm-card">
+          <img src="gorseller/14/taraftar-tribun.jpg" alt="İstanbul Taraftarlık Kültürü" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="sport-fb" style="display:none;background:linear-gradient(135deg,#F59E0B,#0F172A)"><span style="font-size:32px">📣</span><b>Taraftarlık</b></div>
+          <span class="sm-cap">Tribün Coşkusu</span>
+        </div>
+        <div class="sm-card">
+          <img src="gorseller/14/olimpiyat-stadi.jpg" alt="Atatürk Olimpiyat Stadyumu" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="sport-fb" style="display:none;background:linear-gradient(135deg,#06B6D4,#0F172A)"><span style="font-size:32px">🌟</span><b>Olimpiyat Stadı</b></div>
+          <span class="sm-cap">Olimpiyat Stadı</span>
+        </div>
+        <div class="sm-card">
+          <img src="gorseller/14/kupa-toreni.jpg" alt="Dünya Şampiyonası Kupa Töreni" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="sport-fb" style="display:none;background:linear-gradient(135deg,#0E9F6E,#0F172A)"><span style="font-size:32px">🥇</span><b>Şampiyona</b></div>
+          <span class="sm-cap">Küresel Marka</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Öğrenci Onurlandırma Bannerı -->
+    <a class="scarf-honor" href="https://drive.google.com/file/d/16VkxHNumx3ZTPumNQlsLBikNcrBEj-Tj/view?usp=drive_link" target="_blank" rel="noopener noreferrer">
+      <span class="sh-tag">⭐ ÖĞRENCİ ÇALIŞMASI</span>
+      <span>Batu Shakir / Öztürk'ün çalışmasının tamamına ulaşmak için tıklayınız.</span>
+      <span aria-hidden="true">↗</span>
+    </a>
+  </section>
+
+  <!-- ==================== AŞAMA 1: KITALARARASI PENALTI VURUŞU (ÖZNE–YÜKLEM UYUMU) ==================== -->
+  <section class="match-view" id="mv-1">
+    <div class="arena-panel">
+      <div class="coach-bar">
+        <button class="mic-tts" data-audio="a1_yonerge" data-text="Birinci periyot, Kıtalararası Derbi Penaltı Vuruşu! Cümledeki işi yapan özneye bak: Ben mi, Biz mi, yoksa Taraftarlar mı? Özneyle tam uyumlu eylemin yazdığı kale köşesine dokunup şut çek ve gol at!" aria-label="Yönergeyi dinle">🔊</button>
+        <p><strong>1. PERİYOT · PENALTI VURUŞU (ÖZNE–YÜKLEM UYUMU):</strong> Cümledeki <strong>özneye</strong> (<em>Ben, Biz, O, Taraftarlar</em>) tam uyan fiili seçip <strong>topu o köşeden ağlara gönder!</strong></p>
+      </div>
+
+      <div class="penalty-box">
+        <div class="penalty-top">
+          <div>
+            <small id="penRound" style="color:var(--gold);font-weight:800;display:block">PENALTI 1 / 4 · ÖZNE–YÜKLEM UYUMU</small>
+            <strong id="penSentence" class="fd" style="font-size:21px"></strong>
+          </div>
+          <button class="mic-tts sm" id="penTts" aria-label="Cümleyi dinle">🔊</button>
+        </div>
+
+        <canvas id="penaltyCanvas" width="880" height="320" aria-label="Hareketli penaltı vuruşu sahası"></canvas>
+
+        <div class="kick-targets-bar" id="kickTargetsBar"></div>
+      </div>
+
+      <div class="fb-led" id="fb1"></div>
+    </div>
+  </section>
+
+  <!-- ==================== AŞAMA 2: DEV VOLEYBOL ARENASI SMAÇ/PAS + VİDEO (TERİM ANLAM) ==================== -->
+  <section class="match-view" id="mv-2">
+    <div class="arena-panel">
+      <div class="coach-bar">
+        <button class="mic-tts" data-audio="a2_yonerge" data-text="İkinci periyot, İstanbul Voleybol Arenası! Önce sol ekrandan İstanbul'un dünya şampiyonalarını izle. Sonra sağdaki sahada gelen cümleyi dinle: altı çizili sözcük penaltı, smaç, ofsayt gibi bir spor terimiyse Smaç Vur düğmesine, günlük hayattan bir sözcükse Pas Ver düğmesine bas!" aria-label="Yönergeyi dinle">🔊</button>
+        <p><strong>2. PERİYOT · VOLEYBOL ARENASI (TERİM ANLAMLI SÖZCÜKLER):</strong> Altı çizili sözcük spora özgü bir <strong>Terim Anlam</strong> ise <strong>Smaç Vur</strong>, günlük bir sözcükse <strong>Pas Ver!</strong></p>
+      </div>
+
+      <div class="volley-grid">
+        <div class="sports-tv">
+          <div class="st-screen">
+            <video id="sportsVideo" controls playsinline preload="metadata">
+              <source src="videolar/14/istanbul-spor.mp4" type="video/mp4">
+            </video>
+            <div class="st-fb" id="stFb">
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <span class="fd" style="font-size:12.5px;color:var(--gold)">📺 İSTANBUL SPOR ARŞİVİ</span>
+                <button class="mic-tts sm" id="stTts" aria-label="Arşivi dinle">🔊</button>
+              </div>
+              <div class="st-slide-img" id="stSlideImg"></div>
+              <p id="stSlideTxt" style="font-size:12.5px;line-height:1.45;color:#E2E8F0"></p>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-top:5px">
+                <button class="btn-light" id="stPrev" style="padding:4px 10px;font-size:12px">◀ Geri</button>
+                <span id="stNum" style="font-size:12px;font-weight:700">1 / 3</span>
+                <button class="btn-light" id="stNext" style="padding:4px 10px;font-size:12px">İleri ▶</button>
+              </div>
+            </div>
+          </div>
+          <div style="padding:10px 14px;color:#CBD5E1;font-size:13px;line-height:1.45">
+            🏐 <strong>Terim Anlam Nedir?</strong> Bir bilim, sanat veya spor dalına özel anlam taşıyan sözcüklerdir (<em>smaç, korner, faul, blok</em>).
+          </div>
+        </div>
+
+        <div class="volley-court">
+          <div style="display:flex;justify-content:space-between;align-items:center;color:var(--navy);font-weight:800;font-size:13.5px">
+            <span>🏐 İSTANBUL VOLEYBOL FİNALİ</span>
+            <span id="volleyScore">SET SAYISI: 0 / 6</span>
+          </div>
+
+          <div class="court-visual">
+            <div class="volley-net"></div>
+            <div class="volley-ball" id="volleyBall">🏐</div>
+          </div>
+
+          <div class="rally-card" id="rallyCard"></div>
+
+          <div class="volley-actions">
+            <button class="v-act-btn va-term" id="btnSpikeTerm">
+              <span style="font-size:24px">💥</span>
+              <strong class="fd" style="font-size:17px">SMAÇ VUR · SPOR TERİMİ</strong>
+              <small style="opacity:.92">Spora özel kavram (smaç, faul...)</small>
+            </button>
+            <button class="v-act-btn va-daily" id="btnPassDaily">
+              <span style="font-size:24px">🙌</span>
+              <strong class="fd" style="font-size:17px">PAS VER · GÜNLÜK SÖZCÜK</strong>
+              <small style="opacity:.92">Her gün kullanılan normal kelime</small>
+            </button>
+          </div>
+
+          <div class="fb-led" id="fb2"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== AŞAMA 3: 3D İSTANBUL STADYUMU & KÜRSÜ (SIRA SAYI SIFATLARI) ==================== -->
+  <section class="match-view" id="mv-3">
+    <div class="arena-panel">
+      <div class="coach-bar">
+        <button class="mic-tts" data-audio="a3_yonerge" data-text="Üçüncü periyot, üç boyutlu İstanbul Stadyumu! Üstteki üç boyutlu stadyumun tribün renklerini dilediğin gibi değiştirebilirsin. Aşağıdaki şampiyonluk kürsüsünü yakmak için sıra sayı sıfatlarının doğru yazılışını seç! Unutma: hem nokta hem de nci eki aynı anda kullanılmaz!" aria-label="Yönergeyi dinle">🔊</button>
+        <p><strong>3. PERİYOT · 3D STADYUM & SIRA SAYI SIFATLARI (`1.` / `2'nci`):</strong> Dikkat! <strong>Hem nokta hem ek (`2.'nci`)</strong> yanlıştır! Doğru yazılışı seçip şampiyonluk kürsüsünü ve 3D projektörleri yak!</p>
+      </div>
+
+      <div class="stad3d-wrap">
+        <canvas id="three-stadium" aria-label="3D İstanbul Stadyumu ve Şampiyonlar Kupası"></canvas>
+        <div style="position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;pointer-events:none;flex-wrap:wrap;gap:8px">
+          <span id="floodlightPill" style="background:rgba(15,23,42,.86);color:var(--gold);padding:5px 12px;border-radius:999px;font-size:12.5px;font-weight:800">💡 Projektör Kulesi: 0 / 3</span>
+          <span style="background:rgba(15,23,42,.78);color:#fff;padding:5px 12px;border-radius:999px;font-size:12px;font-weight:700">✋ 3D Stadyumu Döndür!</span>
+        </div>
+        <div class="team-wave-btns">
+          <button class="tw-btn" data-c1="#E11D48" data-c2="#F59E0B">🟡🔴 Sarı-Kırmızı</button>
+          <button class="tw-btn" data-c1="#1D4ED8" data-c2="#FACC15">🟡🔵 Sarı-Lacivert</button>
+          <button class="tw-btn" data-c1="#111827" data-c2="#F8FAFC">⚫⚪ Siyah-Beyaz</button>
+          <button class="tw-btn" data-c1="#DC2626" data-c2="#FFFFFF">🇹🇷 Ay-Yıldız</button>
+        </div>
+      </div>
+
+      <div class="podium-grid">
+        <div class="podium-visual">
+          <div class="pod-col pod-2" id="pod2"><span>🥈</span><span style="font-size:22px">2.</span></div>
+          <div class="pod-col pod-1" id="pod1"><span>🏆</span><span style="font-size:26px">1.</span></div>
+          <div class="pod-col pod-3" id="pod3"><span>🥉</span><span style="font-size:20px">3.</span></div>
+        </div>
+
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+            <strong class="fd" id="ordStepTag" style="color:var(--crimson);font-size:15px">KÜRSÜ 1 / 3</strong>
+            <button class="mic-tts sm" id="ordTts" aria-label="Cümleyi dinle">🔊</button>
+          </div>
+          <p id="ordSentence" style="font-family:var(--font-display);font-size:20px;color:var(--navy);margin-top:6px;line-height:1.4"></p>
+          <div class="ord-options" id="ordOptions"></div>
+          <div class="fb-led" id="fb3"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== AŞAMA 4: CANLI YAYIN ALT YAZI TAMİRİ (ÜNSÜZ BENZEŞMESİ) ==================== -->
+  <section class="match-view" id="mv-4">
+    <div class="arena-panel">
+      <div class="coach-bar">
+        <button class="mic-tts" data-audio="a4_yonerge" data-text="Dördüncü periyot, Canlı Yayın Reji Odası! İstanbul'da oynanan dev finaller tüm dünyaya canlı yayınlanıyor ama alt yazıda sertleşme hataları çıkmış. Fıstıkçı Şahap harflerinden sonra c, d, g değil; ç, t, k gelir! Kırmızı yanıp sönen kelimeyi doğru sert hâliyle onar!" aria-label="Yönergeyi dinle">🔊</button>
+        <p><strong>4. PERİYOT · CANLI YAYIN ALT YAZISI (ÜNSÜZ BENZEŞMESİ · Fıstıkçı Şahap):</strong> <strong>f, s, t, k, ç, ş, h, p</strong> ile biten sözcüklerden sonra <em>c-d-g</em> sertleşip <strong>ç-t-k</strong> olur! Canlı alt yazıyı anında onar!</p>
+      </div>
+
+      <div class="broadcast-studio">
+        <div class="tv-match-frame">
+          <img id="tvMatchImg" src="gorseller/14/sampiyonlar-ligi.jpg" alt="İstanbul Final Maçı Yayını" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="sport-fb" style="display:none;height:210px"><span style="font-size:48px">📺</span><strong>İSTANBUL CANLI SPOR YAYINI</strong></div>
+          <span class="tv-overlay-bug" id="tvBugLabel">🔴 CANLI YAYIN · HATA 1 / 4</span>
+        </div>
+
+        <div class="ticker-belt">
+          <p id="tickerText" style="font-size:19px;font-weight:700;line-height:1.5;flex:1"></p>
+          <button class="mic-tts sm" id="tickerTts" aria-label="Alt yazıyı dinle">🔊</button>
+        </div>
+
+        <div class="repair-keys" id="repairKeys"></div>
+      </div>
+
+      <div class="fb-led" id="fb4"></div>
+    </div>
+  </section>
+
+  <!-- ==================== AŞAMA 5: 3 KULVARLI FAIR-PLAY SPRINTİ (CENTİLMENLİK) ==================== -->
+  <section class="match-view" id="mv-5">
+    <div class="arena-panel">
+      <div class="coach-bar">
+        <button class="mic-tts" data-audio="a5_yonerge" data-text="Beşinci ve final periyodu, Boğaz Fair Play Koşusu! Sporcunu üç kulvar arasında sağa sola yönlendir! Tebrikler, saygı, takım ruhu, centilmenlik gibi beş güzel sporculuk değerini topla; kırmızı kartlı kaba sözlerden kaç!" aria-label="Yönergeyi dinle">🔊</button>
+        <p><strong>5. PERİYOT · 3 KULVARLI FAIR-PLAY SPRINTİ (CENTİLMENLİK KÜLTÜRÜ):</strong> Kulvarlara dokun veya <strong>Sol / Sağ</strong> ok tuşlarını kullan! <strong>5 Fair-Play değerini</strong> topla, kırmızı kartlardan kaç!</p>
+      </div>
+
+      <div class="sprint-arcade">
+        <div class="sprint-hud">
+          <span class="fd" style="font-size:15px">🏃 İSTANBUL FAIR-PLAY MARATONU</span>
+          <span id="sprintScorePill" style="background:var(--gold);color:var(--navy);padding:4px 12px;border-radius:999px;font-weight:800;font-size:13.5px">🏅 Fair-Play: 0 / 5</span>
+        </div>
+
+        <div class="sprint-canvas-box">
+          <canvas id="sprintCanvas" width="840" height="365" aria-label="3 kulvarlı Fair-Play koşu pisti"></canvas>
+        </div>
+
+        <div class="lane-pad-bar">
+          <button class="lane-tap-btn" data-lane="0">⬅️ 1. KULVAR</button>
+          <button class="lane-tap-btn active-lane" data-lane="1">⬆️ 2. KULVAR</button>
+          <button class="lane-tap-btn" data-lane="2">3. KULVAR ➡️</button>
+        </div>
+      </div>
+
+      <div class="fb-led" id="fb5"></div>
+    </div>
+  </section>
+
+  <!-- ==================== FİNAL: ŞAMPİYONLUK KUPASI & KUTLAMA ==================== -->
+  <section class="match-view" id="mv-final">
+    <div class="trophy-finale">
+      <span class="brand-pill" style="background:var(--turf);color:#fff">🏆 MAÇ BİTTİ · ŞAMPİYON SENSİN!</span>
+      <h2 class="stadium-title" style="font-size:clamp(30px,4.8vw,50px);color:#fff;margin:12px 0 8px">
+        İstanbul <span class="flash-grad">Fair-Play Şampiyonu</span> Oldun!
+      </h2>
+      <div style="display:inline-flex;align-items:center;gap:12px;max-width:700px">
+        <button class="mic-tts" data-audio="final_tebrik" data-text="Tebrikler şampiyon! Kıtalararası derbide penaltı golü attın, voleybol arenasında spor terimleriyle smaç vurdun, üç boyutlu stadyumda sıra sayılarını yaktın, canlı yayın alt yazısını ünsüz benzeşmesiyle düzelttin ve Fair Play koşusunu kazandın! Şimdi şampiyonluk kupasını kaldırabilirsin!" aria-label="Tebriği dinle">🔊</button>
+        <p style="color:#E2E8F0;font-size:15.5px;text-align:left">
+          Beş hareketli spor etabında İstanbul’un küresel spor kültürünü ve centilmence taraftarlık ruhunu başarıyla tamamladın!
+        </p>
+      </div>
+
+      <div class="cup-lift-box">
+        <div class="trophy-emoji" id="trophyEmoji">🏆</div>
+        <button class="btn-gold" id="liftCupBtn" style="margin-top:12px;width:100%"><span>🙌 Şampiyonluk Kupasını Kaldır!</span></button>
+      </div>
+
+      <div class="sport-strip">
+        <div class="sp-shot">
+          <img src="gorseller/14/stadyum-derbi.jpg" alt="Kıtalararası Derbi" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="sport-fb" style="display:none;height:105px"><span style="font-size:32px">🏟️</span></div>
+          <strong>Kıtalararası Derbiler</strong>
+        </div>
+        <div class="sp-shot">
+          <img src="gorseller/14/voleybol-arena.jpg" alt="Dev Voleybol" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="sport-fb" style="display:none;height:105px"><span style="font-size:32px">🏐</span></div>
+          <strong>Dev Voleybol</strong>
+        </div>
+        <div class="sp-shot">
+          <img src="gorseller/14/sampiyonlar-ligi.jpg" alt="Şampiyonlar Ligi" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="sport-fb" style="display:none;height:105px"><span style="font-size:32px">⚽</span></div>
+          <strong>Avrupa Finalleri</strong>
+        </div>
+        <div class="sp-shot">
+          <img src="gorseller/14/taraftar-tribun.jpg" alt="Taraftarlık Kültürü" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="sport-fb" style="display:none;height:105px"><span style="font-size:32px">📣</span></div>
+          <strong>Centilmen Tribün</strong>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap">
+        <a class="btn-kick" href="https://memleketim.github.io/34/index.html"><span>🗺️ Haritaya Dön</span></a>
+        <button class="btn-light" id="replayBtn">🔄 Maçı Tekrar Oyna</button>
+      </div>
+    </div>
+
+    <a class="scarf-honor" href="https://drive.google.com/file/d/16VkxHNumx3ZTPumNQlsLBikNcrBEj-Tj/view?usp=drive_link" target="_blank" rel="noopener noreferrer">
+      <span class="sh-tag">⭐ ÖĞRENCİ ÇALIŞMASI</span>
+      <span>Batu Shakir / Öztürk'ün çalışmasının tamamına ulaşmak için tıklayınız.</span>
+      <span aria-hidden="true">↗</span>
+    </a>
+  </section>
+
+</main>
+
+<script>
+(() => {
+'use strict';
+
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i = a.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+/* =========================================================
+   1. HİBRİT SES MOTORU (MP3 -> AI TTS YEDEK + STADYUM SFX)
+   ========================================================= */
+let muted = false, curAudio = null, activeMic = null, trVoice = null, ac = null;
+
+function initVoices(){
+  try{
+    const list = window.speechSynthesis ? speechSynthesis.getVoices() : [];
+    trVoice = list.find(v => /^tr/i.test(v.lang)) || null;
+  }catch(e){}
+}
+if('speechSynthesis' in window){ initVoices(); speechSynthesis.onvoiceschanged = initVoices; }
+
+function getAC(){
+  try{
+    if(!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+    if(ac.state === 'suspended') ac.resume();
+  }catch(e){}
+  return ac;
+}
+function tone(f, d, dur, type='sine', vol=0.12, slide=null){
+  if(muted) return;
+  const ctx = getAC(); if(!ctx) return;
+  try{
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, ctx.currentTime + d);
+    if(slide) o.frequency.exponentialRampToValueAtTime(slide, ctx.currentTime + d + dur);
+    o.connect(g); g.connect(ctx.destination);
+    const t = ctx.currentTime + d;
+    g.gain.setValueAtTime(0.001, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.start(t); o.stop(t + dur + 0.04);
+  }catch(e){}
+}
+const sfx = {
+  whistle(){
+    tone(2650, 0, .24, 'sine', .11);
+    tone(2740, .03, .22, 'triangle', .07);
+    tone(2650, .28, .18, 'sine', .1);
+  },
+  kick(){ tone(160, 0, .12, 'triangle', .18, 55); },
+  spike(){ tone(320, 0, .09, 'square', .1, 110); tone(880, .04, .12, 'triangle', .1); },
+  goal(){ [523,659,784,1046,784,1046].forEach((f,i)=>tone(f, i*.08, .26, 'triangle', .14)); },
+  ok(){ [523,659,784,1046].forEach((f,i)=>tone(f, i*.07, .24, 'triangle', .13)); },
+  err(){ tone(240, 0, .15, 'sawtooth', .07); tone(180, .1, .2, 'sawtooth', .06); },
+  fanfare(){ [523,659,784,1046,1318,1568].forEach((f,i)=>tone(f, i*.08, .44, 'triangle', .14)); }
+};
+
+function stopVoice(){
+  if(curAudio){ try{ curAudio.pause(); curAudio.currentTime = 0; }catch(e){} curAudio = null; }
+  try{ if('speechSynthesis' in window) speechSynthesis.cancel(); }catch(e){}
+  if(activeMic){ activeMic.classList.remove('speaking'); activeMic = null; }
+}
+function speakAI(txt, btn){
+  if(muted || !txt) return;
+  try{
+    if('speechSynthesis' in window){
+      const u = new SpeechSynthesisUtterance(txt);
+      u.lang = 'tr-TR'; if(trVoice) u.voice = trVoice;
+      u.rate = 0.89; u.pitch = 1.05;
+      u.onend = u.onerror = () => { if(btn) btn.classList.remove('speaking'); };
+      if(btn){ btn.classList.add('speaking'); activeMic = btn; }
+      speechSynthesis.speak(u);
+    }
+  }catch(e){ if(btn) btn.classList.remove('speaking'); }
+}
+function playVoice(key, txt, btn=null){
+  stopVoice();
+  if(muted) return;
+  getAC();
+  if(!key){ speakAI(txt, btn); return; }
+  try{
+    const a = new Audio(`sesler/14/${key}.mp3`);
+    curAudio = a;
+    if(btn){ btn.classList.add('speaking'); activeMic = btn; }
+    let fbDone = false;
+    const fb = () => { if(fbDone) return; fbDone = true; curAudio = null; speakAI(txt, btn); };
+    a.onerror = fb;
+    a.onended = () => { if(btn) btn.classList.remove('speaking'); curAudio = null; };
+    const p = a.play();
+    if(p && p.catch) p.catch(fb);
+  }catch(e){ speakAI(txt, btn); }
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('.mic-tts');
+  if(!b) return;
+  e.stopPropagation();
+  playVoice(b.dataset.audio || '', b.dataset.text || '', b);
+});
+
+/* Tam Ekran & Ses */
+const muteBtn = document.getElementById('muteBtn');
+muteBtn.addEventListener('click', () => {
+  muted = !muted;
+  if(muted) stopVoice();
+  muteBtn.classList.toggle('muted', muted);
+  muteBtn.innerHTML = muted ? '🔇 <span class="c-txt">Kapalı</span>' : '🔊 <span class="c-txt">Ses</span>';
+});
+
+const fullBtn = document.getElementById('fullBtn');
+const canFS = !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
+if(!canFS) fullBtn.style.display = 'none';
+fullBtn.addEventListener('click', () => {
+  sfx.whistle();
+  try{
+    const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+    if(!fsEl){
+      const req = document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen;
+      if(req) req.call(document.documentElement).catch?.(()=>{});
+    } else {
+      const exit = document.exitFullscreen || document.webkitExitFullscreen;
+      if(exit) exit.call(document).catch?.(()=>{});
+    }
+  }catch(e){}
+});
+document.addEventListener('fullscreenchange', () => {
+  const isFS = !!document.fullscreenElement;
+  fullBtn.innerHTML = isFS ? '🗗 <span class="c-txt">Çık</span>' : '⛶ <span class="c-txt">Tam Ekran</span>';
+});
+
+/* =========================================================
+   2. SKORBORD GÜNCELLEME, EKRAN GEZİNME & KONFETİ
+   ========================================================= */
+const donePer = {1:false, 2:false, 3:false, 4:false, 5:false};
+let curPer = 0;
+
+function updateScoreboard(){
+  let cnt = 0;
+  document.querySelectorAll('.period-cell').forEach(c => {
+    const n = +c.dataset.p;
+    if(donePer[n]) cnt++;
+    c.classList.toggle('active', n === curPer);
+    c.classList.toggle('done', !!donePer[n]);
+  });
+  document.getElementById('crowdMeter').textContent = `🏟️ COŞKU: ${cnt * 20}%`;
+}
+
+function goPeriod(id){
+  stopVoice();
+  sprintRunning = false;
+  document.querySelectorAll('.match-view').forEach(v => v.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({ top:0, behavior:'smooth' });
+
+  const m = id.match(/mv-(\d)/);
+  curPer = m ? +m[1] : 0;
+  updateScoreboard();
+
+  if(id === 'mv-1') initStage1();
+  if(id === 'mv-2') initStage2();
+  if(id === 'mv-3'){ initStage3(); setTimeout(initThreeStadium, 80); }
+  if(id === 'mv-4') initStage4();
+  if(id === 'mv-5') initStage5();
+  if(id === 'mv-final') initFinal();
+}
+
+function setFB(id, type, html, audioKey='', txt=''){
+  const el = document.getElementById(id);
+  el.className = `fb-led show ${type}`;
+  el.innerHTML = `<span>${html}</span>`;
+  if(txt) playVoice(audioKey, txt);
+}
+
+function confetti(n=65){
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const layer = document.getElementById('confetti-layer');
+  const cols = ['#0E9F6E','#F59E0B','#E11D48','#06B6D4','#FFFFFF','#1D4ED8'];
+  for(let i=0;i<n;i++){
+    const d = document.createElement('div');
+    d.className = 'cf-s';
+    d.style.left = Math.random()*100 + 'vw';
+    d.style.background = cols[i % cols.length];
+    d.style.setProperty('--d', (1.7 + Math.random()*1.5) + 's');
+    d.style.setProperty('--x', (Math.random()*220 - 110) + 'px');
+    d.style.setProperty('--r', (Math.random()*720 - 360) + 'deg');
+    d.style.animationDelay = (Math.random()*0.35) + 's';
+    layer.appendChild(d);
+    setTimeout(() => d.remove(), 3600);
+  }
+}
+
+document.getElementById('startBtn').addEventListener('click', () => { sfx.whistle(); goPeriod('mv-1'); });
+document.getElementById('homeBtn').addEventListener('click', () => { sfx.kick(); goPeriod('mv-intro'); });
+
+/* =========================================================
+   3. AŞAMA 1 — HAREKETLİ PENALTI VURUŞU (ÖZNE–YÜKLEM UYUMU)
+   ========================================================= */
+const PENALTIES = [
+  { sentence:'Taraftarlar tribünde hep birlikte ___!', correct:'alkışlıyorlar', opts:['alkışlıyorlar', 'alkışlıyorum', 'alkışlıyoruz'], audio:'a1_p1' },
+  { sentence:'Biz bu akşam kıtalararası derbiyi ___!', correct:'izliyoruz', opts:['izliyor', 'izliyoruz', 'izliyorum'], audio:'a1_p2' },
+  { sentence:'Ben sahada takımıma gol pası ___!', correct:'veriyorum', opts:['veriyoruz', 'veriyorlar', 'veriyorum'], audio:'a1_p3' },
+  { sentence:'Kaleci son saniyede harika bir kurtarış ___!', correct:'yaptı', opts:['yaptım', 'yaptı', 'yaptık'], audio:'a1_p4' }
+];
+let penIdx = 0, penOptsCur = [], penBusy = false, penAnimStarted = false;
+let ballState = { x:440, y:272, r:20, flying:false, tx:440, ty:120, t:0, isGoal:false };
+let keeperX = 440, keeperDir = 1, goalFlash = 0;
+
+function initStage1(){
+  loadPenalty();
+  if(!penAnimStarted){
+    penAnimStarted = true;
+    setupPenaltyCanvasClick();
+    animatePenalty();
+  }
+}
+
+function loadPenalty(){
+  penBusy = false;
+  ballState = { x:440, y:272, r:20, flying:false, tx:440, ty:120, t:0, isGoal:false };
+  if(penIdx >= PENALTIES.length) return;
+  const p = PENALTIES[penIdx];
+  document.getElementById('penRound').textContent = `PENALTI ${penIdx+1} / ${PENALTIES.length} · ÖZNE–YÜKLEM UYUMU`;
+  document.getElementById('penSentence').textContent = p.sentence;
+  const tb = document.getElementById('penTts');
+  tb.dataset.audio = p.audio;
+  tb.dataset.text = p.sentence.replace('___', 'boşluk');
+
+  penOptsCur = shuffle(p.opts);
+  const bar = document.getElementById('kickTargetsBar');
+  const zones = ['⬅️ SOL ÜST KÖŞE', '⬆️ ORTA ÜST', 'SAĞ ÜST KÖŞE ➡️'];
+  bar.innerHTML = penOptsCur.map((o, i) => `
+    <button class="net-zone-btn" data-idx="${i}">
+      <small style="font-size:11px;color:var(--muted)">${zones[i]}</small>
+      <span>⚽ ${o}</span>
+    </button>
+  `).join('');
+  bar.querySelectorAll('.net-zone-btn').forEach(btn => btn.addEventListener('click', () => {
+    shootPenalty(+btn.dataset.idx);
+  }));
+  document.getElementById('fb1').className = 'fb-led';
+}
+
+function setupPenaltyCanvasClick(){
+  const c = document.getElementById('penaltyCanvas');
+  c.addEventListener('pointerdown', e => {
+    if(penBusy || penIdx >= PENALTIES.length) return;
+    const r = c.getBoundingClientRect();
+    const x = (e.clientX - r.left)*(c.width/r.width);
+    const y = (e.clientY - r.top)*(c.height/r.height);
+    if(y < 195){
+      const zoneIdx = x < 340 ? 0 : (x < 540 ? 1 : 2);
+      shootPenalty(zoneIdx);
+    }
+  });
+}
+
+function shootPenalty(zoneIdx){
+  if(penBusy || penIdx >= PENALTIES.length) return;
+  penBusy = true;
+  sfx.kick();
+  const p = PENALTIES[penIdx];
+  const chosen = penOptsCur[zoneIdx];
+  const isGoal = chosen === p.correct;
+  const targetXs = [235, 440, 645];
+  ballState = { x:440, y:272, r:20, flying:true, tx:targetXs[zoneIdx], ty:104, t:0, isGoal, chosen };
+}
+
+function animatePenalty(){
+  requestAnimationFrame(animatePenalty);
+  if(curPer !== 1) return;
+  const c = document.getElementById('penaltyCanvas');
+  const ctx = c.getContext('2d');
+  const W = c.width, H = c.height;
+
+  // Gece tribünü + yeşil saha
+  ctx.fillStyle = '#0F1E3A'; ctx.fillRect(0, 0, W, 155);
+  // Tribün ışıkları
+  for(let lx=60; lx<W; lx+=140){
+    ctx.fillStyle = 'rgba(255,255,255,0.12)';
+    ctx.beginPath(); ctx.arc(lx, 26, 26, 0, Math.PI*2); ctx.fill();
+  }
+  // Çim saha
+  const turf = ctx.createLinearGradient(0, 155, 0, H);
+  turf.addColorStop(0, '#0E9F6E'); turf.addColorStop(1, '#06704C');
+  ctx.fillStyle = turf; ctx.fillRect(0, 155, W, H-155);
+  // Ceza sahası çizgisi
+  ctx.strokeStyle = 'rgba(255,255,255,0.65)'; ctx.lineWidth = 3;
+  ctx.strokeRect(110, 165, W-220, 145);
+
+  // KALE ÇERÇEVESİ VE AĞLAR
+  ctx.fillStyle = 'rgba(255,255,255,0.08)';
+  ctx.fillRect(150, 42, 580, 136);
+  ctx.strokeStyle = 'rgba(255,255,255,0.22)'; ctx.lineWidth = 1.5;
+  for(let gx=170; gx<730; gx+=24){ ctx.beginPath(); ctx.moveTo(gx,42); ctx.lineTo(gx,178); ctx.stroke(); }
+  for(let gy=62; gy<178; gy+=22){ ctx.beginPath(); ctx.moveTo(150,gy); ctx.lineTo(730,gy); ctx.stroke(); }
+  ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 8;
+  ctx.strokeRect(150, 42, 580, 136);
+
+  // 3 Hedef Köşe Etiketi (Kale içinde)
+  const targetXs = [235, 440, 645];
+  penOptsCur.forEach((opt, i) => {
+    ctx.fillStyle = 'rgba(15,23,42,0.82)';
+    ctx.strokeStyle = '#F59E0B'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.roundRect(targetXs[i]-78, 66, 156, 40, 10); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#FFFFFF'; ctx.font = 'bold 16px "Chakra Petch", sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(opt, targetXs[i], 86);
+  });
+
+  // Hareketli Kaleci
+  if(!ballState.flying){
+    keeperX += keeperDir * 2.4;
+    if(keeperX > 610) keeperDir = -1;
+    if(keeperX < 270) keeperDir = 1;
+  } else if(!ballState.isGoal){
+    // Yanlış cevapsa kaleci topa atlar ve kurtarır!
+    keeperX += (ballState.tx - keeperX) * 0.14;
+  }
+  ctx.save(); ctx.translate(keeperX, 154);
+  ctx.fillStyle = '#F59E0B'; ctx.fillRect(-16, -24, 32, 30);
+  ctx.fillStyle = '#FDE68A'; ctx.beginPath(); ctx.arc(0, -34, 11, 0, Math.PI*2); ctx.fill();
+  ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(-16, -18); ctx.lineTo(-36, -34); ctx.moveTo(16, -18); ctx.lineTo(36, -34); ctx.stroke();
+  ctx.restore();
+
+  // Uçan Futbol Topu Fiziği
+  if(ballState.flying){
+    ballState.t = Math.min(1, ballState.t + 0.045);
+    const k = ballState.t;
+    const bx = 440 + (ballState.tx - 440) * k;
+    const by = 272 + (ballState.ty - 272) * k - Math.sin(k * Math.PI) * 58;
+    const br = 22 - k * 8;
+    ballState.x = bx; ballState.y = by; ballState.r = br;
+
+    if(k >= 1){
+      ballState.flying = false;
+      const p = PENALTIES[penIdx];
+      if(ballState.isGoal){
+        sfx.goal();
+        goalFlash = 1;
+        penIdx++;
+        if(penIdx >= PENALTIES.length){
+          donePer[1] = true;
+          updateScoreboard();
+          confetti(65);
+          setFB('fb1', 'ok',
+            '⚽ GOOOLL! 4 penaltının 4’ünü de doğru özne–yüklem uyumuyla ağlara gönderdin! <button class="btn-gold" style="padding:8px 18px;font-size:14px" id="toM2"><span>2. Periyoda Geç ▶</span></button>',
+            'a1_tamam', 'Gol! Dört penaltının dördünü de doğru özne yüklem uyumuyla ağlara gönderdin. İkinci periyoda geçebilirsin!');
+          document.getElementById('toM2').addEventListener('click', () => { sfx.whistle(); goPeriod('mv-2'); });
+        } else {
+          setFB('fb1', 'ok', `⚽ GOOOL! "${p.sentence.replace('___', p.correct)}"`, '', `Gol! ${p.sentence.replace('___', p.correct)}`);
+          setTimeout(() => loadPenalty(), 1700);
+        }
+      } else {
+        sfx.err();
+        setFB('fb1', 'err', `🧤 Kaleci kurtardı! Cümledeki özneye bakıp eylemin sonundaki kişi ekini eşleştir!`, 'tekrar_dene', 'Kaleci kurtardı! Tekrar dene, özneye uygun kişi ekini seç.');
+        setTimeout(() => { penBusy = false; ballState.x=440; ballState.y=272; ballState.r=20; }, 900);
+      }
+    }
+  }
+
+  // Futbol topunu çiz
+  ctx.font = `${Math.round(ballState.r * 2)}px sans-serif`;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('⚽', ballState.x, ballState.y);
+
+  // GOL Işık Efekti
+  if(goalFlash > 0){
+    ctx.fillStyle = `rgba(245, 158, 11, ${goalFlash * 0.45})`;
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = 'italic bold 56px "Chakra Petch", sans-serif';
+    ctx.fillText('GOOOLL!', W/2, 160);
+    goalFlash = Math.max(0, goalFlash - 0.03);
+  }
+}
+
+/* =========================================================
+   4. AŞAMA 2 — DEV VOLEYBOL ARENASI SMAÇ/PAS + VİDEO (TERİM ANLAM)
+   ========================================================= */
+const ST_SLIDES = [
+  { img:'gorseller/14/stadyum-derbi.jpg', txt:'Beşiktaş, Fenerbahçe ve Galatasaray’ın kıtalararası derbileri İstanbul’un sosyal yaşamına büyük heyecan katar.' },
+  { img:'gorseller/14/sampiyonlar-ligi.jpg', txt:'İstanbul, 2005 ve 2023 UEFA Şampiyonlar Ligi finallerine ev sahipliği yaparak küresel bir spor markasına dönüştü.' },
+  { img:'gorseller/14/voleybol-arena.jpg', txt:'Dev uluslararası voleybol ve basketbol organizasyonları her yıl binlerce sporseveri İstanbul arenalarında buluşturur.' }
+];
+let stIdx = 0, stInit = false;
+
+const RALLIES = [
+  { sentence:'Voleybolcumuz file önünden harika bir <u>smaç</u> vurdu!', word:'smaç', isTerm:true, audio:'a2_r1' },
+  { sentence:'Maç başlamadan önce ailece sıcak <u>çay</u> içtik.', word:'çay', isTerm:false, audio:'a2_r2' },
+  { sentence:'Hakem ceza sahasındaki müdahale için <u>penaltı</u> noktasını gösterdi.', word:'penaltı', isTerm:true, audio:'a2_r3' },
+  { sentence:'Tribündeki dostlarımızla neşeyle <u>sohbet</u> ettik.', word:'sohbet', isTerm:false, audio:'a2_r4' },
+  { sentence:'Savunma oyuncuları filede geçit vermeyen bir <u>blok</u> kurdu.', word:'blok', isTerm:true, audio:'a2_r5' },
+  { sentence:'Karşılaşma bitince otobüsle <u>evimize</u> döndük.', word:'ev', isTerm:false, audio:'a2_r6' }
+];
+let rallyQueue = [], volleyPoints = 0, volleyBusy = false;
+
+function initStage2(){
+  if(!stInit){
+    stInit = true;
+    const v = document.getElementById('sportsVideo');
+    const fb = document.getElementById('stFb');
+    const showFb = () => { v.style.display='none'; fb.classList.add('active'); renderStSlide(); };
+    v.addEventListener('error', showFb, true);
+    const s = v.querySelector('source'); if(s) s.addEventListener('error', showFb);
+    setTimeout(() => { if(v.networkState === 3 || (v.readyState === 0 && v.error)) showFb(); }, 1100);
+  }
+  renderStSlide();
+  if(!rallyQueue.length && !donePer[2]) rallyQueue = shuffle(RALLIES);
+  renderRally();
+}
+
+function renderStSlide(){
+  const sl = ST_SLIDES[stIdx];
+  document.getElementById('stSlideImg').innerHTML = `
+    <img src="${sl.img}" alt="İstanbul Spor" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+    <div class="sport-fb" style="display:none"><span style="font-size:32px">🏅</span></div>
+  `;
+  document.getElementById('stSlideTxt').textContent = sl.txt;
+  document.getElementById('stNum').textContent = `${stIdx+1} / ${ST_SLIDES.length}`;
+  const tb = document.getElementById('stTts');
+  tb.dataset.audio = `a2_slayt${stIdx+1}`;
+  tb.dataset.text = sl.txt;
+}
+document.getElementById('stPrev').addEventListener('click', () => { sfx.kick(); stIdx = (stIdx - 1 + ST_SLIDES.length)%ST_SLIDES.length; renderStSlide(); });
+document.getElementById('stNext').addEventListener('click', () => { sfx.kick(); stIdx = (stIdx + 1)%ST_SLIDES.length; renderStSlide(); });
+
+function renderRally(){
+  volleyBusy = false;
+  document.getElementById('volleyScore').textContent = `SET SAYISI: ${volleyPoints} / ${RALLIES.length}`;
+  const ball = document.getElementById('volleyBall');
+  ball.style.left = '20%'; ball.style.top = '38%';
+
+  const card = document.getElementById('rallyCard');
+  if(!rallyQueue.length){
+    card.innerHTML = `<strong class="fd" style="color:var(--turf-dark);font-size:18px">🏐 SET KAZANILDI! Tüm spor terimlerini ayırdın!</strong>`;
+    return;
+  }
+  const r = rallyQueue[0];
+  card.innerHTML = `
+    <div>
+      <small style="color:var(--crimson);font-weight:800">🏐 ODAK SÖZCÜK: "${r.word.toLocaleUpperCase('tr-TR')}"</small>
+      <p style="font-size:17px;font-weight:700;color:var(--navy);margin-top:3px">${r.sentence}</p>
+    </div>
+    <button class="mic-tts sm" data-audio="${r.audio}" data-text="${r.sentence.replace(/<[^>]+>/g,'')}" aria-label="Cümleyi dinle">🔊</button>
+  `;
+}
+
+function playVolley(pickedTerm){
+  if(volleyBusy || !rallyQueue.length) return;
+  const r = rallyQueue[0];
+  const ball = document.getElementById('volleyBall');
+  if(pickedTerm === r.isTerm){
+    volleyBusy = true;
+    sfx.spike();
+    setTimeout(() => sfx.ok(), 120);
+    // Topu filenin üstünden karşı sahaya gönder!
+    ball.style.left = '76%';
+    ball.style.top = pickedTerm ? '68%' : '22%';
+    volleyPoints++;
+    rallyQueue.shift();
+
+    if(!rallyQueue.length){
+      donePer[2] = true;
+      updateScoreboard();
+      confetti(65);
+      setTimeout(() => renderRally(), 550);
+      setFB('fb2', 'ok',
+        '🏐 Şampiyonluk Sayısı! Spor terimleri ile günlük sözcükleri hatasız ayırdın! <button class="btn-gold" style="padding:8px 18px;font-size:14px" id="toM3"><span>3D Stadyuma Geç ▶</span></button>',
+        'a2_tamam', 'Harika! Spor terimlerini ve günlük sözcükleri hatasız ayırarak voleybol setini kazandın. Şimdi üç boyutlu stadyuma geçebilirsin!');
+      document.getElementById('toM3').addEventListener('click', () => { sfx.whistle(); goPeriod('mv-3'); });
+    } else {
+      setFB('fb2', 'ok', `🏐 Sayı! "${r.word}" ${r.isTerm ? 'spora özgü bir TERİM ANLAMDIR!' : 'günlük dilde kullanılan bir sözcüktür!'}`, '', `Doğru! ${r.word}.`);
+      setTimeout(() => renderRally(), 950);
+    }
+  } else {
+    sfx.err();
+    setFB('fb2', 'err', `🏐 Top filede kaldı! "${r.word}" sadece spora özel bir terim mi, yoksa günlük hayatta sık kullandığımız bir kelime mi?`, 'tekrar_dene', 'Tekrar dene! Bu kelime bir spor terimi mi yoksa günlük sözcük mü?');
+  }
+}
+document.getElementById('btnSpikeTerm').addEventListener('click', () => playVolley(true));
+document.getElementById('btnPassDaily').addEventListener('click', () => playVolley(false));
+
+/* =========================================================
+   5. AŞAMA 3 — 3D İSTANBUL STADYUMU (THREE.JS) & SIRA SAYI SIFATLARI
+   ========================================================= */
+let stad3dReady = false, stadGrp, standMat1, standMat2, floodMats = [], trophy3d;
+function initThreeStadium(){
+  if(stad3dReady || !window.THREE) return;
+  try{
+    const canvas = document.getElementById('three-stadium');
+    const w = canvas.parentElement.clientWidth || 760;
+    const h = 320;
+    const renderer = new THREE.WebGLRenderer({ canvas, alpha:true, antialias:true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(w, h);
+
+    const scene = new THREE.Scene();
+    const cam = new THREE.PerspectiveCamera(42, w/h, 0.1, 80);
+    cam.position.set(0, 5.2, 9.6);
+    cam.lookAt(0, 0, 0);
+
+    scene.add(new THREE.AmbientLight(0xdbeafe, 0.78));
+    const dl = new THREE.DirectionalLight(0xfff5d6, 1.25);
+    dl.position.set(6, 10, 6);
+    scene.add(dl);
+
+    stadGrp = new THREE.Group();
+
+    // Yeşil Futbol Sahası
+    const pitch = new THREE.Mesh(
+      new THREE.BoxGeometry(5.6, 0.16, 3.6),
+      new THREE.MeshStandardMaterial({ color:0x0E9F6E, roughness:0.7 })
+    );
+    pitch.position.y = -0.35; stadGrp.add(pitch);
+
+    // Beyaz Orta Saha Dairesi & Çizgi
+    const circle = new THREE.Mesh(
+      new THREE.RingGeometry(0.55, 0.62, 28),
+      new THREE.MeshBasicMaterial({ color:0xffffff, side:THREE.DoubleSide })
+    );
+    circle.rotation.x = -Math.PI/2; circle.position.y = -0.25; stadGrp.add(circle);
+
+    // Dış Oval Tribün Çanağı (İki renkli değiştirilebilir tribün!)
+    standMat1 = new THREE.MeshStandardMaterial({ color:0xE11D48, roughness:0.55 });
+    standMat2 = new THREE.MeshStandardMaterial({ color:0xF59E0B, roughness:0.55 });
+
+    const bowl1 = new THREE.Mesh(new THREE.TorusGeometry(3.45, 0.72, 10, 36), standMat1);
+    bowl1.rotation.x = Math.PI/2; bowl1.scale.set(1.15, 0.82, 1); bowl1.position.y = 0.25;
+    stadGrp.add(bowl1);
+
+    const bowl2 = new THREE.Mesh(new THREE.TorusGeometry(3.75, 0.45, 10, 36), standMat2);
+    bowl2.rotation.x = Math.PI/2; bowl2.scale.set(1.15, 0.82, 1); bowl2.position.y = 0.85;
+    stadGrp.add(bowl2);
+
+    // 4 Projektör Kulesi (Doğru cevaplarla ışık açılır!)
+    floodMats = [];
+    const corners = [[-3.4,-2.5],[3.4,-2.5],[-3.4,2.5],[3.4,2.5]];
+    corners.forEach(([cx, cz]) => {
+      const pole = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.08, 0.12, 2.7, 10),
+        new THREE.MeshStandardMaterial({ color:0x94A3B8, metalness:0.6 })
+      );
+      pole.position.set(cx, 1.2, cz); stadGrp.add(pole);
+
+      const lampMat = new THREE.MeshStandardMaterial({ color:0x475569, emissive:0x000000 });
+      const head = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.32, 0.25), lampMat);
+      head.position.set(cx, 2.6, cz); head.lookAt(0, 0, 0);
+      stadGrp.add(head);
+      floodMats.push(lampMat);
+    });
+
+    // Ortada Dönen Altın Şampiyonluk Kupası
+    trophy3d = new THREE.Group();
+    const goldMat = new THREE.MeshStandardMaterial({ color:0xF59E0B, metalness:0.8, roughness:0.2 });
+    const cupBase = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.42, 0.35, 16), goldMat);
+    const cupStem = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.18, 0.55, 12), goldMat);
+    cupStem.position.y = 0.45;
+    const cupTop = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.22, 0.75, 20), goldMat);
+    cupTop.position.y = 1.05;
+    trophy3d.add(cupBase, cupStem, cupTop);
+    trophy3d.position.y = 0.05;
+    stadGrp.add(trophy3d);
+
+    scene.add(stadGrp);
+
+    let drag = false, px = 0;
+    canvas.addEventListener('pointerdown', e => { drag = true; px = e.clientX; });
+    window.addEventListener('pointerup', () => drag = false);
+    window.addEventListener('pointermove', e => {
+      if(!drag) return;
+      stadGrp.rotation.y += (e.clientX - px)*0.012;
+      px = e.clientX;
+    });
+
+    // Takım Rengi Dalgası Butonları
+    document.querySelectorAll('.tw-btn').forEach(btn => btn.addEventListener('click', () => {
+      sfx.kick();
+      standMat1.color.set(btn.dataset.c1);
+      standMat2.color.set(btn.dataset.c2);
+    }));
+
+    function animStad(){
+      requestAnimationFrame(animStad);
+      if(!drag) stadGrp.rotation.y += 0.004;
+      trophy3d.rotation.y += 0.025;
+      trophy3d.position.y = 0.05 + Math.sin(Date.now()*0.003)*0.12;
+      renderer.render(scene, cam);
+    }
+    animStad();
+    stad3dReady = true;
+    syncFloodlights();
+  }catch(e){}
+}
+
+function syncFloodlights(){
+  floodMats.forEach((m, i) => {
+    const lit = i <= ordIdx && ordIdx > 0;
+    m.color.setHex(lit ? 0xFFFBEB : 0x475569);
+    m.emissive.setHex(lit ? 0xF59E0B : 0x000000);
+    m.emissiveIntensity = lit ? 0.9 : 0;
+  });
+}
+
+const ORDINALS = [
+  {
+    pod:'pod1',
+    sentence:'Turnuvayı zirvede bitiren İstanbul ekibi ___ sıraya yükseldi!',
+    correct:'1.', opts:['1.', "1.'inci", '1.nci'],
+    explain:'Nokta (.) zaten "-inci" anlamı taşır; bu yüzden hem nokta hem ek yazılmaz: 1. doğrudur!', audio:'a3_o1'
+  },
+  {
+    pod:'pod2',
+    sentence:'İstanbul, 2023’te Şampiyonlar Ligi finaline ___ kez ev sahipliği yaptı!',
+    correct:"2'nci", opts:["2'nci", "2.'nci", "2'inci"],
+    explain:'"İki" zaten "i" ile bittiği için kesme işaretinden sonra sadece "-nci" gelir: 2\'nci!', audio:'a3_o2'
+  },
+  {
+    pod:'pod3',
+    sentence:'Dev voleybol turnuvasında kürsünün ___ basamağına çıkan sporcular alkışlandı!',
+    correct:"3'üncü", opts:["3.'üncü", "3'üncü", "3'ncü"],
+    explain:'"Üç" ünsüzle bittiği için kesme işaretinden sonra "-üncü" eklenir: 3\'üncü!', audio:'a3_o3'
+  }
+];
+let ordIdx = 0, ordBusy = false;
+
+function initStage3(){
+  loadOrdinal();
+}
+
+function loadOrdinal(){
+  ordBusy = false;
+  document.getElementById('floodlightPill').textContent = `💡 Projektör Kulesi: ${ordIdx} / ${ORDINALS.length}`;
+  syncFloodlights();
+  if(ordIdx >= ORDINALS.length) return;
+  const o = ORDINALS[ordIdx];
+  document.getElementById('ordStepTag').textContent = `KÜRSÜ ${ordIdx+1} / ${ORDINALS.length}`;
+  document.getElementById('ordSentence').textContent = o.sentence;
+  const tb = document.getElementById('ordTts');
+  tb.dataset.audio = o.audio;
+  tb.dataset.text = o.sentence.replace('___', 'boşluk');
+
+  const mixed = shuffle(o.opts);
+  const box = document.getElementById('ordOptions');
+  box.innerHTML = mixed.map(w => `<button class="ord-btn" data-w="${w}">${w}</button>`).join('');
+  box.querySelectorAll('.ord-btn').forEach(btn => btn.addEventListener('click', () => {
+    if(ordBusy) return;
+    if(btn.dataset.w === o.correct){
+      ordBusy = true;
+      sfx.ok();
+      document.getElementById(o.pod).classList.add('lit');
+      ordIdx++;
+      document.getElementById('floodlightPill').textContent = `💡 Projektör Kulesi: ${ordIdx} / ${ORDINALS.length}`;
+      syncFloodlights();
+
+      if(ordIdx >= ORDINALS.length){
+        donePer[3] = true;
+        updateScoreboard();
+        confetti(65);
+        setFB('fb3', 'ok',
+          '💡 3D Stadyumun tüm projektörleri yandı! Sıra sayılarını kusursuz yazdın! <button class="btn-gold" style="padding:8px 18px;font-size:14px" id="toM4"><span>Canlı Yayına Geç ▶</span></button>',
+          'a3_tamam', 'Harika! Sıra sayı sıfatlarının doğru yazımıyla üç boyutlu stadyumun tüm projektörlerini yaktın. Dördüncü periyoda geçebilirsin!');
+        document.getElementById('toM4').addEventListener('click', () => { sfx.whistle(); goPeriod('mv-4'); });
+      } else {
+        setFB('fb3', 'ok', `🏅 Doğru yazım: <b>${o.correct}</b>! ${o.explain}`, '', `Harika! ${o.explain}`);
+        setTimeout(() => loadOrdinal(), 2200);
+      }
+    } else {
+      sfx.err();
+      setFB('fb3', 'err', '💡 Kuralı hatırla: Nokta (.) varsa ek gelmez! Kesme işareti varsa kelimenin son harfine göre ek eklenir.', 'tekrar_dene', 'Tekrar dene! Hem nokta hem ek aynı anda yazılmaz.');
+    }
+  }));
+  document.getElementById('fb3').className = 'fb-led';
+}
+
+/* =========================================================
+   6. AŞAMA 4 — CANLI YAYIN ALT YAZI TAMİRİ (ÜNSÜZ BENZEŞMESİ)
+   ========================================================= */
+const TICKERS = [
+  {
+    img:'gorseller/14/stadyum-derbi.jpg',
+    before:'İstanbul derbisindeki büyük ', wrong:'maçda', after:' tribünler tıklım tıklım doldu!',
+    correct:'maçta', opts:['maçta', 'maçda', 'maçca'],
+    explain:'"maç" sert ünsüz "ç" ile biter; bu yüzden "-da" sertleşip "-ta" olur: maçta!', audio:'a4_t1'
+  },
+  {
+    img:'gorseller/14/sampiyonlar-ligi.jpg',
+    before:'Atatürk Olimpiyat Stadyumu’nda ', wrong:"2023'de", after:' unutulmaz bir final oynandı!',
+    correct:"2023'te", opts:["2023'de", "2023'te", "2023'çe"],
+    explain:'"2023" ("üç" → ç) sert ünsüzle biter; kesmeden sonra "-te" gelir: 2023\'te!', audio:'a4_t2'
+  },
+  {
+    img:'gorseller/14/voleybol-arena.jpg',
+    before:'Voleybol takımımız güçlü ', wrong:'rakipden', after:' kritik bir set kazandı!',
+    correct:'rakipten', opts:['rakipden', 'rakibten', 'rakipten'],
+    explain:'"rakip" sert ünsüz "p" ile biter; "-den" eki sertleşip "-ten" olur: rakipten!', audio:'a4_t3'
+  },
+  {
+    img:'gorseller/14/olimpiyat-stadi.jpg',
+    before:'Sporcularımız ', wrong:'baskette', fixedAlready:false, wrong:'baskette değil', // let's use clean item:
+    before:'Dünya şampiyonasında ', wrong:'atletizm', after:'',
+    audio:'a4_t4'
+  }
+];
+// 4. maddeyi temiz ünsüz benzeşmesi ile tanımlayalım:
+TICKERS[3] = {
+  img:'gorseller/14/kupa-toreni.jpg',
+  before:'İstanbul, küresel spor ', wrong:'yayıncılıkda', after:' lider merkezlerden biridir!',
+  correct:'yayıncılıkta', opts:['yayıncılıkda', 'yayıncılıkta', 'yayıncılığda'],
+  explain:'"yayıncılık" sert ünsüz "k" ile biter; "-da" sertleşip "-ta" olur: yayıncılıkta!', audio:'a4_t4'
+};
+
+let tickIdx = 0, tickBusy = false;
+
+function initStage4(){
+  loadTicker();
+}
+
+function loadTicker(){
+  tickBusy = false;
+  if(tickIdx >= TICKERS.length) return;
+  const t = TICKERS[tickIdx];
+  document.getElementById('tvBugLabel').textContent = `🔴 CANLI YAYIN · HATA ${tickIdx+1} / ${TICKERS.length}`;
+  const img = document.getElementById('tvMatchImg');
+  img.style.display = 'block';
+  img.nextElementSibling.style.display = 'none';
+  img.src = t.img;
+
+  document.getElementById('tickerText').innerHTML = `${t.before}<span class="glitch-word" id="glitchW">${t.wrong}</span>${t.after}`;
+  const tb = document.getElementById('tickerTts');
+  tb.dataset.audio = t.audio;
+  tb.dataset.text = `${t.before}${t.correct}${t.after}`;
+
+  const mixed = shuffle(t.opts);
+  const box = document.getElementById('repairKeys');
+  box.innerHTML = mixed.map(o => `<button class="rep-btn" data-o="${o}">🔧 ${o}</button>`).join('');
+
+  box.querySelectorAll('.rep-btn').forEach(btn => btn.addEventListener('click', () => {
+    if(tickBusy) return;
+    if(btn.dataset.o === t.correct){
+      tickBusy = true;
+      sfx.ok();
+      const gw = document.getElementById('glitchW');
+      gw.textContent = t.correct;
+      gw.classList.add('fixed');
+      tickIdx++;
+
+      if(tickIdx >= TICKERS.length){
+        donePer[4] = true;
+        updateScoreboard();
+        confetti(65);
+        setFB('fb4', 'ok',
+          '📺 Yayın kusursuz! Tüm ünsüz benzeşmesi hatalarını canlı yayında onardın! <button class="btn-gold" style="padding:8px 18px;font-size:14px" id="toM5"><span>Fair-Play Sprintine Geç ▶</span></button>',
+          'a4_tamam', 'Harika reji yönetmeni! Ünsüz benzeşmesi kuralıyla tüm canlı yayın alt yazılarını kusursuz onardın. Şimdi final koşusuna geçebilirsin!');
+        document.getElementById('toM5').addEventListener('click', () => { sfx.whistle(); goPeriod('mv-5'); });
+      } else {
+        setFB('fb4', 'ok', `✅ Onarıldı: <b>${t.correct}</b>! ${t.explain}`, '', `Harika! ${t.explain}`);
+        setTimeout(() => loadTicker(), 2100);
+      }
+    } else {
+      sfx.err();
+      setFB('fb4', 'err', '🔧 Fıstıkçı Şahap (f, s, t, k, ç, ş, h, p) kuralını hatırla! Sert ünsüzden sonra "d" değil "t" gelir!', 'tekrar_dene', 'Tekrar dene! Sert ünsüzden sonra gelen ek de sertleşir.');
+    }
+  }));
+  document.getElementById('fb4').className = 'fb-led';
+}
+
+/* =========================================================
+   7. AŞAMA 5 — 3 KULVARLI FAIR-PLAY SPRINTİ (CENTİLMENLİK)
+   ========================================================= */
+const FAIR_PLAY_GOOD = [
+  { word:'Tebrikler!', icon:'🤝' },
+  { word:'Başarılar!', icon:'👏' },
+  { word:'Saygı', icon:'🏅' },
+  { word:'Takım ruhu', icon:'⚽' },
+  { word:'Centilmenlik', icon:'🌟' },
+  { word:'Dostluk', icon:'💚' }
+];
+const FAIR_PLAY_FOULS = [
+  { word:'Kızmak', icon:'🟥' },
+  { word:'Hile', icon:'🟥' },
+  { word:'Alay etmek', icon:'🟥' },
+  { word:'Kırmak', icon:'🟥' }
+];
+
+let sprintRunning = false, sprintInited = false;
+let runnerLane = 1, runnerX = 420, sprintScore = 0;
+let trackItems = [], trackSpawnT = 22, trackScroll = 0, sprintPopups = [];
+const LANE_XS = [165, 420, 675];
+
+function initStage5(){
+  runnerLane = 1; runnerX = LANE_XS[1];
+  sprintScore = 0;
+  trackItems = [];
+  sprintPopups = [];
+  trackSpawnT = 18;
+  document.getElementById('sprintScorePill').textContent = '🏅 Fair-Play: 0 / 5';
+  document.getElementById('fb5').className = 'fb-led';
+  updateLanePadUI();
+
+  if(!sprintInited){
+    sprintInited = true;
+    setupSprintControls();
+  }
+  sprintRunning = true;
+  requestAnimationFrame(sprintLoop);
+}
+
+function updateLanePadUI(){
+  document.querySelectorAll('.lane-tap-btn').forEach(b => {
+    b.classList.toggle('active-lane', +b.dataset.lane === runnerLane);
+  });
+}
+
+function setupSprintControls(){
+  document.querySelectorAll('.lane-tap-btn').forEach(btn => btn.addEventListener('click', () => {
+    runnerLane = +btn.dataset.lane;
+    updateLanePadUI();
+    sfx.kick();
+  }));
+
+  const c = document.getElementById('sprintCanvas');
+  c.addEventListener('pointerdown', e => {
+    const r = c.getBoundingClientRect();
+    const x = (e.clientX - r.left)*(c.width/r.width);
+    runnerLane = x < 290 ? 0 : (x < 550 ? 1 : 2);
+    updateLanePadUI();
+    sfx.kick();
+  });
+
+  window.addEventListener('keydown', e => {
+    if(curPer !== 5) return;
+    if(e.key === 'ArrowLeft'){ runnerLane = Math.max(0, runnerLane - 1); updateLanePadUI(); }
+    if(e.key === 'ArrowRight'){ runnerLane = Math.min(2, runnerLane + 1); updateLanePadUI(); }
+  });
+}
+
+function spawnTrackItem(){
+  const lane = Math.floor(Math.random()*3);
+  const good = Math.random() < 0.68;
+  const src = good
+    ? FAIR_PLAY_GOOD[Math.floor(Math.random()*FAIR_PLAY_GOOD.length)]
+    : FAIR_PLAY_FOULS[Math.floor(Math.random()*FAIR_PLAY_FOULS.length)];
+  trackItems.push({ lane, x:LANE_XS[lane], y:-26, vy:2.35 + Math.random()*1.05, word:src.word, icon:src.icon, good });
+}
+
+function sprintLoop(){
+  if(!sprintRunning || curPer !== 5) return;
+  requestAnimationFrame(sprintLoop);
+
+  const c = document.getElementById('sprintCanvas');
+  const ctx = c.getContext('2d');
+  const W = c.width, H = c.height;
+
+  runnerX += (LANE_XS[runnerLane] - runnerX) * 0.24;
+  trackScroll = (trackScroll + 5) % 48;
+
+  // Atletizm Tartan Pisti (3 Kulvar)
+  ctx.fillStyle = '#065F46'; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#C2410C'; ctx.fillRect(48, 0, W - 96, H);
+
+  // Kulvar Çizgileri
+  ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(48, 0); ctx.lineTo(48, H);
+  ctx.moveTo(W-48, 0); ctx.lineTo(W-48, H);
+  ctx.stroke();
+
+  ctx.setLineDash([24, 24]);
+  ctx.lineDashOffset = -trackScroll;
+  ctx.beginPath();
+  ctx.moveTo(295, 0); ctx.lineTo(295, H);
+  ctx.moveTo(545, 0); ctx.lineTo(545, H);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Yeni kart üret
+  trackSpawnT--;
+  if(trackSpawnT <= 0 && trackItems.length < 4){
+    spawnTrackItem();
+    trackSpawnT = 62;
+  }
+
+  for(let i = trackItems.length - 1; i >= 0; i--){
+    const it = trackItems[i];
+    it.y += it.vy;
+
+    ctx.fillStyle = it.good ? '#FFFFFF' : '#FFE4E6';
+    ctx.strokeStyle = it.good ? '#0E9F6E' : '#E11D48';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.roundRect(it.x - 74, it.y - 22, 148, 44, 14);
+    ctx.fill(); ctx.stroke();
+
+    ctx.font = 'bold 16px Barlow, sans-serif';
+    ctx.fillStyle = '#0F172A'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(`${it.icon} ${it.word}`, it.x, it.y);
+
+    if(Math.abs(it.x - runnerX) < 70 && it.y > H - 102 && it.y < H - 30){
+      trackItems.splice(i, 1);
+      if(it.good){
+        sfx.ok();
+        sprintScore++;
+        document.getElementById('sprintScorePill').textContent = `🏅 Fair-Play: ${sprintScore} / 5`;
+        sprintPopups.push({ x:runnerX, y:H-110, txt:`✨ ${it.word}!`, col:'#FEF3C7', life:1 });
+        playVoice('', it.word);
+        if(sprintScore >= 5){
+          sprintRunning = false;
+          donePer[5] = true;
+          updateScoreboard();
+          confetti(100);
+          sfx.fanfare();
+          setFB('fb5', 'ok',
+            '🏆 Bitiş çizgisini Fair-Play ruhuyla geçtin! <button class="btn-gold" style="padding:9px 20px;font-size:15px" id="toFinal"><span>🏆 Kupa Törenine Geç ▶</span></button>',
+            'a5_tamam', 'Harikasın şampiyon! Beş Fair Play değerini toplayıp bitiş çizgisini geçtin. Şimdi şampiyonluk kupa törenine geçebilirsin!');
+          document.getElementById('toFinal').addEventListener('click', () => { sfx.fanfare(); goPeriod('mv-final'); });
+          break;
+        }
+      } else {
+        sfx.err();
+        sprintPopups.push({ x:runnerX, y:H-110, txt:'🟥 Fair-Play değil!', col:'#FECDD3', life:1 });
+      }
+      continue;
+    }
+    if(it.y > H + 30) trackItems.splice(i, 1);
+  }
+
+  // Koşan Sporcu İkonu
+  const stride = Math.sin(Date.now()*0.024)*5;
+  ctx.save(); ctx.translate(runnerX, H - 56 + stride);
+  ctx.fillStyle = '#F59E0B'; ctx.strokeStyle = '#0F172A'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(0, 0, 30, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+  ctx.font = '32px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('🏃', 0, 2);
+  ctx.restore();
+
+  sprintPopups.forEach(p => {
+    p.y -= 1.4; p.life -= 0.02;
+    ctx.globalAlpha = Math.max(0, p.life);
+    ctx.font = 'bold 18px "Chakra Petch", sans-serif';
+    ctx.fillStyle = p.col; ctx.textAlign = 'center';
+    ctx.fillText(p.txt, p.x, p.y);
+    ctx.globalAlpha = 1;
+  });
+  sprintPopups = sprintPopups.filter(p => p.life > 0);
+}
+
+/* =========================================================
+   8. FİNAL — ŞAMPİYONLUK KUPASI & TEKRAR OYNA
+   ========================================================= */
+let cupLifted = false;
+function initFinal(){
+  cupLifted = false;
+  document.getElementById('trophyEmoji').classList.remove('lifted');
+  document.getElementById('liftCupBtn').innerHTML = '<span>🙌 Şampiyonluk Kupasını Kaldır!</span>';
+  confetti(95);
+  sfx.fanfare();
+}
+
+document.getElementById('liftCupBtn').addEventListener('click', () => {
+  cupLifted = !cupLifted;
+  document.getElementById('trophyEmoji').classList.toggle('lifted', cupLifted);
+  if(cupLifted){
+    sfx.whistle();
+    setTimeout(() => sfx.fanfare(), 200);
+    confetti(110);
+    document.getElementById('liftCupBtn').innerHTML = '<span>🏆 Kupa Havada — Yaşasın Fair-Play!</span>';
+    playVoice('final_kupa', 'Kupa havada! Yaşasın dostluk, saygı ve Fair Play!');
+  } else {
+    document.getElementById('liftCupBtn').innerHTML = '<span>🙌 Şampiyonluk Kupasını Kaldır!</span>';
+  }
+});
+
+document.getElementById('replayBtn').addEventListener('click', () => {
+  sfx.whistle();
+  Object.keys(donePer).forEach(k => donePer[k] = false);
+  penIdx = 0;
+  rallyQueue = []; volleyPoints = 0;
+  ordIdx = 0; ['pod1','pod2','pod3'].forEach(id => document.getElementById(id).classList.remove('lit'));
+  tickIdx = 0;
+  sprintScore = 0;
+  goPeriod('mv-intro');
+});
+
+updateScoreboard();
+})();
+</script>
+</body>
+</html>
