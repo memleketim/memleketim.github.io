@@ -3,29 +3,194 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sayfa 11</title>
+    <title>Bilecik'in Kültürel ve Doğal Zenginlikleri</title>
     <style>
         body {
-            font-family: Arial, sans-serif;
-            text-align: center;
-            margin-top: 50px;
+            margin: 0; padding: 20px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex; flex-direction: column; align-items: center;
         }
-        a {
-            display: inline-block;
-            margin-top: 20px;
-            padding: 10px 20px;
-            background-color: #3498db;
-            color: white;
-            text-decoration: none;
-            border-radius: 5px;
+
+        .container {
+            max-width: 1200px; width: 95%;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px; padding: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
         }
-        a:hover {
-            background-color: #2980b9;
+
+        h1 { text-align: center; color: white; margin-bottom: 20px; font-size: 2.2em; text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3); }
+
+        .instructions {
+            text-align: center; color: white; margin-bottom: 20px; font-size: 1em;
+            background: rgba(255, 255, 255, 0.1); padding: 10px; border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
         }
+
+        .map-container {
+            position: relative; border-radius: 15px; overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            background: white; padding: 15px;
+            max-width: 600px; margin: 0 auto;
+        }
+
+        .map-image { width: 100%; height: auto; display: block; margin: 0 auto; border-radius: 10px; }
+
+        .quiz-point {
+            position: absolute; width: 75px; height: 75px; border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(5px); border: 2px solid white;
+            cursor: pointer; transition: all 0.3s ease;
+            display: flex; align-items: center; justify-content: center;
+            z-index: 5;
+        }
+
+        .quiz-point:hover { transform: scale(1.2); z-index: 10; background: rgba(255, 255, 255, 0.5); }
+
+        .quiz-point-icon {
+            width: 90px; height: 90px; object-fit: contain;
+            animation: bounce 1.2s infinite alternate;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+        }
+
+        @keyframes bounce { from { transform: translateY(0); } to { transform: translateY(-8px); } }
+
+        .tooltip {
+            position: absolute; background: rgba(0, 0, 0, 0.85); color: white;
+            padding: 6px 12px; border-radius: 6px; font-size: 13px; font-weight: bold;
+            top: -40px; left: 50%; transform: translateX(-50%);
+            opacity: 0; transition: opacity 0.3s; pointer-events: none; white-space: nowrap;
+        }
+        .quiz-point:hover .tooltip { opacity: 1; }
+
+        .modal {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.8); z-index: 1000; justify-content: center; align-items: center;
+        }
+        .modal-content { background: white; padding: 30px; border-radius: 25px; text-align: center; max-width: 550px; width: 90%; box-shadow: 0 15px 50px rgba(0,0,0,0.5); }
+        .modal-content h2 { color: #764ba2; margin-bottom: 15px; font-size: 1.8em; border-bottom: 2px solid #f0f0f0; padding-bottom: 10px; }
+        .modal-content p { color: #444; line-height: 1.7; text-align: justify; font-size: 1.1em; margin-bottom: 25px; }
+        
+        .btn { padding: 12px 30px; border-radius: 30px; cursor: pointer; font-weight: bold; text-decoration: none; display: inline-block; transition: 0.3s; }
+        .btn-primary { background: linear-gradient(45deg, #667eea, #764ba2); color: white; border: none; }
+        .btn-primary:hover { transform: scale(1.05); box-shadow: 0 5px 15px rgba(118, 75, 162, 0.4); }
+        .btn-secondary { background: #eee; color: #555; border: none; margin-left: 10px; }
+
+        /* 🗺️ Koordinatlar - Turuncu Bilecik İl Sınırları İçerisine Dengeli Dağılım */
+        #p1 { top: 52%; left: 60%; } /* Söğüt, Ertuğrul Gazi ve Osman Gazi (Doğu) */
+        #p2 { top: 38%; left: 32%; } /* Şeyh Edebali Türbesi (Merkez-Kuzey) */
+        #p3 { top: 72%; left: 20%; } /* Metristepe ve İnönü Zaferleri (Güneybatı) */
+        #p4 { top: 52%; left: 14%; } /* Kınık Köyü Çömlekçiliği (Batı) */
+        #p5 { top: 18%; left: 26%; } /* Tarihi Mimari (Kuzey) */
+        #p6 { top: 63%; left: 42%; } /* Bilecik Mutfağı (Güney-Merkez) */
+        #p7 { top: 30%; left: 62%; } /* Harmankaya Kanyonu ve Pelitözü Göleti (Kuzeydoğu) */
     </style>
 </head>
 <body>
-    <h1>Bu sayfa henüz tasarım aşamasında: 11</h1>
-    <a href="http://memleketim.github.io/">Anasayfaya Dön</a>
+
+<div class="container">
+    <div style="width: 100%; position: relative;">
+        <h1>Bilecik'in Kültürel ve Doğal Zenginlikleri</h1>
+        <a href="https://memleketim.github.io" class="btn btn-primary" style="position: absolute; top: 0; right: 0;">Ana Sayfa</a>
+    </div>
+
+    <div class="instructions">Haritadaki ikonlara tıklayarak kuruluşun ve kurtuluşun şehri Bilecik'in tarihi, kültürel ve doğal hazinelerini keşfedebilirsiniz.</div>
+
+    <div class="map-container">
+        <img src="map.png" alt="Bilecik Haritası" class="map-image">
+
+        <div class="quiz-point" id="p1" 
+             data-title="👑 Kuruluşun Beşiği: Söğüt, Ertuğrul Gazi ve Osman Gazi" 
+             data-description="Kayı Boyu'nun yurt edindiği ve Osmanlı Devleti'nin temellerinin atıldığı Söğüt, Ertuğrul Gazi Türbesi ve Osman Gazi'nin mirasıyla tarihin en önemli duraklarından biridir. Her yıl düzenlenen Ertuğrul Gazi'yi Anma ve Yörük Şenlikleri, bir beylikten cihan imparatorluğuna uzanan bu köklü kuruluş kültürünü günümüze taşır."
+             data-link="1.html">
+            <div class="tooltip">Söğüt ve Kuruluş</div>
+            <img src="1.png" class="quiz-point-icon">
+        </div>
+
+        <div class="quiz-point" id="p2" 
+             data-title="📜 Maneviyat ve Devlet Aklı: Şeyh Edebali Türbesi" 
+             data-description="Osmanlı'nın manevi kurucusu kabul edilen Şeyh Edebali'nin türbesi, Bilecik'in en önemli kültürel ve manevi merkezlerinden biridir. Osman Gazi'ye verdiği 'İnsanı yaşat ki devlet yaşasın' öğüdü, yüzyıllar boyunca Türk devlet geleneğinin, adalet anlayışının ve yönetim felsefesinin temel ilkesi olmuştur."
+             data-link="2.html">
+            <div class="tooltip">Şeyh Edebali Türbesi</div>
+            <img src="2.png" class="quiz-point-icon">
+        </div>
+
+        <div class="quiz-point" id="p3" 
+             data-title="🇹🇷 Kurtuluşun Zirvesi: Metristepe ve İnönü Zaferleri" 
+             data-description="Bozüyük'teki Metristepe, 1921'deki II. İnönü Muharebesi'nin kazanıldığı ve zaferin seyrini değiştiren stratejik mevzidir. Gazi Mustafa Kemal Atatürk'ün İsmet Paşa'ya 'Siz orada yalnız düşmanı değil, milletin makûs talihini de yendiniz' telgrafını gönderdiği bu zafer, düzenli ordunun gücünü dünyaya kanıtlamıştır."
+             data-link="3.html">
+            <div class="tooltip">Metristepe ve İnönü</div>
+            <img src="3.png" class="quiz-point-icon">
+        </div>
+
+        <div class="quiz-point" id="p4" 
+             data-title="🏺 Kınık Köyü Çömlekçiliği" 
+             data-description="Pazaryeri ilçesine bağlı Kınık köyü, 19. yüzyılın sonlarından bu yana kesintisiz devam eden köklü bir çömlekçilik merkezidir. Bölgenin kırmızı toprağının geleneksel çömlekçi çarklarında ustalıkla şekillendirildiği atölyeler, Bilecik'in nesilden nesile aktarılan yaşayan el sanatları ve zanaat mirasını temsil eder."
+             data-link="4.html">
+            <div class="tooltip">Kınık Çömlekçiliği</div>
+            <img src="4.png" class="quiz-point-icon">
+        </div>
+
+        <div class="quiz-point" id="p5" 
+             data-title="🕌 Tarihi Mimari: Camiler, Kervansaraylar, Kilise ve Konaklar" 
+             data-description="Köprülü Mehmet Paşa Camii ve Vezirhan Kervansarayı, Osmaneli'deki tarihi Aya Yorgi Kilisesi ve cumbalı geleneksel Osmaneli konakları şehrin çok katmanlı mimari yapısını gösterir. Bu eserler, Bilecik'in tarih boyunca önemli ticaret yolları ve farklı kültürlerin kesişim noktası üzerinde yer aldığını kanıtlar."
+             data-link="5.html">
+            <div class="tooltip">Tarihi Mimari</div>
+            <img src="5.png" class="quiz-point-icon">
+        </div>
+
+        <div class="quiz-point" id="p6" 
+             data-title="🥨 Bilecik Mutfağı: Çörekten Boza ve Helvaya" 
+             data-description="Yörenin sevilen lezzeti Bilecik çöreğinin yanı sıra coğrafi işaretli Pazaryeri bozası, Pazaryeri helvası, bıldırcın kebabı ve ayva lokumu şehrin zengin mutfak kimliğini oluşturur. Bu özgün tatlar, bölgenin tarımsal çeşitliliğini ve asırlardır süregelen köklü ev mutfağı geleneğini yansıtır."
+             data-link="6.html">
+            <div class="tooltip">Bilecik Mutfağı</div>
+            <img src="6.png" class="quiz-point-icon">
+        </div>
+
+        <div class="quiz-point" id="p7" 
+             data-title="🌲 Bilecik'in Doğal Yüzü: Harmankaya Kanyonu ve Pelitözü Göleti" 
+             data-description="Yenipazar ve İnhisar ilçeleri arasında uzanan Harmankaya Kanyonu; sarp kayalıkları, mağaraları ve şelaleleriyle önemli bir doğa yürüyüşü ve keşif rotasıdır. Çam ormanlarıyla çevrili huzurlu Pelitözü Göleti ile birlikte bu alanlar, Bilecik'in tarihi zenginliğinin yanı sıra güçlü doğal ekosistemini de sergiler."
+             data-link="7.html">
+            <div class="tooltip">Doğa ve Kanyon</div>
+            <img src="7.png" class="quiz-point-icon">
+        </div>
+    </div>
+</div>
+
+<div id="infoModal" class="modal">
+    <div class="modal-content">
+        <h2 id="modalTitle"></h2>
+        <p id="modalText"></p>
+        <div class="modal-buttons">
+            <a href="#" id="activityLinkBtn" class="btn btn-primary">Etkinliğe Git</a>
+            <button class="btn btn-secondary" id="closeModalBtn">Kapat</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const quizPoints = document.querySelectorAll('.quiz-point');
+    const modal = document.getElementById('infoModal');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalText = document.getElementById('modalText');
+    const activityLinkBtn = document.getElementById('activityLinkBtn');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+
+    quizPoints.forEach(point => {
+        point.addEventListener('click', function() {
+            modalTitle.textContent = this.getAttribute('data-title');
+            modalText.textContent = this.getAttribute('data-description');
+            activityLinkBtn.href = this.getAttribute('data-link');
+            modal.style.display = 'flex';
+        });
+    });
+
+    closeModalBtn.addEventListener('click', () => modal.style.display = 'none');
+    window.onclick = (e) => { if (e.target === modal) modal.style.display = 'none'; };
+</script>
+
 </body>
 </html>
