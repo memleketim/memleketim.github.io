@@ -1,0 +1,1754 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Harmankaya Kanyonu ve Pelitözü Göleti — Bilecik 3D Doğa Gezisi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Philosopher:ital,wght@0,700;1,700&family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+<style>
+:root{
+  --pine-night:#0B1E1A;
+  --pine-deep:#12332B;
+  --pine-mid:#1D5244;
+  --moss:#2B7A62;
+  --lake:#137B8E;
+  --lake-glow:#5CE1E6;
+  --amber:#F6B83B;
+  --amber-soft:#FFF4D4;
+  --ember:#E85D2C;
+  --cream:#FAF7F0;
+  --paper:#FFFFFF;
+  --ink:#10241E;
+  --ink-soft:#2D473F;
+  --muted:#516B63;
+  --ok:#107A54;
+  --ok-soft:#D4F6E8;
+  --err:#B3202E;
+  --err-soft:#FDE3E6;
+  --shadow:0 20px 52px rgba(7,22,18,.38);
+  --font-display:'Philosopher', Georgia, serif;
+  --font-body:'Sora', system-ui, -apple-system, sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{
+  width:100%;height:100%;overflow:hidden;
+  background:var(--pine-night);color:var(--cream);
+  font-family:var(--font-body);user-select:none;
+}
+button,a{font-family:inherit}
+button{cursor:pointer;border:none;background:none;color:inherit}
+button:focus-visible,a:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+h1,h2,h3,h4,.fd{font-family:var(--font-display)}
+
+/* Sabit Sol Üst Logo — Tıklamayı engellemez */
+.fixed-logo-wrap{
+  position:fixed;top:12px;left:14px;z-index:260;pointer-events:none;display:flex;align-items:center;
+}
+.fixed-logo{
+  height:48px;width:auto;max-width:136px;object-fit:contain;
+  filter:drop-shadow(0 4px 12px rgba(0,0,0,.5));pointer-events:auto;
+}
+
+/* Sağ Üst Kontrol Barı (Tam Ekran + Ortam Sesi + Ses + Kapak) */
+.top-tools{
+  position:fixed;top:12px;right:14px;z-index:250;
+  display:flex;align-items:center;gap:6px;padding:5px 8px;border-radius:999px;
+  background:rgba(11,30,26,.88);backdrop-filter:blur(12px);
+  border:1.5px solid rgba(246,184,59,.55);box-shadow:0 8px 24px rgba(0,0,0,.35);
+}
+.t-btn{
+  padding:7px 12px;border-radius:999px;font-size:12.5px;font-weight:700;color:#FAF7F0;
+  display:inline-flex;align-items:center;gap:5px;transition:.16s;white-space:nowrap;
+}
+.t-btn:hover{background:rgba(246,184,59,.24);color:#fff}
+.t-btn.muted{background:rgba(179,32,46,.55);color:#FFD6DA}
+
+/* Seslendirme Düğmesi */
+.say-btn{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:40px;height:40px;min-width:40px;border-radius:50%;flex-shrink:0;
+  background:linear-gradient(135deg, var(--amber), var(--ember));color:#1A0D04;
+  border:2px solid #FFF7E0;box-shadow:0 5px 14px rgba(0,0,0,.3);font-size:17px;transition:.15s;
+}
+.say-btn:hover{transform:scale(1.1)}
+.say-btn.sm{width:34px;height:34px;min-width:34px;font-size:14px}
+.say-btn.speaking{background:var(--lake-glow);color:var(--pine-night);animation:sayWave .55s infinite alternate}
+@keyframes sayWave{to{transform:scale(1.14);box-shadow:0 0 0 10px rgba(92,225,230,.28)}}
+
+/* ==================== 3D DÜNYA KANVASI (TAM EKRAN) ==================== */
+#worldCanvas{
+  position:fixed;inset:0;width:100%;height:100%;display:block;z-index:1;
+  touch-action:none;
+}
+
+/* ==================== GİRİŞ KAPAĞI (arkaplan_kanyongolet.png) ==================== */
+#coverScreen{
+  position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;padding:74px 18px 26px;
+  overflow-y:auto;transition:opacity .55s ease, visibility .55s ease;
+}
+#coverScreen.hidden{opacity:0;visibility:hidden;pointer-events:none}
+.cover-bg-img{
+  position:fixed;inset:-14px;z-index:-2;
+  background-color:#12332B;
+  background-image:url('arkaplan_kanyongolet.png'), radial-gradient(circle at 25% 20%, #1F6F78, #0D2922 72%);
+  background-size:cover;background-position:center;
+  filter:blur(3.5px) brightness(.78) saturate(1.08);
+  transform:scale(1.03);
+  pointer-events:none;
+}
+.cover-scrim{
+  position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(180deg, rgba(8,24,20,.58) 0%, rgba(11,30,26,.42) 45%, rgba(8,22,19,.78) 100%);
+}
+
+.cover-card{
+  position:relative;max-width:960px;width:100%;
+  background:rgba(11,30,26,.78);backdrop-filter:blur(14px);
+  border:2px solid rgba(246,184,59,.55);border-radius:30px;
+  padding:clamp(22px,3.6vw,36px);box-shadow:var(--shadow);
+  display:grid;grid-template-columns:1.15fr .85fr;gap:24px;align-items:center;
+}
+.trail-tag{
+  display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;
+  background:rgba(92,225,230,.16);border:1.5px solid rgba(92,225,230,.55);
+  color:#A8F6FA;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+}
+.canyon-title{
+  font-family:var(--font-display);font-weight:700;font-size:clamp(32px,4.8vw,52px);
+  line-height:1.06;color:#FFFFFF;margin:10px 0;
+  text-shadow:0 4px 18px rgba(0,0,0,.55);
+}
+.canyon-title em{
+  font-style:italic;color:var(--amber);
+  text-shadow:0 0 24px rgba(246,184,59,.35), 0 3px 10px rgba(0,0,0,.55);
+}
+.cover-lead{display:flex;align-items:flex-start;gap:12px;margin:10px 0 14px}
+.cover-lead p{font-size:16px;line-height:1.55;color:#E6F4F0}
+
+/* KAPAKTA AÇIK VE SADE YÖNERGE KUTUSU */
+.how-to-box{
+  background:rgba(255,255,255,.1);border:1.5px solid rgba(246,184,59,.45);
+  border-radius:16px;padding:11px 14px;margin-bottom:16px;
+  display:flex;align-items:center;gap:10px;
+}
+.how-to-box p{font-size:13.5px;line-height:1.45;color:#FFF7E0}
+
+.cover-steps-mini{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:18px}
+.csm-box{
+  padding:9px;border-radius:14px;background:rgba(255,255,255,.08);
+  border:1px solid rgba(255,255,255,.16);text-align:center;
+}
+.csm-box strong{display:block;font-family:var(--font-display);font-size:15px;color:var(--amber);margin-top:3px}
+.csm-box small{font-size:11.5px;color:#CBE3DC}
+
+.cover-photos-col{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cp-tile{
+  position:relative;border-radius:16px;overflow:hidden;border:2px solid rgba(255,255,255,.28);
+  background:var(--pine-deep);aspect-ratio:4/3.4;
+}
+.cp-tile img{width:100%;height:100%;object-fit:cover;display:block}
+.cp-cap{
+  position:absolute;left:6px;right:6px;bottom:6px;padding:4px 8px;border-radius:8px;
+  background:rgba(11,30,26,.85);color:#FAF7F0;font-size:11px;font-weight:700;text-align:center;
+}
+.nat-fb{
+  width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:10px;text-align:center;color:#FAF7F0;background:linear-gradient(145deg,#1D5244,#0B1E1A);
+}
+
+.btn-explore{
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  padding:15px 30px;border-radius:999px;font-family:var(--font-display);font-size:21px;font-weight:700;
+  background:linear-gradient(135deg, var(--amber), var(--ember));color:#1A0D04;
+  border:2px solid #FFF7E0;box-shadow:0 12px 28px rgba(232,93,44,.42);
+  text-decoration:none;transition:.18s;
+}
+.btn-explore:hover{transform:translateY(-3px) scale(1.02);filter:brightness(1.06)}
+
+/* Öğrenci Onurlandırma Bannerı: Asya Nabieva */
+.asya-banner{
+  margin-top:16px;max-width:960px;width:100%;
+  display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;
+  padding:12px 22px;border-radius:999px;text-decoration:none;
+  background:rgba(11,30,26,.86);backdrop-filter:blur(8px);
+  border:2px solid var(--amber);color:#FAF7F0;
+  font-family:var(--font-display);font-size:17px;font-weight:700;
+  box-shadow:0 10px 24px rgba(0,0,0,.35);transition:.18s;
+}
+.asya-banner:hover{transform:translateY(-2px);background:var(--pine-mid)}
+.asya-chip{background:var(--amber);color:var(--pine-night);font-family:var(--font-body);font-size:11.5px;font-weight:800;padding:4px 12px;border-radius:999px}
+
+/* ==================== CANLI 3D OYUN HUD ARAYÜZÜ ==================== */
+#gameHud{
+  position:fixed;inset:0;z-index:60;pointer-events:none;display:none;
+}
+#gameHud.active{display:block}
+
+/* BELİRGİN ÜST YÖNERGE ŞERİDİ */
+.mission-pill-hud{
+  position:fixed;top:66px;left:50%;transform:translateX(-50%);
+  max-width:min(720px, 94vw);width:max-content;pointer-events:auto;
+  background:rgba(11,30,26,.92);backdrop-filter:blur(10px);
+  border:2px solid var(--amber);border-radius:20px;
+  padding:9px 15px;box-shadow:0 10px 28px rgba(0,0,0,.4);
+  display:flex;align-items:center;gap:10px;
+}
+.yonerge-tag{
+  padding:4px 10px;border-radius:8px;font-size:11.5px;font-weight:800;
+  background:var(--amber);color:var(--pine-night);white-space:nowrap;letter-spacing:.04em;
+}
+.weather-chip{
+  padding:5px 10px;border-radius:999px;font-size:12px;font-weight:700;
+  background:rgba(92,225,230,.18);color:#A8F6FA;border:1px solid rgba(92,225,230,.45);white-space:nowrap;
+}
+.weather-chip.rain{background:rgba(59,130,246,.32);color:#DBEAFE;border-color:#93C5FD}
+.weather-chip.night{background:rgba(246,184,59,.22);color:var(--amber);border-color:var(--amber)}
+.mission-text-hud{font-size:14.5px;font-weight:700;color:#FFFFFF;line-height:1.35}
+
+/* Sol Alt — Mobil & Tablet Sanal Joystick */
+.joystick-zone{
+  position:fixed;left:18px;bottom:20px;width:128px;height:128px;
+  border-radius:50%;pointer-events:auto;touch-action:none;
+  background:rgba(11,30,26,.55);border:2.5px solid rgba(255,255,255,.45);
+  backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;
+  box-shadow:0 8px 24px rgba(0,0,0,.35);
+}
+.joystick-knob{
+  width:52px;height:52px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%, #FFE08A, var(--amber));
+  border:2.5px solid var(--pine-night);box-shadow:0 4px 12px rgba(0,0,0,.4);
+  pointer-events:none;transform:translate(0,0);
+}
+.joy-hint{
+  position:fixed;left:18px;bottom:154px;pointer-events:none;
+  background:rgba(11,30,26,.78);color:#D5ECE6;padding:4px 10px;border-radius:8px;
+  font-size:11.5px;font-weight:600;
+}
+
+/* Sağ Alt — Etkileşim, Hedefe Yürü & Aşamalar */
+.right-hud-stack{
+  position:fixed;right:18px;bottom:20px;display:flex;flex-direction:column;align-items:flex-end;gap:10px;
+  pointer-events:auto;
+}
+.action-cta-btn{
+  padding:13px 22px;border-radius:999px;font-family:var(--font-display);font-size:19px;font-weight:700;
+  background:linear-gradient(135deg, var(--amber), var(--ember));color:#1A0D04;
+  border:2.5px solid #FFF7E0;box-shadow:0 10px 26px rgba(232,93,44,.45);
+  display:none;align-items:center;gap:8px;animation:ctaPop .8s infinite alternate;
+}
+.action-cta-btn.show{display:inline-flex}
+@keyframes ctaPop{to{transform:scale(1.06)}}
+.autowalk-btn{
+  padding:10px 16px;border-radius:999px;font-size:13.5px;font-weight:700;
+  background:rgba(11,30,26,.88);color:var(--lake-glow);
+  border:2px solid var(--lake-glow);box-shadow:0 6px 18px rgba(0,0,0,.32);
+  display:inline-flex;align-items:center;gap:7px;transition:.15s;
+}
+.autowalk-btn:hover{background:var(--lake);color:#fff}
+.autowalk-btn.active{background:var(--lake);color:#fff}
+.step-dots-hud{
+  display:flex;gap:6px;background:rgba(11,30,26,.82);padding:6px 10px;border-radius:999px;
+  border:1.5px solid rgba(255,255,255,.22);
+}
+.sd-item{
+  padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:700;color:#9FC4BA;
+}
+.sd-item.now{background:var(--amber);color:var(--pine-night)}
+.sd-item.done{background:var(--ok);color:#fff}
+
+/* ==================== DURAK / SORU / GERÇEK FOTOĞRAF MODALI ==================== */
+.story-modal-bg{
+  position:fixed;inset:0;z-index:180;background:rgba(7,20,17,.7);backdrop-filter:blur(6px);
+  display:none;align-items:center;justify-content:center;padding:16px;overflow-y:auto;
+}
+.story-modal-bg.open{display:flex;animation:fadeZoom .28s ease}
+@keyframes fadeZoom{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:none}}
+.story-card{
+  background:var(--paper);color:var(--ink);border:3px solid var(--pine-deep);
+  border-radius:28px;max-width:620px;width:100%;padding:clamp(18px,3vw,26px);
+  box-shadow:0 24px 60px rgba(0,0,0,.45);
+}
+.sc-photo-wrap{
+  width:100%;height:190px;border-radius:18px;overflow:hidden;border:2.5px solid var(--pine-deep);
+  margin:10px 0 12px;background:var(--pine-deep);position:relative;
+}
+.sc-photo-wrap img{width:100%;height:100%;object-fit:cover;display:block}
+.sc-badge{
+  display:inline-block;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:800;
+  background:var(--pine-deep);color:var(--amber);letter-spacing:.06em;
+}
+.sc-desc-row{
+  display:flex;align-items:flex-start;gap:12px;background:#F3F8F6;border:1.5px solid #C6DFD7;
+  border-radius:16px;padding:12px 14px;margin-bottom:12px;
+}
+.sc-desc-row p{font-size:16px;line-height:1.5;color:var(--ink-soft);font-weight:600}
+.sc-q-box{
+  background:var(--amber-soft);border:2px solid #C98B1E;border-radius:18px;padding:14px 16px;
+}
+.sc-opts{display:grid;grid-template-columns:1fr;gap:9px;margin-top:10px}
+.sc-opt-btn{
+  padding:12px 15px;border-radius:14px;background:#FFFFFF;border:2px solid var(--pine-deep);
+  color:var(--ink);font-size:16px;font-weight:700;text-align:left;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;transition:.14s;
+}
+.sc-opt-btn:hover{background:#E3F5F0;transform:translateX(4px)}
+.sc-fb{
+  margin-top:12px;padding:11px 14px;border-radius:12px;font-size:15px;font-weight:700;display:none;
+}
+.sc-fb.show{display:block}
+.sc-fb.ok{background:var(--ok-soft);color:#084C35;border:1.5px solid var(--ok)}
+.sc-fb.err{background:var(--err-soft);color:#82121D;border:1.5px solid var(--err)}
+
+/* ==================== BALIK TUTMA CANLI KONSOLU ==================== */
+.fishing-hud{
+  position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:120;
+  max-width:min(520px, 92vw);width:100%;display:none;flex-direction:column;align-items:center;gap:10px;
+  background:rgba(11,30,26,.92);backdrop-filter:blur(10px);
+  border:2.5px solid var(--lake-glow);border-radius:24px;padding:16px 20px;
+  box-shadow:0 16px 40px rgba(0,0,0,.45);text-align:center;
+}
+.fishing-hud.open{display:flex;animation:fadeZoom .3s ease}
+.fish-meter-track{
+  width:100%;height:14px;border-radius:999px;background:rgba(255,255,255,.15);
+  overflow:hidden;border:1.5px solid var(--lake-glow);
+}
+.fish-meter-fill{
+  height:100%;width:0%;background:linear-gradient(90deg, var(--lake-glow), var(--amber));
+  transition:width .15s ease;
+}
+.reel-btn{
+  width:100%;padding:14px 20px;border-radius:999px;font-family:var(--font-display);font-size:22px;font-weight:700;
+  background:linear-gradient(135deg, var(--lake-glow), var(--lake));color:var(--pine-night);
+  border:2.5px solid #fff;box-shadow:0 8px 22px rgba(92,225,230,.35);transition:.12s;
+}
+.reel-btn.bite{
+  background:linear-gradient(135deg, var(--amber), var(--ember));color:#1A0D04;
+  animation:ctaPop .35s infinite alternate;
+}
+
+/* ==================== KAPANIŞ: CANLI 3D GÜN DOĞUMU SEYİR PANORAMASI ==================== */
+#finaleOverlay{
+  position:fixed;inset:0;z-index:190;display:none;pointer-events:none;
+  flex-direction:column;justify-content:flex-end;align-items:center;
+  padding:74px 18px 20px;
+}
+#finaleOverlay.open{display:flex;animation:fadeZoom .55s ease}
+.finale-glass-dock{
+  pointer-events:auto;max-width:980px;width:100%;
+  background:rgba(11,30,26,.84);backdrop-filter:blur(14px);
+  border:2px solid var(--amber);border-radius:28px;
+  padding:20px 24px;box-shadow:0 20px 55px rgba(0,0,0,.5);
+}
+.finale-top-row{
+  display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  margin-bottom:14px;
+}
+.ambient-mixer-pills{
+  display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 16px;
+}
+.amb-pill{
+  padding:7px 14px;border-radius:999px;font-size:13px;font-weight:700;
+  background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.25);color:#FAF7F0;transition:.16s;
+}
+.amb-pill.on{background:var(--amber);color:var(--pine-night);border-color:#fff}
+.finale-actions-row{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+}
+
+/* Gece / Sabah Geçiş Perdesi */
+#sleepFade{
+  position:fixed;inset:0;z-index:240;background:#050D0B;opacity:0;pointer-events:none;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+  color:var(--amber);font-family:var(--font-display);font-size:clamp(24px,4vw,38px);
+  text-align:center;padding:20px;transition:opacity 1s ease;
+}
+#sleepFade.show{opacity:1;pointer-events:auto}
+
+/* Konfeti */
+#confetti-layer{position:fixed;inset:0;pointer-events:none;z-index:255;overflow:hidden}
+.cf-n{position:absolute;top:-18px;width:11px;height:15px;border-radius:4px;animation:cfFall var(--d) linear forwards}
+@keyframes cfFall{to{transform:translate(var(--x),108vh) rotate(var(--r));opacity:.85}}
+
+@media(max-width:860px){
+  .fixed-logo{height:38px}
+  .cover-card{grid-template-columns:1fr;padding:18px}
+  .cover-photos-col{grid-template-columns:repeat(4,1fr)}
+  .mission-pill-hud{top:60px;padding:7px 12px}
+  .mission-text-hud{font-size:13px}
+  .yonerge-tag{display:none}
+  .joystick-zone{width:112px;height:112px;left:12px;bottom:14px}
+  .joy-hint{display:none}
+  .right-hud-stack{right:12px;bottom:14px}
+  .step-dots-hud{display:none}
+}
+@media(max-width:560px){
+  .t-btn span.t-txt{display:none}
+  .cover-photos-col{grid-template-columns:repeat(2,1fr)}
+  .cover-steps-mini{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<canvas id="worldCanvas" aria-label="Harmankaya Kanyonu ve Pelitözü Göleti 3D Doğa Dünyası"></canvas>
+<div id="sleepFade" aria-hidden="true">🌙 Çadırda uyuduk... ☀️ Şimdi güneş doğuyor!</div>
+<div id="confetti-layer" aria-hidden="true"></div>
+
+<!-- Sabit Sol Üst Logo -->
+<div class="fixed-logo-wrap">
+  <img src="orjinal.svg" alt="Ülkem Yanımda Logo" class="fixed-logo" onerror="this.style.display='none'">
+</div>
+
+<!-- Sağ Üst Kontrol Barı (Tam Ekran + Ortam Sesi + Ses + Kapak) -->
+<div class="top-tools" role="toolbar" aria-label="Oyun Kontrolleri">
+  <button class="t-btn" id="fullBtn" title="Tam Ekran Aç / Kapat" aria-label="Tam Ekran">⛶ <span class="t-txt">Tam Ekran</span></button>
+  <button class="t-btn" id="ambBtn" title="Doğa Ortam Sesini Aç / Kapat" aria-label="Ortam Sesi">🌲 <span class="t-txt">Ortam</span></button>
+  <button class="t-btn" id="muteBtn" title="Tüm Sesleri Aç / Kapat" aria-label="Ses">🔊 <span class="t-txt">Ses</span></button>
+  <button class="t-btn" id="homeBtn" title="Kapak Ekranı" aria-label="Kapak">🏕️ <span class="t-txt">Kapak</span></button>
+</div>
+
+<!-- ==================== GİRİŞ KAPAĞI (arkaplan_kanyongolet.png) ==================== -->
+<section id="coverScreen">
+  <div class="cover-bg-img" aria-hidden="true"></div>
+  <div class="cover-scrim" aria-hidden="true"></div>
+
+  <div class="cover-card">
+    <div>
+      <span class="trail-tag">🌲 BİLECİK 07 · 3D DOĞA YÜRÜYÜŞÜ & KAMP</span>
+      <h1 class="canyon-title">
+        Harmankaya Kanyonu ve <em>Pelitözü Göleti</em>
+      </h1>
+      <div class="cover-lead">
+        <button class="say-btn" data-audio="giris_merhaba" data-text="Bilecik doğasına hoş geldin! Bugün Harmankaya Kanyonu'nda yürüyeceğiz. Yağmur yağınca mağaraya sığınacağız. Pelitözü Göleti'nde çadır kurup ateş yakacağız. Sabah uyanınca iskelede balık tutacağız! Hazırsan başlayalım!" aria-label="Girişi dinle">🔊</button>
+        <p>
+          <strong>Harmankaya Kanyonu</strong>’nda şelaleleri ve mağaraları gezeceğiz. Sonra <strong>Pelitözü Göleti</strong>’nde kamp kurup sabaha uyanacak ve balık tutacağız!
+        </p>
+      </div>
+
+      <!-- AÇIK VE SADE YÖNERGE KUTUSU -->
+      <div class="how-to-box">
+        <button class="say-btn sm" data-audio="kapak_yonerge" data-text="Nasıl oynanır? Yön tuşları veya sol alttaki kolla yürü. Ekranı sürükleyip etrafa bak. İstersen Hedefe Yürü düğmesine bas!" aria-label="Nasıl oynanır dinle">🔊</button>
+        <p><strong>📣 YÖNERGE:</strong> 🕹️ Sol alttaki kolla veya ⌨️ yön tuşlarıyla yürü. 🖱️ Ekranı kaydırıp etrafa bak. İstersen <strong>🧭 Hedefe Yürü</strong> düğmesine bas!</p>
+      </div>
+
+      <div class="cover-steps-mini">
+        <div class="csm-box"><span>🌧️</span><strong>1. Kanyon</strong><small>Yağmurda mağara</small></div>
+        <div class="csm-box"><span>⛺</span><strong>2. Kamp</strong><small>Çadır ve ateş</small></div>
+        <div class="csm-box"><span>🎣</span><strong>3. Balık</strong><small>Sabah gölet keyfi</small></div>
+      </div>
+
+      <button class="btn-explore" id="startBtn">🥾 Yürüyüşe Başla ▶</button>
+    </div>
+
+    <div class="cover-photos-col">
+      <div class="cp-tile">
+        <img src="gorseller/7/harmankaya-kanyonu.jpg" alt="Harmankaya Kanyonu" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+        <div class="nat-fb" style="display:none"><span style="font-size:32px">⛰️</span><b>Harmankaya</b></div>
+        <span class="cp-cap">Harmankaya Kanyonu</span>
+      </div>
+      <div class="cp-tile">
+        <img src="gorseller/7/kanyon-selale.jpg" alt="Kanyon Şelale ve Mağara" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+        <div class="nat-fb" style="display:none"><span style="font-size:32px">💧</span><b>Şelale & Mağara</b></div>
+        <span class="cp-cap">Şelale & Mağara</span>
+      </div>
+      <div class="cp-tile">
+        <img src="gorseller/7/pelitozu-goleti.jpg" alt="Pelitözü Göleti Bilecik" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+        <div class="nat-fb" style="display:none"><span style="font-size:32px">🌊</span><b>Pelitözü Göleti</b></div>
+        <span class="cp-cap">Pelitözü Göleti</span>
+      </div>
+      <div class="cp-tile">
+        <img src="gorseller/7/pelitozu-kamp.jpg" alt="Çam Ormanı ve Kamp" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+        <div class="nat-fb" style="display:none"><span style="font-size:32px">⛺</span><b>Çam Ormanı</b></div>
+        <span class="cp-cap">Kamp & Doğa</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Öğrenci Onurlandırma Bannerı: Asya Nabieva -->
+  <a class="asya-banner" href="https://drive.google.com/file/d/1Uw9u-AaN_GZadeP9yzn_Vro4BwgAT_fd/view?usp=drive_link" target="_blank" rel="noopener noreferrer">
+    <span class="asya-chip">⭐ ÖĞRENCİ ÇALIŞMASI</span>
+    <span>Asya Nabieva'nın çalışmasının tamamına ulaşmak için tıklayınız.</span>
+    <span aria-hidden="true">↗</span>
+  </a>
+</section>
+
+<!-- ==================== CANLI 3D OYUN HUD ==================== -->
+<div id="gameHud">
+  <div class="mission-pill-hud">
+    <span class="yonerge-tag">📣 YÖNERGE</span>
+    <span class="weather-chip" id="weatherChip">☀️ Güneşli</span>
+    <span class="mission-text-hud" id="missionHudText">Kanyonda yürü ve parlayan şelaleye git!</span>
+    <button class="say-btn sm" id="missionHudTts" aria-label="Yönergeyi dinle">🔊</button>
+  </div>
+
+  <div class="joy-hint">🕹️ Sürükle · ⌨️ Yön Tuşları · 🖱️ Ekranı çevir</div>
+  <div class="joystick-zone" id="joyZone" aria-label="Yürüyüş kontrol kolu">
+    <div class="joystick-knob" id="joyKnob"></div>
+  </div>
+
+  <div class="right-hud-stack">
+    <button class="action-cta-btn" id="interactBtn">✨ Etkileşime Geç</button>
+    <button class="autowalk-btn" id="autoWalkBtn" title="Hedefe otomatik yürüt">🧭 Hedefe Yürü</button>
+    <div class="step-dots-hud">
+      <span class="sd-item now" id="sd1">1. Kanyon</span>
+      <span class="sd-item" id="sd2">2. Kamp</span>
+      <span class="sd-item" id="sd3">3. Balık</span>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== BALIK TUTMA CANLI KONSOLU ==================== -->
+<div class="fishing-hud" id="fishingHud">
+  <div style="display:flex;width:100%;justify-content:space-between;align-items:center">
+    <strong class="fd" style="font-size:20px;color:var(--lake-glow)">🎣 Pelitözü Balık Keyfi</strong>
+    <span id="fishCountBadge" style="background:var(--amber);color:var(--pine-night);padding:3px 12px;border-radius:999px;font-size:13px;font-weight:800">🐟 0 / 3 Balık</span>
+  </div>
+  <p id="fishPrompt" style="font-size:15px;color:#E6F4F0">Oltayı suya at! Kırmızı şamandıra sallanınca hemen çek!</p>
+  <div class="fish-meter-track"><div class="fish-meter-fill" id="fishMeterFill"></div></div>
+  <button class="reel-btn" id="reelBtn">🎣 Oltayı Suya At!</button>
+</div>
+
+<!-- ==================== DURAK / SORU / GERÇEK FOTOĞRAF MODALI ==================== -->
+<div class="story-modal-bg" id="storyModalBg" role="dialog" aria-modal="true">
+  <div class="story-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+      <span class="sc-badge" id="scBadge">HARMANKAYA KANYONU</span>
+      <button class="say-btn sm" id="scInfoTts" aria-label="Bilgiyi dinle">🔊</button>
+    </div>
+    <h2 class="fd" id="scTitle" style="font-size:clamp(22px,3vw,30px);color:var(--ink);margin-top:6px"></h2>
+
+    <div class="sc-photo-wrap" id="scPhotoWrap"></div>
+
+    <div class="sc-desc-row">
+      <p id="scDesc"></p>
+    </div>
+
+    <div class="sc-q-box" id="scQBox">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+        <strong id="scQuestion" style="font-size:17px;color:var(--ink)"></strong>
+        <button class="say-btn sm" id="scQTts" aria-label="Soruyu dinle">🔊</button>
+      </div>
+      <div class="sc-opts" id="scOpts"></div>
+      <div class="sc-fb" id="scFb"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== KAPANIŞ: CANLI 3D GÜN DOĞUMU SEYİR PANORAMASI ==================== -->
+<section id="finaleOverlay">
+  <div class="finale-glass-dock">
+    <div class="finale-top-row">
+      <div style="display:flex;align-items:center;gap:12px">
+        <button class="say-btn" data-audio="final_tebrik" data-text="Tebrikler Doğa Kaşifi! Harmankaya Kanyonu'nda yağmurdan mağaraya sığındın. Pelitözü Göleti'nde çadır kurup ateş yaktın. Sabah uyanıp üç balık tuttun! Harika bir gezi oldu!" aria-label="Tebriği dinle">🔊</button>
+        <div>
+          <span class="trail-tag" style="padding:3px 10px;font-size:11px">🌅 3D GÜN DOĞUMU · BİLECİK DOĞA KAŞİFİ</span>
+          <h2 class="fd" style="font-size:clamp(24px,3.6vw,36px);color:var(--amber);margin-top:4px">Harika Bir Doğa Gezisi Oldu!</h2>
+        </div>
+      </div>
+      <span style="font-size:13.5px;color:#CBE3DC;font-weight:600">🐟 3 Balık · ⛺ Kamp · ⛰️ Kanyon</span>
+    </div>
+
+    <div class="ambient-mixer-pills" aria-label="Ortam sesi seçici">
+      <span style="font-size:12.5px;color:#A8D5C9;align-self:center;font-weight:700">🎧 Doğa Sesi Seç:</span>
+      <button class="amb-pill on" data-amb="morning">🌅 Sabah Kuşları</button>
+      <button class="amb-pill" data-amb="fire">🔥 Kamp Ateşi</button>
+      <button class="amb-pill" data-amb="rain">🌧️ Kanyon Yağmuru</button>
+    </div>
+
+    <div class="finale-actions-row">
+      <a class="asya-banner" style="margin:0;width:auto;padding:9px 18px;font-size:14.5px" href="https://drive.google.com/file/d/1Uw9u-AaN_GZadeP9yzn_Vro4BwgAT_fd/view?usp=drive_link" target="_blank" rel="noopener noreferrer">
+        <span class="asya-chip">⭐ ÖĞRENCİ ÇALIŞMASI</span>
+        <span>Asya Nabieva'nın çalışmasına ulaşmak için tıklayınız ↗</span>
+      </a>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <a class="btn-explore" href="https://memleketim.github.io/11/index.html" style="padding:11px 22px;font-size:17px">🗺️ Bilecik Haritasına Dön</a>
+        <button class="t-btn" id="replayBtn" style="border:2px solid #fff;padding:10px 18px">🔄 Yeniden Gez</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+(() => {
+'use strict';
+
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i = a.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+/* =========================================================
+   1. HİBRİT SES MOTORU: SESLENDİRME + DOĞA ORTAM SESLERİ
+   ========================================================= */
+let muted = false, ambEnabled = true;
+let curVoice = null, activeSayBtn = null, trVoice = null, ac = null;
+let bgMusicAudio = null, curAmbAudio = null, curAmbMode = 'forest';
+let synthAmbTimer = null, rainNoiseNode = null;
+
+function initVoices(){
+  try{
+    const list = window.speechSynthesis ? speechSynthesis.getVoices() : [];
+    trVoice = list.find(v => /^tr/i.test(v.lang)) || null;
+  }catch(e){}
+}
+if('speechSynthesis' in window){ initVoices(); speechSynthesis.onvoiceschanged = initVoices; }
+
+function getAC(){
+  try{
+    if(!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+    if(ac.state === 'suspended') ac.resume();
+  }catch(e){}
+  return ac;
+}
+
+function playTone(f, d, dur, type='sine', vol=0.12, slide=null){
+  if(muted) return;
+  const ctx = getAC(); if(!ctx) return;
+  try{
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, ctx.currentTime + d);
+    if(slide) o.frequency.exponentialRampToValueAtTime(slide, ctx.currentTime + d + dur);
+    o.connect(g); g.connect(ctx.destination);
+    const t = ctx.currentTime + d;
+    g.gain.setValueAtTime(0.001, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.start(t); o.stop(t + dur + 0.04);
+  }catch(e){}
+}
+
+const sfx = {
+  step(){ playTone(140 + Math.random()*35, 0, .05, 'triangle', .04, 80); },
+  splash(){ [520,760,980].forEach((f,i)=>playTone(f, i*.04, .12, 'sine', .1, f*1.25)); },
+  thunder(){ playTone(95, 0, .65, 'sawtooth', .08, 42); },
+  fireIgnite(){ playTone(180, 0, .25, 'sawtooth', .06, 360); playTone(520, .08, .22, 'triangle', .11, 880); },
+  bird(){ playTone(1450, 0, .08, 'sine', .07, 2100); playTone(1750, .1, .09, 'sine', .06, 2350); },
+  ok(){ [523,659,784,1046].forEach((f,i)=>playTone(f, i*.07, .24, 'triangle', .13)); },
+  err(){ playTone(250, 0, .14, 'triangle', .1); playTone(185, .1, .2, 'triangle', .09); },
+  fanfare(){ [523,659,784,1046,1318].forEach((f,i)=>playTone(f, i*.08, .44, 'triangle', .14)); }
+};
+
+function stopAmbient(){
+  if(curAmbAudio){ try{ curAmbAudio.pause(); }catch(e){} curAmbAudio = null; }
+  if(rainNoiseNode){ try{ rainNoiseNode.stop(); }catch(e){} rainNoiseNode = null; }
+  if(synthAmbTimer){ clearInterval(synthAmbTimer); synthAmbTimer = null; }
+}
+
+function startSynthAmbient(mode){
+  if(muted || !ambEnabled) return;
+  const ctx = getAC(); if(!ctx) return;
+  if(mode === 'rain'){
+    try{
+      const bufSize = ctx.sampleRate * 2;
+      const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for(let i=0;i<bufSize;i++) data[i] = (Math.random()*2 - 1) * 0.5;
+      const src = ctx.createBufferSource();
+      src.buffer = buf; src.loop = true;
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass'; filter.frequency.value = 1100; filter.Q.value = 0.7;
+      const gain = ctx.createGain(); gain.gain.value = 0.045;
+      src.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
+      src.start();
+      rainNoiseNode = src;
+    }catch(e){}
+  } else if(mode === 'fire'){
+    synthAmbTimer = setInterval(() => {
+      if(muted || !ambEnabled) return;
+      if(Math.random() < 0.7) playTone(220 + Math.random()*500, 0, .035, 'square', .022, 90);
+    }, 340);
+  } else if(mode === 'morning' || mode === 'forest'){
+    synthAmbTimer = setInterval(() => {
+      if(muted || !ambEnabled) return;
+      if(Math.random() < 0.55) sfx.bird();
+    }, mode === 'morning' ? 2400 : 4200);
+  }
+}
+
+function setAmbient(mode){
+  curAmbMode = mode;
+  stopAmbient();
+  if(muted || !ambEnabled) return;
+  const map = {
+    forest:'sesler/7/ortam_orman.mp3',
+    rain:'sesler/7/ortam_yagmur.mp3',
+    fire:'sesler/7/ortam_ates.mp3',
+    morning:'sesler/7/ortam_sabah.mp3'
+  };
+  try{
+    const a = new Audio(map[mode]);
+    a.loop = true; a.volume = 0.34;
+    curAmbAudio = a;
+    let fell = false;
+    const fb = () => { if(fell) return; fell = true; curAmbAudio = null; startSynthAmbient(mode); };
+    a.onerror = fb;
+    const p = a.play();
+    if(p && p.catch) p.catch(fb);
+  }catch(e){
+    startSynthAmbient(mode);
+  }
+}
+
+function startBgMusic(){
+  if(bgMusicAudio || muted || !ambEnabled) return;
+  try{
+    const m = new Audio('sesler/7/ortam_muzik.mp3');
+    m.loop = true; m.volume = 0.16;
+    m.onerror = () => { bgMusicAudio = null; };
+    m.play().catch(() => { bgMusicAudio = null; });
+    bgMusicAudio = m;
+  }catch(e){}
+}
+
+function stopVoice(){
+  if(curVoice){ try{ curVoice.pause(); curVoice.currentTime = 0; }catch(e){} curVoice = null; }
+  try{ if('speechSynthesis' in window) speechSynthesis.cancel(); }catch(e){}
+  if(activeSayBtn){ activeSayBtn.classList.remove('speaking'); activeSayBtn = null; }
+}
+function speakAI(txt, btn){
+  if(muted || !txt) return;
+  try{
+    if('speechSynthesis' in window){
+      const u = new SpeechSynthesisUtterance(txt);
+      u.lang = 'tr-TR'; if(trVoice) u.voice = trVoice;
+      u.rate = 0.87; u.pitch = 1.05;
+      u.onend = u.onerror = () => { if(btn) btn.classList.remove('speaking'); };
+      if(btn){ btn.classList.add('speaking'); activeSayBtn = btn; }
+      speechSynthesis.speak(u);
+    }
+  }catch(e){ if(btn) btn.classList.remove('speaking'); }
+}
+function playVoice(key, txt, btn=null){
+  stopVoice();
+  if(muted) return;
+  getAC();
+  if(!key){ speakAI(txt, btn); return; }
+  try{
+    const a = new Audio(`sesler/7/${key}.mp3`);
+    curVoice = a;
+    if(btn){ btn.classList.add('speaking'); activeSayBtn = btn; }
+    let fbDone = false;
+    const fb = () => { if(fbDone) return; fbDone = true; curVoice = null; speakAI(txt, btn); };
+    a.onerror = fb;
+    a.onended = () => { if(btn) btn.classList.remove('speaking'); curVoice = null; };
+    const p = a.play();
+    if(p && p.catch) p.catch(fb);
+  }catch(e){ speakAI(txt, btn); }
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('.say-btn');
+  if(!b) return;
+  e.stopPropagation();
+  playVoice(b.dataset.audio || '', b.dataset.text || '', b);
+});
+
+const muteBtn = document.getElementById('muteBtn');
+muteBtn.addEventListener('click', () => {
+  muted = !muted;
+  if(muted){
+    stopVoice(); stopAmbient();
+    if(bgMusicAudio) bgMusicAudio.pause();
+  } else {
+    if(gameStarted && ambEnabled){ setAmbient(curAmbMode); if(bgMusicAudio) bgMusicAudio.play().catch(()=>{}); }
+  }
+  muteBtn.classList.toggle('muted', muted);
+  muteBtn.innerHTML = muted ? '🔇 <span class="t-txt">Kapalı</span>' : '🔊 <span class="t-txt">Ses</span>';
+});
+
+const ambBtn = document.getElementById('ambBtn');
+ambBtn.addEventListener('click', () => {
+  ambEnabled = !ambEnabled;
+  if(!ambEnabled){
+    stopAmbient();
+    if(bgMusicAudio) bgMusicAudio.pause();
+  } else if(!muted && gameStarted){
+    setAmbient(curAmbMode);
+    if(bgMusicAudio) bgMusicAudio.play().catch(()=>{});
+  }
+  ambBtn.classList.toggle('muted', !ambEnabled);
+  ambBtn.innerHTML = ambEnabled ? '🌲 <span class="t-txt">Ortam</span>' : '🌲 <span class="t-txt">Sessiz</span>';
+});
+
+const fullBtn = document.getElementById('fullBtn');
+const canFS = !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
+if(!canFS) fullBtn.style.display = 'none';
+fullBtn.addEventListener('click', () => {
+  try{
+    const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+    if(!fsEl){
+      const req = document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen;
+      if(req) req.call(document.documentElement).catch?.(()=>{});
+    } else {
+      const exit = document.exitFullscreen || document.webkitExitFullscreen;
+      if(exit) exit.call(document).catch?.(()=>{});
+    }
+  }catch(e){}
+});
+document.addEventListener('fullscreenchange', () => {
+  const isFS = !!document.fullscreenElement;
+  fullBtn.innerHTML = isFS ? '🗗 <span class="t-txt">Çık</span>' : '⛶ <span class="t-txt">Tam Ekran</span>';
+});
+
+/* =========================================================
+   2. OYUN DURUMU VE 3 ANA MEKANİK AKIŞI
+   ========================================================= */
+let gameStarted = false;
+let phase = 'waterfall';
+let modalOpen = false;
+let autoWalk = false;
+let fishCaught = 0;
+
+const TARGETS = {
+  waterfall: { x: 2.2, z: 20, label:'💧 Şelale', btn:'💧 Şelaleye Bak' },
+  cave:      { x: -5.2, z: 10.5, label:'🪨 Mağara', btn:'🪨 Mağaraya Gir' },
+  camp_tent: { x: -8.5, z: -8.5, label:'⛺ Kamp Alanı', btn:'⛺ Çadırı Kur' },
+  camp_fire: { x: -7.5, z: -10.0, label:'🔥 Ateş Yeri', btn:'🔥 Ateşi Yak' },
+  pier_fish: { x: 0.4, z: -14.0, label:'🎣 İskele', btn:'🎣 Balık Tut' }
+};
+
+function updateMissionHUD(text, audioKey, weatherMode='sunny'){
+  document.getElementById('missionHudText').textContent = text;
+  const tb = document.getElementById('missionHudTts');
+  tb.dataset.audio = audioKey || ''; tb.dataset.text = text;
+
+  const wc = document.getElementById('weatherChip');
+  wc.className = 'weather-chip';
+  if(weatherMode === 'rain'){ wc.classList.add('rain'); wc.textContent = '🌧️ Yağmur'; }
+  else if(weatherMode === 'dusk'){ wc.classList.add('night'); wc.textContent = '🌅 Akşam'; }
+  else if(weatherMode === 'night'){ wc.classList.add('night'); wc.textContent = '🌙 Gece'; }
+  else if(weatherMode === 'morning'){ wc.textContent = '🌅 Sabah'; }
+  else { wc.textContent = '☀️ Güneşli'; }
+
+  const s1 = document.getElementById('sd1'), s2 = document.getElementById('sd2'), s3 = document.getElementById('sd3');
+  s1.className = 'sd-item ' + ((phase==='waterfall'||phase==='cave')?'now':'done');
+  s2.className = 'sd-item ' + ((phase==='camp_tent'||phase==='camp_fire')?'now':(phase==='pier_fish'||phase==='finale'?'done':''));
+  s3.className = 'sd-item ' + (phase==='pier_fish'?'now':(phase==='finale'?'done':''));
+}
+
+/* =========================================================
+   3. GERÇEK 3D DÜNYA (THREE.JS): HARMANKAYA KANYONU + PELİTÖZÜ GÖLETİ
+   ========================================================= */
+let scene, camera, renderer;
+let hikerGrp, leftLeg, rightLeg, leftArm, rightArm, fishingRod3D, bobber3D;
+let beaconGrp, guideArrow3D;
+let sunLight, ambLight, fireLight, tentGrp, fireGrp, flameMesh;
+let rainSystem, waterMesh, waterfallDrops = [], firefliesGrp;
+let skyColorCur, skyColorTarget, fogCur, fogTarget;
+let weatherState = 'sunny';
+
+const player = { x:0, z:32, rotY:Math.PI, speed:0, stepT:0 };
+let camYaw = 0, camPitch = 0.42;
+const keys = { w:0, s:0, a:0, d:0 };
+const joyVec = { x:0, y:0 };
+
+function initThreeWorld(){
+  if(!window.THREE) return;
+  const canvas = document.getElementById('worldCanvas');
+  renderer = new THREE.WebGLRenderer({ canvas, antialias:true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+
+  scene = new THREE.Scene();
+  skyColorCur = new THREE.Color(0x88D0F2);
+  skyColorTarget = new THREE.Color(0x88D0F2);
+  fogCur = new THREE.Color(0xA6DDF5);
+  fogTarget = new THREE.Color(0xA6DDF5);
+  scene.background = skyColorCur;
+  scene.fog = new THREE.FogExp2(0xA6DDF5, 0.014);
+
+  camera = new THREE.PerspectiveCamera(54, window.innerWidth/window.innerHeight, 0.1, 140);
+
+  ambLight = new THREE.AmbientLight(0xffffff, 0.72);
+  scene.add(ambLight);
+  sunLight = new THREE.DirectionalLight(0xfff5d6, 1.25);
+  sunLight.position.set(18, 28, 14);
+  scene.add(sunLight);
+
+  const ground = new THREE.Mesh(
+    new THREE.PlaneGeometry(90, 100),
+    new THREE.MeshStandardMaterial({ color:0x4F8A5B, roughness:0.92 })
+  );
+  ground.rotation.x = -Math.PI/2;
+  scene.add(ground);
+
+  const pathMat = new THREE.MeshStandardMaterial({ color:0xD6C19E, roughness:0.95 });
+  const pathCanyon = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 36), pathMat);
+  pathCanyon.rotation.x = -Math.PI/2; pathCanyon.position.set(0, 0.03, 21);
+  scene.add(pathCanyon);
+
+  const pathPond = new THREE.Mesh(new THREE.RingGeometry(8.5, 11.5, 36), pathMat);
+  pathPond.rotation.x = -Math.PI/2; pathPond.position.set(4, 0.03, -14);
+  scene.add(pathPond);
+
+  // Kanyon Duvarları
+  const rockMat1 = new THREE.MeshStandardMaterial({ color:0x8A7662, roughness:0.9 });
+  const rockMat2 = new THREE.MeshStandardMaterial({ color:0x6D5C4C, roughness:0.92 });
+  for(let z = 36; z >= 8; z -= 4.2){
+    const hL = 10 + Math.sin(z*0.4)*3.2;
+    const hR = 11 + Math.cos(z*0.35)*3.4;
+    const cliffL = new THREE.Mesh(new THREE.BoxGeometry(8, hL, 5.4), z%2===0 ? rockMat1 : rockMat2);
+    cliffL.position.set(-10.5, hL/2 - 0.5, z); scene.add(cliffL);
+    const cliffR = new THREE.Mesh(new THREE.BoxGeometry(8, hR, 5.4), z%2===0 ? rockMat2 : rockMat1);
+    cliffR.position.set(10.5, hR/2 - 0.5, z); scene.add(cliffR);
+  }
+
+  // Kanyon Şelalesi
+  const wfMat = new THREE.MeshStandardMaterial({ color:0x4ED5E6, emissive:0x137B8E, emissiveIntensity:0.35, transparent:true, opacity:0.85 });
+  const waterfall = new THREE.Mesh(new THREE.BoxGeometry(0.5, 10, 2.4), wfMat);
+  waterfall.position.set(6.4, 5, 20); scene.add(waterfall);
+  const wfPool = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 2.8, 0.12, 20), wfMat);
+  wfPool.position.set(5.2, 0.05, 20); scene.add(wfPool);
+
+  const dropGeo = new THREE.SphereGeometry(0.18, 6, 6);
+  const dropMat = new THREE.MeshBasicMaterial({ color:0xE0FCFF });
+  for(let i=0;i<18;i++){
+    const d = new THREE.Mesh(dropGeo, dropMat);
+    d.position.set(6.0 + (Math.random()-0.5)*0.5, Math.random()*10, 20 + (Math.random()-0.5)*1.8);
+    d.userData = { spd: 0.14 + Math.random()*0.09 };
+    scene.add(d); waterfallDrops.push(d);
+  }
+
+  // Kanyon Mağarası
+  const caveArch = new THREE.Mesh(
+    new THREE.TorusGeometry(2.3, 0.75, 10, 20, Math.PI),
+    new THREE.MeshStandardMaterial({ color:0x4D4036, roughness:0.95 })
+  );
+  caveArch.rotation.y = Math.PI/2; caveArch.position.set(-6.4, 0.1, 10.5); scene.add(caveArch);
+
+  const caveBack = new THREE.Mesh(
+    new THREE.BoxGeometry(2.8, 3.8, 4.4),
+    new THREE.MeshStandardMaterial({ color:0x1A1512, roughness:1 })
+  );
+  caveBack.position.set(-7.6, 1.8, 10.5); scene.add(caveBack);
+
+  const caveLantern = new THREE.Mesh(new THREE.SphereGeometry(0.28, 12, 12), new THREE.MeshBasicMaterial({ color:0xFFD266 }));
+  caveLantern.position.set(-6.1, 2.1, 10.5); scene.add(caveLantern);
+
+  // Pelitözü Göleti
+  const lakeGeo = new THREE.CylinderGeometry(8.6, 8.8, 0.18, 40);
+  const lakeMat = new THREE.MeshStandardMaterial({ color:0x178AA1, roughness:0.18, metalness:0.35 });
+  waterMesh = new THREE.Mesh(lakeGeo, lakeMat);
+  waterMesh.scale.set(1.18, 1, 0.92);
+  waterMesh.position.set(6.5, 0.06, -14);
+  scene.add(waterMesh);
+
+  // DÜZELTİLMİŞ & GENİŞLETİLMİŞ AHŞAP BALIKÇI İSKELESİ (Kuru topraktan x=-5.8 suya x=+1.3 kesintisiz uzanır!)
+  const woodMat = new THREE.MeshStandardMaterial({ color:0x8B5A2B, roughness:0.85 });
+  const pierDeck = new THREE.Mesh(new THREE.BoxGeometry(7.0, 0.22, 2.8), woodMat);
+  pierDeck.position.set(-2.2, 0.26, -14);
+  scene.add(pierDeck);
+  // İskele giriş rampası (kıyı bağlantısı)
+  const pierRamp = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.14, 2.8), woodMat);
+  pierRamp.rotation.z = 0.18;
+  pierRamp.position.set(-6.0, 0.12, -14);
+  scene.add(pierRamp);
+  // İskele ayakları
+  [-5.2, -2.2, 0.8].forEach(px => {
+    [-1.1, 1.1].forEach(pz => {
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.85, 8), woodMat);
+      post.position.set(px, 0.05, -14 + pz);
+      scene.add(post);
+    });
+  });
+
+  // Çam Ormanı
+  const trunkMat = new THREE.MeshStandardMaterial({ color:0x5C3A21, roughness:0.9 });
+  const pineMat1 = new THREE.MeshStandardMaterial({ color:0x1E5E42, roughness:0.8 });
+  const pineMat2 = new THREE.MeshStandardMaterial({ color:0x2A7853, roughness:0.8 });
+  const treeCoords = [
+    [-16,-2],[-14,-16],[-17,-24],[-11,-27],[-4,-29],[4,-28],[12,-28],[19,-22],[21,-13],[19,-4],[15,2],
+    [-12,3],[-18,-9],[-7,-22],[16,-19],[22,-7],[11,-3],[-15,6],[13,6],[-20,-18],[23,-18],[8,-31],[-9,-31]
+  ];
+  treeCoords.forEach(([tx, tz], i) => {
+    const tGrp = new THREE.Group();
+    const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.34, 1.8, 8), trunkMat);
+    tr.position.y = 0.9; tGrp.add(tr);
+    const c1 = new THREE.Mesh(new THREE.ConeGeometry(1.6, 3.2, 9), i%2===0?pineMat1:pineMat2);
+    c1.position.y = 2.8; tGrp.add(c1);
+    const c2 = new THREE.Mesh(new THREE.ConeGeometry(1.15, 2.5, 9), i%2===0?pineMat2:pineMat1);
+    c2.position.y = 4.5; tGrp.add(c2);
+    const sc = 0.85 + (i%4)*0.16;
+    tGrp.scale.set(sc, sc, sc);
+    tGrp.position.set(tx, 0, tz);
+    scene.add(tGrp);
+  });
+
+  // Kamp Alanı: Taş çember, Çadır ve Ateş
+  for(let i=0;i<8;i++){
+    const a = (i/8)*Math.PI*2;
+    const st = new THREE.Mesh(new THREE.DodecahedronGeometry(0.22, 0), rockMat2);
+    st.position.set(-7.5 + Math.cos(a)*0.85, 0.14, -10 + Math.sin(a)*0.85);
+    scene.add(st);
+  }
+
+  tentGrp = new THREE.Group();
+  const tentBody = new THREE.Mesh(new THREE.ConeGeometry(2.1, 2.1, 4), new THREE.MeshStandardMaterial({ color:0xE85D2C, roughness:0.75 }));
+  tentBody.rotation.y = Math.PI/4; tentBody.position.y = 1.05; tentGrp.add(tentBody);
+  const tentDoor = new THREE.Mesh(new THREE.ConeGeometry(0.75, 1.35, 3), new THREE.MeshStandardMaterial({ color:0x1E293B }));
+  tentDoor.position.set(0, 0.68, 1.15); tentGrp.add(tentDoor);
+  tentGrp.position.set(-10.2, 0, -7.2);
+  tentGrp.scale.set(0.001, 0.001, 0.001);
+  tentGrp.visible = false;
+  scene.add(tentGrp);
+
+  fireGrp = new THREE.Group();
+  for(let i=0;i<3;i++){
+    const log = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.12, 1.25, 8), trunkMat);
+    log.rotation.z = Math.PI/2; log.rotation.y = i * (Math.PI/3);
+    log.position.y = 0.14; fireGrp.add(log);
+  }
+  flameMesh = new THREE.Mesh(new THREE.ConeGeometry(0.45, 1.2, 8), new THREE.MeshBasicMaterial({ color:0xFF9F1C }));
+  flameMesh.position.y = 0.65; fireGrp.add(flameMesh);
+  fireLight = new THREE.PointLight(0xFF8C24, 0, 20);
+  fireLight.position.set(0, 1.4, 0); fireGrp.add(fireLight);
+  fireGrp.position.set(-7.5, 0, -10);
+  fireGrp.visible = false;
+  scene.add(fireGrp);
+
+  // 3D Gezgin Karakteri
+  hikerGrp = new THREE.Group();
+  const shirtMat = new THREE.MeshStandardMaterial({ color:0xF6B83B, roughness:0.6 });
+  const pantsMat = new THREE.MeshStandardMaterial({ color:0x1E3A5F, roughness:0.8 });
+  const skinMat = new THREE.MeshStandardMaterial({ color:0xF5CBA7, roughness:0.65 });
+  const packMat = new THREE.MeshStandardMaterial({ color:0xD94136, roughness:0.7 });
+
+  const torso = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.92, 0.45), shirtMat);
+  torso.position.y = 1.25; hikerGrp.add(torso);
+  const pack = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.72, 0.34), packMat);
+  pack.position.set(0, 1.28, -0.35); hikerGrp.add(pack);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.34, 16, 16), skinMat);
+  head.position.y = 2.02; hikerGrp.add(head);
+  const hatBrim = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.06, 16), new THREE.MeshStandardMaterial({ color:0x2B7A62 }));
+  hatBrim.position.y = 2.24; hikerGrp.add(hatBrim);
+  const hatTop = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.34, 0.24, 16), new THREE.MeshStandardMaterial({ color:0x2B7A62 }));
+  hatTop.position.y = 2.38; hikerGrp.add(hatTop);
+
+  leftLeg = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.78, 0.28), pantsMat);
+  leftLeg.position.set(-0.2, 0.4, 0); hikerGrp.add(leftLeg);
+  rightLeg = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.78, 0.28), pantsMat);
+  rightLeg.position.set(0.2, 0.4, 0); hikerGrp.add(rightLeg);
+
+  leftArm = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.68, 0.22), shirtMat);
+  leftArm.position.set(-0.5, 1.25, 0); hikerGrp.add(leftArm);
+  rightArm = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.68, 0.22), shirtMat);
+  rightArm.position.set(0.5, 1.25, 0); hikerGrp.add(rightArm);
+
+  fishingRod3D = new THREE.Group();
+  const rodStick = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.04, 3.2, 8), woodMat);
+  rodStick.rotation.x = Math.PI/3; rodStick.position.set(0.4, 1.8, 1.5);
+  fishingRod3D.add(rodStick);
+  fishingRod3D.visible = false;
+  hikerGrp.add(fishingRod3D);
+
+  guideArrow3D = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.55, 4), new THREE.MeshBasicMaterial({ color:0xF6B83B }));
+  guideArrow3D.rotation.x = Math.PI/2; guideArrow3D.position.y = 3.1;
+  hikerGrp.add(guideArrow3D);
+
+  hikerGrp.position.set(player.x, 0, player.z);
+  scene.add(hikerGrp);
+
+  bobber3D = new THREE.Mesh(
+    new THREE.SphereGeometry(0.24, 12, 12),
+    new THREE.MeshStandardMaterial({ color:0xEF4444, emissive:0x7F1D1D })
+  );
+  bobber3D.position.set(3.2, 0.22, -14);
+  bobber3D.visible = false;
+  scene.add(bobber3D);
+
+  beaconGrp = new THREE.Group();
+  const bRing = new THREE.Mesh(new THREE.TorusGeometry(1.4, 0.09, 10, 32), new THREE.MeshBasicMaterial({ color:0xF6B83B }));
+  bRing.rotation.x = Math.PI/2; bRing.position.y = 0.16; beaconGrp.add(bRing);
+  const bBeam = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.35, 1.0, 7, 16, 1, true),
+    new THREE.MeshBasicMaterial({ color:0x5CE1E6, transparent:true, opacity:0.22, side:THREE.DoubleSide })
+  );
+  bBeam.position.y = 3.5; beaconGrp.add(bBeam);
+  scene.add(beaconGrp);
+  placeBeaconForPhase();
+
+  // Yağmur & Ateşböcekleri
+  const rCount = 650;
+  const rGeo = new THREE.BufferGeometry();
+  const rPos = new Float32Array(rCount * 3);
+  for(let i=0;i<rCount*3;i+=3){
+    rPos[i] = (Math.random()-0.5)*36;
+    rPos[i+1] = Math.random()*22;
+    rPos[i+2] = (Math.random()-0.5)*36;
+  }
+  rGeo.setAttribute('position', new THREE.BufferAttribute(rPos, 3));
+  rainSystem = new THREE.Points(rGeo, new THREE.PointsMaterial({ color:0xCBE9FF, size:0.18, transparent:true, opacity:0.75 }));
+  rainSystem.visible = false;
+  scene.add(rainSystem);
+
+  firefliesGrp = new THREE.Group();
+  const ffMat = new THREE.MeshBasicMaterial({ color:0xFFE566 });
+  for(let i=0;i<18;i++){
+    const ff = new THREE.Mesh(new THREE.SphereGeometry(0.08, 6, 6), ffMat);
+    ff.position.set(-14 + Math.random()*28, 0.8 + Math.random()*2.5, -24 + Math.random()*26);
+    ff.userData = { ph:i*1.1, by:ff.position.y };
+    firefliesGrp.add(ff);
+  }
+  firefliesGrp.visible = false;
+  scene.add(firefliesGrp);
+
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth/window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  setupControls();
+  animateWorld();
+}
+
+function placeBeaconForPhase(){
+  const t = TARGETS[phase];
+  if(!beaconGrp) return;
+  if(!t){ beaconGrp.visible = false; guideArrow3D.visible = false; return; }
+  beaconGrp.visible = true;
+  guideArrow3D.visible = true;
+  beaconGrp.position.set(t.x, phase === 'pier_fish' ? 0.26 : 0, t.z);
+}
+
+function setWeather(mode){
+  weatherState = mode;
+  if(mode === 'sunny'){
+    skyColorTarget.setHex(0x88D0F2); fogTarget.setHex(0xA6DDF5);
+    sunLight.intensity = 1.25; sunLight.color.setHex(0xfff5d6); ambLight.intensity = 0.72;
+    if(rainSystem) rainSystem.visible = false;
+    if(firefliesGrp) firefliesGrp.visible = false;
+    setAmbient('forest');
+  } else if(mode === 'rain'){
+    skyColorTarget.setHex(0x3D5266); fogTarget.setHex(0x465C70);
+    sunLight.intensity = 0.55; ambLight.intensity = 0.52;
+    if(rainSystem) rainSystem.visible = true;
+    sfx.thunder();
+    setAmbient('rain');
+  } else if(mode === 'dusk'){
+    skyColorTarget.setHex(0xD97848); fogTarget.setHex(0xC26D4C);
+    sunLight.intensity = 0.88; sunLight.color.setHex(0xFFA057); ambLight.intensity = 0.55;
+    if(rainSystem) rainSystem.visible = false;
+    if(firefliesGrp) firefliesGrp.visible = true;
+    setAmbient('forest');
+  } else if(mode === 'night'){
+    skyColorTarget.setHex(0x0B1628); fogTarget.setHex(0x101E34);
+    sunLight.intensity = 0.25; ambLight.intensity = 0.36;
+    if(firefliesGrp) firefliesGrp.visible = true;
+    setAmbient('fire');
+  } else if(mode === 'morning'){
+    skyColorTarget.setHex(0xF7C97E); fogTarget.setHex(0xF2D49B);
+    sunLight.intensity = 1.35; sunLight.color.setHex(0xFFE099); ambLight.intensity = 0.8;
+    if(rainSystem) rainSystem.visible = false;
+    if(firefliesGrp) firefliesGrp.visible = false;
+    setAmbient('morning');
+  }
+}
+
+/* =========================================================
+   4. HAREKET KONTROLLERİ
+   ========================================================= */
+function setupControls(){
+  window.addEventListener('keydown', e => {
+    if(!gameStarted || modalOpen || phase === 'finale') return;
+    const k = e.key.toLowerCase();
+    if(k === 'w' || e.key === 'ArrowUp'){ keys.w = 1; autoWalk = false; updateAutoWalkBtn(); }
+    if(k === 's' || e.key === 'ArrowDown'){ keys.s = 1; autoWalk = false; updateAutoWalkBtn(); }
+    if(k === 'a' || e.key === 'ArrowLeft'){ keys.a = 1; autoWalk = false; updateAutoWalkBtn(); }
+    if(k === 'd' || e.key === 'ArrowRight'){ keys.d = 1; autoWalk = false; updateAutoWalkBtn(); }
+    if(e.key === ' ' && fishingOpen){ e.preventDefault(); handleReelAction(); }
+  });
+  window.addEventListener('keyup', e => {
+    const k = e.key.toLowerCase();
+    if(k === 'w' || e.key === 'ArrowUp') keys.w = 0;
+    if(k === 's' || e.key === 'ArrowDown') keys.s = 0;
+    if(k === 'a' || e.key === 'ArrowLeft') keys.a = 0;
+    if(k === 'd' || e.key === 'ArrowRight') keys.d = 0;
+  });
+
+  const canvas = document.getElementById('worldCanvas');
+  let camDrag = false, prevX = 0, prevY = 0;
+  canvas.addEventListener('pointerdown', e => {
+    if(!gameStarted || modalOpen) return;
+    camDrag = true; prevX = e.clientX; prevY = e.clientY;
+  });
+  window.addEventListener('pointermove', e => {
+    if(!camDrag) return;
+    camYaw -= (e.clientX - prevX) * 0.0065;
+    camPitch = Math.max(0.18, Math.min(0.85, camPitch + (e.clientY - prevY) * 0.004));
+    prevX = e.clientX; prevY = e.clientY;
+  });
+  window.addEventListener('pointerup', () => camDrag = false);
+
+  const zone = document.getElementById('joyZone');
+  const knob = document.getElementById('joyKnob');
+  let joyActive = false, joyId = null;
+  function updateJoy(clientX, clientY){
+    const r = zone.getBoundingClientRect();
+    const cx = r.left + r.width/2, cy = r.top + r.height/2;
+    const maxR = r.width * 0.36;
+    let dx = clientX - cx, dy = clientY - cy;
+    const dist = Math.hypot(dx, dy);
+    if(dist > maxR){ dx = (dx/dist)*maxR; dy = (dy/dist)*maxR; }
+    knob.style.transform = `translate(${dx}px, ${dy}px)`;
+    joyVec.x = dx / maxR; joyVec.y = dy / maxR;
+    autoWalk = false; updateAutoWalkBtn();
+  }
+  zone.addEventListener('pointerdown', e => {
+    e.stopPropagation();
+    joyActive = true; joyId = e.pointerId;
+    try{ zone.setPointerCapture(e.pointerId); }catch(_){}
+    updateJoy(e.clientX, e.clientY);
+  });
+  zone.addEventListener('pointermove', e => {
+    if(!joyActive || e.pointerId !== joyId) return;
+    updateJoy(e.clientX, e.clientY);
+  });
+  const endJoy = () => {
+    joyActive = false; joyId = null;
+    joyVec.x = 0; joyVec.y = 0;
+    knob.style.transform = 'translate(0,0)';
+  };
+  zone.addEventListener('pointerup', endJoy);
+  zone.addEventListener('pointercancel', endJoy);
+
+  document.getElementById('autoWalkBtn').addEventListener('click', () => {
+    if(modalOpen || fishingOpen || phase === 'finale') return;
+    autoWalk = !autoWalk;
+    updateAutoWalkBtn();
+  });
+
+  document.getElementById('interactBtn').addEventListener('click', () => {
+    triggerCurrentPhaseEvent();
+  });
+}
+
+function updateAutoWalkBtn(){
+  const b = document.getElementById('autoWalkBtn');
+  b.classList.toggle('active', autoWalk);
+  b.textContent = autoWalk ? '⏸ Durdur' : '🧭 Hedefe Yürü';
+}
+
+/* =========================================================
+   5. 3D ANİMASYON DÖNGÜSÜ & SORUNSUZ İSKELE GEÇİŞİ
+   ========================================================= */
+let modalTriggeredDistLock = false;
+
+function animateWorld(){
+  requestAnimationFrame(animateWorld);
+  const t = Date.now() * 0.001;
+
+  skyColorCur.lerp(skyColorTarget, 0.03);
+  fogCur.lerp(fogTarget, 0.03);
+  scene.background = skyColorCur;
+  scene.fog.color.copy(fogCur);
+
+  waterfallDrops.forEach(d => {
+    d.position.y -= d.userData.spd;
+    if(d.position.y < 0.2) d.position.y = 9.8;
+  });
+  if(waterMesh) waterMesh.position.y = 0.06 + Math.sin(t * 2.2) * 0.035;
+
+  if(rainSystem && rainSystem.visible){
+    rainSystem.position.set(player.x, 0, player.z);
+    const arr = rainSystem.geometry.attributes.position.array;
+    for(let i=1; i<arr.length; i+=3){
+      arr[i] -= 0.48;
+      if(arr[i] < 0) arr[i] = 22;
+    }
+    rainSystem.geometry.attributes.position.needsUpdate = true;
+  }
+
+  if(firefliesGrp && firefliesGrp.visible){
+    firefliesGrp.children.forEach(ff => {
+      ff.position.y = ff.userData.by + Math.sin(t*2.4 + ff.userData.ph)*0.45;
+    });
+  }
+  if(fireGrp && fireGrp.visible){
+    const fl = 0.88 + Math.sin(t*18)*0.16;
+    flameMesh.scale.set(1, fl, 1);
+    fireLight.intensity = 2.1 + Math.sin(t*15)*0.4;
+  }
+  if(tentGrp && tentGrp.visible && tentGrp.scale.x < 1){
+    const s = Math.min(1, tentGrp.scale.x + 0.07);
+    tentGrp.scale.set(s, s, s);
+  }
+
+  if(beaconGrp && beaconGrp.visible){
+    beaconGrp.rotation.y += 0.025;
+    beaconGrp.children[0].scale.setScalar(1 + Math.sin(t*4)*0.08);
+  }
+
+  let moveX = 0, moveZ = 0;
+  if(gameStarted && !modalOpen && !fishingOpen && phase !== 'finale'){
+    let inX = (keys.d - keys.a) + joyVec.x;
+    let inY = (keys.s - keys.w) + joyVec.y;
+    const len = Math.hypot(inX, inY);
+
+    if(len > 0.08){
+      inX /= Math.max(1, len); inY /= Math.max(1, len);
+      const spd = 0.17;
+      moveX = (inX * Math.cos(camYaw) + inY * Math.sin(camYaw)) * spd;
+      moveZ = (-inX * Math.sin(camYaw) + inY * Math.cos(camYaw)) * spd;
+    } else if(autoWalk && TARGETS[phase]){
+      let destX = TARGETS[phase].x;
+      let destZ = TARGETS[phase].z;
+      // İskele görevinde otomatik yürüyüş önce kıyıdaki iskele girişine (-5.8, -14) yönelir, sonra iskeleden yürür!
+      if(phase === 'pier_fish' && player.x < -4.2 && Math.abs(player.z + 14) > 0.9){
+        destX = -5.8; destZ = -14.0;
+      }
+      const dx = destX - player.x, dz = destZ - player.z;
+      const d = Math.hypot(dx, dz);
+      if(d > 0.9){
+        const spd = 0.16;
+        moveX = (dx / d) * spd;
+        moveZ = (dz / d) * spd;
+      } else if(destX === TARGETS[phase].x){
+        autoWalk = false; updateAutoWalkBtn();
+      }
+    }
+
+    const moving = Math.hypot(moveX, moveZ) > 0.005;
+    if(moving){
+      let nx = player.x + moveX;
+      let nz = player.z + moveZ;
+
+      nz = Math.max(-26, Math.min(35, nz));
+      if(nz > 6){
+        nx = Math.max(-5.8, Math.min(5.8, nx));
+      } else {
+        nx = Math.max(-15, Math.min(14, nx));
+      }
+
+      // KESİNTİSİZ İSKELE KORİDORU: x = -6.5 (kuru toprak) ile x = +1.35 (iskele ucu) arası her zaman yürünür!
+      const onPier = (nx >= -6.5 && nx <= 1.35 && nz >= -15.4 && nz <= -12.6);
+      const distLake = Math.hypot((nx - 6.5)/1.18, (nz + 14)/0.92);
+      if(!onPier && distLake < 8.65){
+        const ang = Math.atan2(nz + 14, nx - 6.5);
+        nx = 6.5 + Math.cos(ang) * 8.75 * 1.18;
+        nz = -14 + Math.sin(ang) * 8.75 * 0.92;
+      }
+
+      player.x = nx; player.z = nz;
+      const targetRot = Math.atan2(moveX, moveZ);
+      let diff = targetRot - player.rotY;
+      while(diff > Math.PI) diff -= Math.PI*2;
+      while(diff < -Math.PI) diff += Math.PI*2;
+      player.rotY += diff * 0.18;
+
+      player.stepT += 0.24;
+      leftLeg.rotation.x = Math.sin(player.stepT) * 0.6;
+      rightLeg.rotation.x = -Math.sin(player.stepT) * 0.6;
+      leftArm.rotation.x = -Math.sin(player.stepT) * 0.5;
+      rightArm.rotation.x = Math.sin(player.stepT) * 0.5;
+      if(Math.sin(player.stepT) > 0.95) sfx.step();
+    } else {
+      leftLeg.rotation.x *= 0.82; rightLeg.rotation.x *= 0.82;
+      leftArm.rotation.x *= 0.82; rightArm.rotation.x *= 0.82;
+    }
+
+    // İskele üstüne çıkınca karakter yüksekliğini tahta zeminle hizala
+    const isStandingOnPier = (player.x >= -5.9 && player.x <= 1.4 && player.z >= -15.4 && player.z <= -12.6);
+    hikerGrp.position.set(player.x, isStandingOnPier ? 0.34 : 0, player.z);
+    hikerGrp.rotation.y = player.rotY;
+
+    const tg = TARGETS[phase];
+    const iBtn = document.getElementById('interactBtn');
+    if(tg){
+      const d = Math.hypot(tg.x - player.x, tg.z - player.z);
+      const angToTarget = Math.atan2(tg.x - player.x, tg.z - player.z) - player.rotY;
+      guideArrow3D.rotation.set(Math.PI/2, 0, -angToTarget);
+      guideArrow3D.position.y = 3.05 + Math.sin(t*5)*0.12;
+
+      const showRadius = phase === 'pier_fish' ? 4.8 : 3.6;
+      const autoOpenRadius = phase === 'pier_fish' ? 2.4 : 2.1;
+
+      if(d < showRadius){
+        iBtn.textContent = tg.btn;
+        iBtn.classList.add('show');
+        if(d < autoOpenRadius && !modalTriggeredDistLock){
+          modalTriggeredDistLock = true;
+          autoWalk = false; updateAutoWalkBtn();
+          triggerCurrentPhaseEvent();
+        }
+      } else {
+        iBtn.classList.remove('show');
+        modalTriggeredDistLock = false;
+      }
+    }
+  }
+
+  if(bobber3D && bobber3D.visible){
+    bobber3D.position.y = fishBiting ? (0.0 + Math.sin(t*28)*0.14) : (0.22 + Math.sin(t*3.5)*0.05);
+  }
+
+  if(!gameStarted){
+    camera.position.set(Math.sin(t*0.18)*6, 7.5, 28 + Math.cos(t*0.15)*4);
+    camera.lookAt(0, 2, 12);
+  } else if(phase === 'finale'){
+    const orbX = Math.cos(t*0.16) * 18;
+    const orbZ = -12 + Math.sin(t*0.16) * 16;
+    camera.position.lerp(new THREE.Vector3(orbX, 9.5, orbZ), 0.03);
+    camera.lookAt(0, 1.2, -12);
+  } else if(fishingOpen){
+    camera.position.lerp(new THREE.Vector3(-4.6, 3.6, -10.4), 0.08);
+    camera.lookAt(3.2, 0.4, -14);
+  } else {
+    const dist = 8.4;
+    const cx = player.x + Math.sin(camYaw) * Math.cos(camPitch) * dist;
+    const cy = 2.2 + Math.sin(camPitch) * dist;
+    const cz = player.z + Math.cos(camYaw) * Math.cos(camPitch) * dist;
+    camera.position.lerp(new THREE.Vector3(cx, cy, cz), 0.12);
+    camera.lookAt(player.x, 1.8, player.z);
+  }
+
+  renderer.render(scene, camera);
+}
+
+/* =========================================================
+   6. SADELEŞTİRİLMİŞ ÇOCUK DOSTU 3 MEKANİK & SORULAR
+   ========================================================= */
+function openStoryModal(cfg){
+  modalOpen = true;
+  document.getElementById('scBadge').textContent = cfg.badge;
+  document.getElementById('scTitle').textContent = cfg.title;
+  document.getElementById('scPhotoWrap').innerHTML = `
+    <img src="${cfg.img}" alt="${cfg.title}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+    <div class="nat-fb" style="display:none"><span style="font-size:46px">${cfg.em}</span><strong class="fd">${cfg.title}</strong></div>
+  `;
+  document.getElementById('scDesc').textContent = cfg.desc;
+  const infoBtn = document.getElementById('scInfoTts');
+  infoBtn.dataset.audio = cfg.infoAudio; infoBtn.dataset.text = `${cfg.title}. ${cfg.desc}`;
+
+  document.getElementById('scQuestion').textContent = cfg.q;
+  const qBtn = document.getElementById('scQTts');
+  qBtn.dataset.audio = cfg.qAudio; qBtn.dataset.text = cfg.q;
+
+  const fb = document.getElementById('scFb');
+  fb.className = 'sc-fb';
+
+  const mixed = shuffle(cfg.opts);
+  const optsBox = document.getElementById('scOpts');
+  optsBox.innerHTML = mixed.map(o => `<button class="sc-opt-btn" data-o="${o}"><span>🌿 ${o}</span><span>➔</span></button>`).join('');
+
+  optsBox.querySelectorAll('.sc-opt-btn').forEach(btn => btn.addEventListener('click', () => {
+    if(btn.dataset.o === cfg.correct){
+      sfx.ok();
+      optsBox.querySelectorAll('button').forEach(x => x.disabled = true);
+      btn.style.background = '#D4F6E8'; btn.style.borderColor = '#107A54';
+      fb.className = 'sc-fb show ok';
+      fb.textContent = `✅ ${cfg.okMsg}`;
+      playVoice(cfg.okAudio || '', cfg.okMsg);
+      setTimeout(() => {
+        document.getElementById('storyModalBg').classList.remove('open');
+        modalOpen = false;
+        cfg.onSuccess();
+      }, 1650);
+    } else {
+      sfx.err();
+      fb.className = 'sc-fb show err';
+      fb.textContent = '💡 Tekrar dene! Diğer seçeneğe bak.';
+      playVoice('tekrar_dene', 'Tekrar dene!');
+    }
+  }));
+
+  document.getElementById('storyModalBg').classList.add('open');
+  playVoice(cfg.infoAudio, `${cfg.title}. ${cfg.desc} ${cfg.q}`);
+}
+
+function triggerCurrentPhaseEvent(){
+  if(modalOpen || fishingOpen) return;
+
+  if(phase === 'waterfall'){
+    openStoryModal({
+      badge:'1. BÖLÜM · HARMANKAYA KANYONU',
+      title:'💧 Harmankaya Şelalesi',
+      img:'gorseller/7/harmankaya-kanyonu.jpg', em:'⛰️',
+      desc:'Harmankaya Kanyonu Bilecik’tedir. Burada yüksek kayalar ve serin şelaleler vardır.',
+      infoAudio:'m1_kanyon_bilgi',
+      q:'“Şelalenin suyu çok serin.” "Serin" kelimesinin zıddı nedir?',
+      qAudio:'m1_kanyon_soru',
+      correct:'sıcak', opts:['sıcak', 'hızlı', 'yeşil'],
+      okMsg:'Aferin! Eyvah, yağmur başladı! Hemen soldaki mağaraya gir!',
+      okAudio:'m1_yagmur_basladi',
+      onSuccess:() => {
+        phase = 'cave';
+        setWeather('rain');
+        placeBeaconForPhase();
+        updateMissionHUD('🌧️ Yağmur başladı! Islanmamak için soldaki mağaraya git!', 'hud_magara', 'rain');
+      }
+    });
+  }
+  else if(phase === 'cave'){
+    openStoryModal({
+      badge:'1. BÖLÜM · YAĞMUR SIĞINAĞI',
+      title:'🪨 Kanyon Mağarası',
+      img:'gorseller/7/kanyon-selale.jpg', em:'🪨',
+      desc:'Mağara bizi yağmurdan korudu. Artık yağmur durdu, gölete gidebiliriz!',
+      infoAudio:'m1_magara_bilgi',
+      q:'“Yağmur yağdığı için mağaraya girdik.” Mağaraya NEDEN girdik?',
+      qAudio:'m1_magara_soru',
+      correct:'Yağmur yağdığı için', opts:['Yağmur yağdığı için', 'Yüzmek için', 'Oyun oynamak için'],
+      okMsg:'Harika! Yağmur bitti. Şimdi Pelitözü Göleti’ndeki kamp yerine yürü!',
+      okAudio:'m1_tamam',
+      onSuccess:() => {
+        phase = 'camp_tent';
+        setWeather('dusk');
+        placeBeaconForPhase();
+        confetti(50);
+        updateMissionHUD('🌅 Yağmur durdu! İleri yürü ve Pelitözü kamp alanına git!', 'hud_kamp', 'dusk');
+      }
+    });
+  }
+  else if(phase === 'camp_tent'){
+    openStoryModal({
+      badge:'2. BÖLÜM · PELİTÖZÜ KAMPI',
+      title:'⛺ Çam Ormanında Kamp',
+      img:'gorseller/7/pelitozu-kamp.jpg', em:'⛺',
+      desc:'Pelitözü Göleti çam ağaçlarıyla doludur. Akşam oldu, kamp kurma zamanı!',
+      infoAudio:'m2_kamp_bilgi',
+      q:'Doğada gece uyumak için kurduğumuz evin adı nedir?',
+      qAudio:'m2_kamp_soru',
+      correct:'Çadır', opts:['Çadır', 'Köprü', 'Fener'],
+      okMsg:'Süper! Çadırın kuruldu! Şimdi önündeki ocakta ateşi yak!',
+      okAudio:'m2_cadir_kuruldu',
+      onSuccess:() => {
+        tentGrp.visible = true;
+        sfx.ok();
+        phase = 'camp_fire';
+        setWeather('night');
+        placeBeaconForPhase();
+        updateMissionHUD('🌙 Gece oldu! Ateş çukuruna yürü ve kamp ateşini yak!', 'hud_ates', 'night');
+      }
+    });
+  }
+  else if(phase === 'camp_fire'){
+    openStoryModal({
+      badge:'2. BÖLÜM · KAMP ATEŞİ',
+      title:'🔥 Yıldızlı Gece ve Ateş',
+      img:'gorseller/7/pelitozu-goleti.jpg', em:'🔥',
+      desc:'Kamp ateşi bizi ısıtır. Uyumadan önce ateşi mutlaka güvenle söndürürüz.',
+      infoAudio:'m2_ates_bilgi',
+      q:'Ateş yanarken hangi sesi çıkarır?',
+      qAudio:'m2_ates_soru',
+      correct:'Çıtır çıtır', opts:['Çıtır çıtır', 'Miyav miyav', 'Çın çın'],
+      okMsg:'Harika! Ateş yandı. Şimdi uyuyup güneşli bir sabaha uyanıyoruz!',
+      okAudio:'m2_uyku_sabah',
+      onSuccess:() => {
+        fireGrp.visible = true;
+        sfx.fireIgnite();
+        setTimeout(() => {
+          const sf = document.getElementById('sleepFade');
+          sf.classList.add('show');
+          setTimeout(() => {
+            phase = 'pier_fish';
+            setWeather('morning');
+            fireGrp.visible = false;
+            placeBeaconForPhase();
+            sf.classList.remove('show');
+            sfx.bird();
+            updateMissionHUD('🌅 Günaydın! Ahşap iskeleye yürü ve 3 balık tut!', 'hud_balik', 'morning');
+          }, 1900);
+        }, 1200);
+      }
+    });
+  }
+  else if(phase === 'pier_fish'){
+    startFishingMode();
+  }
+}
+
+/* =========================================================
+   7. MEKANİK 3: SABAH PELİTÖZÜ GÖLETİ'NDE 3D BALIK TUTMA
+   ========================================================= */
+const FISH_QUIZZES = [
+  {
+    badge:'3. BÖLÜM · BALIK TUTMA (1 / 3)',
+    title:'🐟 Altın Balık Yakalandı!',
+    img:'gorseller/7/pelitozu-goleti.jpg', em:'🐟',
+    desc:'Pelitözü Göleti’nin suyu çok temizdir. Çam ağaçları suya yansır.',
+    infoAudio:'m3_b1_bilgi',
+    q:'“Göletin suyu çok temiz.” "Temiz" kelimesinin zıddı nedir?',
+    qAudio:'m3_b1_soru',
+    correct:'kirli', opts:['kirli', 'mavi', 'soğuk'],
+    okMsg:'Aferin! İlk balığı tuttuk. Haydi 2. balık için olta at!'
+  },
+  {
+    badge:'3. BÖLÜM · BALIK TUTMA (2 / 3)',
+    title:'🐠 Gümüş Balık Yakalandı!',
+    img:'gorseller/7/harmankaya-kanyonu.jpg', em:'🐠',
+    desc:'Sabah olunca kuşlar öter, balıklar gölette neşeyle yüzer.',
+    infoAudio:'m3_b2_bilgi',
+    q:'“Sabahleyin balık tuttuk.” Balığı NE ZAMAN tuttuk?',
+    qAudio:'m3_b2_soru',
+    correct:'Sabahleyin', opts:['Gölette', 'Sabahleyin', 'Balık'],
+    okMsg:'Süper! Son bir balık daha tutalım!'
+  },
+  {
+    badge:'3. BÖLÜM · BALIK TUTMA (3 / 3)',
+    title:'🐡 Büyük Göl Balığı Yakalandı!',
+    img:'gorseller/7/pelitozu-kamp.jpg', em:'🐡',
+    desc:'Balıkları sevip tekrar gölete bırakıyoruz. Doğayı hep birlikte koruyoruz!',
+    infoAudio:'m3_b3_bilgi',
+    q:'“Doğamızı ___ koruyalım!” Boşluğa hangi kelime gelir?',
+    qAudio:'m3_b3_soru',
+    correct:'özenle', opts:['özenle', 'kırarak', 'unutarak'],
+    okMsg:'Tebrikler! Tüm görevleri bitirdin. Gün doğumu manzarasına geçiyoruz!'
+  }
+];
+
+let fishingOpen = false, fishState = 'idle', fishBiting = false, biteTimer = null;
+
+function startFishingMode(){
+  fishingOpen = true;
+  autoWalk = false; updateAutoWalkBtn();
+  player.x = 0.6; player.z = -14; player.rotY = Math.PI/2;
+  hikerGrp.position.set(0.6, 0.34, -14);
+  hikerGrp.rotation.y = Math.PI/2;
+  fishingRod3D.visible = true;
+  bobber3D.visible = true;
+  document.getElementById('interactBtn').classList.remove('show');
+  document.getElementById('fishingHud').classList.add('open');
+  resetFishPrompt();
+}
+
+function resetFishPrompt(){
+  fishState = 'idle'; fishBiting = false;
+  clearTimeout(biteTimer);
+  document.getElementById('fishCountBadge').textContent = `🐟 ${fishCaught} / 3 Balık`;
+  document.getElementById('fishMeterFill').style.width = `${(fishCaught/3)*100}%`;
+  document.getElementById('fishPrompt').textContent = 'Oltayı suya at! Kırmızı şamandıra sallanınca hemen çek!';
+  const btn = document.getElementById('reelBtn');
+  btn.classList.remove('bite');
+  btn.textContent = '🎣 Oltayı Suya At!';
+}
+
+function handleReelAction(){
+  if(!fishingOpen || modalOpen) return;
+  const btn = document.getElementById('reelBtn');
+
+  if(fishState === 'idle'){
+    fishState = 'waiting';
+    sfx.splash();
+    document.getElementById('fishPrompt').textContent = '🌊 Şamandıraya bak... Balık geliyor...';
+    btn.textContent = '⏳ Bekle...';
+    biteTimer = setTimeout(() => {
+      if(!fishingOpen) return;
+      fishState = 'biting'; fishBiting = true;
+      sfx.splash();
+      document.getElementById('fishPrompt').textContent = '🐟 BALIK GELDİ! ŞİMDİ ÇEK!';
+      btn.classList.add('bite');
+      btn.textContent = '⚡ OLTAYI ÇEK!';
+    }, 1300 + Math.random()*1300);
+  } else if(fishState === 'waiting'){
+    sfx.err();
+    document.getElementById('fishPrompt').textContent = '😅 Biraz erken oldu! Şamandıra sallanınca çek!';
+  } else if(fishState === 'biting'){
+    fishBiting = false; fishState = 'caught';
+    sfx.ok();
+    btn.classList.remove('bite');
+    const qData = FISH_QUIZZES[fishCaught];
+    openStoryModal({
+      ...qData,
+      onSuccess:() => {
+        fishCaught++;
+        if(fishCaught >= 3){
+          finishExpedition();
+        } else {
+          resetFishPrompt();
+        }
+      }
+    });
+  }
+}
+document.getElementById('reelBtn').addEventListener('click', handleReelAction);
+
+/* =========================================================
+   8. KAPANIŞ & BAŞLAT / YENİDEN OYNA
+   ========================================================= */
+function confetti(n=70){
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const layer = document.getElementById('confetti-layer');
+  const cols = ['#F6B83B','#5CE1E6','#E85D2C','#107A54','#FFFFFF'];
+  for(let i=0;i<n;i++){
+    const d = document.createElement('div');
+    d.className = 'cf-n';
+    d.style.left = Math.random()*100 + 'vw';
+    d.style.background = cols[i % cols.length];
+    d.style.setProperty('--d', (1.7 + Math.random()*1.5) + 's');
+    d.style.setProperty('--x', (Math.random()*220 - 110) + 'px');
+    d.style.setProperty('--r', (Math.random()*720 - 360) + 'deg');
+    d.style.animationDelay = (Math.random()*0.35) + 's';
+    layer.appendChild(d);
+    setTimeout(() => d.remove(), 3600);
+  }
+}
+
+function finishExpedition(){
+  fishingOpen = false;
+  fishingRod3D.visible = false;
+  bobber3D.visible = false;
+  document.getElementById('fishingHud').classList.remove('open');
+  document.getElementById('gameHud').classList.remove('active');
+
+  phase = 'finale';
+  placeBeaconForPhase();
+  setWeather('morning');
+  confetti(110);
+  sfx.fanfare();
+  document.getElementById('finaleOverlay').classList.add('open');
+}
+
+document.querySelectorAll('.amb-pill').forEach(btn => btn.addEventListener('click', () => {
+  document.querySelectorAll('.amb-pill').forEach(b => b.classList.toggle('on', b===btn));
+  setWeather(btn.dataset.amb);
+}));
+
+document.getElementById('startBtn').addEventListener('click', () => {
+  getAC();
+  gameStarted = true;
+  document.getElementById('coverScreen').classList.add('hidden');
+  document.getElementById('gameHud').classList.add('active');
+  setWeather('sunny');
+  startBgMusic();
+  sfx.bird();
+  updateMissionHUD('🥾 Kanyonda yürü ve parlayan şelaleye git!', 'hud_selale', 'sunny');
+});
+
+document.getElementById('homeBtn').addEventListener('click', () => {
+  stopVoice();
+  document.getElementById('storyModalBg').classList.remove('open');
+  document.getElementById('fishingHud').classList.remove('open');
+  document.getElementById('finaleOverlay').classList.remove('open');
+  document.getElementById('gameHud').classList.remove('active');
+  document.getElementById('coverScreen').classList.remove('hidden');
+  modalOpen = false; fishingOpen = false; gameStarted = false;
+});
+
+document.getElementById('replayBtn').addEventListener('click', () => {
+  document.getElementById('finaleOverlay').classList.remove('open');
+  document.getElementById('gameHud').classList.add('active');
+  phase = 'waterfall';
+  player.x = 0; player.z = 32; player.rotY = Math.PI;
+  fishCaught = 0; modalOpen = false; fishingOpen = false; autoWalk = false;
+  tentGrp.visible = false; tentGrp.scale.set(0.001,0.001,0.001);
+  fireGrp.visible = false;
+  setWeather('sunny');
+  placeBeaconForPhase();
+  updateMissionHUD('🥾 Kanyonda yürü ve parlayan şelaleye git!', 'hud_selale', 'sunny');
+});
+
+window.addEventListener('load', initThreeWorld);
+
+})();
+</script>
+</body>
+</html>

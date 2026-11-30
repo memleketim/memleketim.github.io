@@ -1,0 +1,1492 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tarihi Mimari: Camiler, Kervansaraylar, Kilise ve Konaklar — Bilecik</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Grandstander:wght@600;700;800;900&family=Mulish:wght@600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+<style>
+:root{
+  /* MASALSI ÇOCUK ATLASI — YÜKSEK KONTRASTLI SICAK VE CANLI PALET */
+  --sky:#E8F6FE;
+  --cream:#FFFBF0;
+  --paper:#FFFFFF;
+  --ink:#1B2A4A;            /* Koyu masal laciverti (>13:1 kontrast) */
+  --ink-soft:#31456B;       /* Gövde metni (>8.5:1 kontrast) */
+  --muted:#516587;
+  --coral:#D94136;          /* Osmaneli kiremit kırmızısı (beyaz yazı ile net) */
+  --coral-soft:#FFE7E5;
+  --sun:#F5B727;            /* Güneş sarısı (yalnızca koyu #1B2A4A yazı ile!) */
+  --sun-soft:#FFF5D6;
+  --blue:#1672B2;           /* Gökyüzü mavisi (beyaz yazı ile net) */
+  --blue-soft:#E0F2FE;
+  --green:#198255;          /* Bilecik çam yeşili (beyaz yazı ile net) */
+  --green-soft:#D9F7EA;
+  --plum:#76308A;           /* Aya Yorgi erik moru (beyaz yazı ile net) */
+  --plum-soft:#F3E5F8;
+  --wood:#B57238;
+  --line:#D5E3EE;
+  --b:3.5px solid var(--ink);
+  --sh:0 7px 0 var(--ink);
+  --sh-sm:0 4px 0 var(--ink);
+  --font-display:'Grandstander', cursive, system-ui;
+  --font-body:'Mulish', system-ui, -apple-system, sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{
+  min-height:100%;color:var(--ink);font-family:var(--font-body);overflow-x:hidden;
+  background:linear-gradient(180deg, #DCF2FE 0%, #F7FBFF 46%, #FFF8EA 100%);
+}
+button,a{font-family:inherit}
+button{cursor:pointer;border:none;background:none;color:inherit}
+button:focus-visible,a:focus-visible{outline:4px solid var(--coral);outline-offset:3px}
+h1,h2,h3,h4,.fd{font-family:var(--font-display)}
+
+/* Arka Plan Bulutları (Tıklamayı ASLA engellemez) */
+.cloud-bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.puff-cloud{
+  position:absolute;background:#FFFFFF;border-radius:999px;opacity:.72;
+  animation:driftCloud 38s linear infinite;
+}
+@keyframes driftCloud{from{transform:translateX(-24vw)}to{transform:translateX(120vw)}}
+
+/* Sabit Sol Üst Logo */
+.fixed-logo-wrap{
+  position:fixed;top:10px;left:14px;z-index:160;pointer-events:none;display:flex;align-items:center;
+}
+.fixed-logo{
+  height:50px;width:auto;max-width:138px;object-fit:contain;
+  filter:drop-shadow(0 3px 0 rgba(27,42,74,.18));pointer-events:auto;
+}
+
+/* Sağ Üst Büyük Çocuk Dostu Kontrol Düğmeleri (Tam Ekran + Ses + Giriş) */
+.kid-tools{
+  position:fixed;top:10px;right:14px;z-index:150;
+  display:flex;align-items:center;gap:8px;
+}
+.tool-bubble{
+  height:46px;padding:0 14px;border-radius:999px;
+  background:#FFFFFF;border:3px solid var(--ink);box-shadow:var(--sh-sm);
+  color:var(--ink);font-size:14px;font-weight:900;
+  display:inline-flex;align-items:center;gap:6px;transition:.12s;
+}
+.tool-bubble:hover{background:var(--sun-soft);transform:translateY(-2px)}
+.tool-bubble:active{transform:translateY(2px);box-shadow:none}
+.tool-bubble.muted{background:var(--coral-soft);color:var(--coral)}
+
+/* YUVARLAK BÜYÜK ADIM İKONLARI ŞERİDİ (Okuma yükü olmadan anlaşılır!) */
+.step-bubbles-wrap{
+  position:relative;z-index:20;max-width:1080px;margin:0 auto;padding:70px 16px 8px;
+}
+.bubble-track{
+  display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;
+  background:rgba(255,255,255,.88);border:3px solid var(--ink);border-radius:999px;
+  padding:8px 16px;box-shadow:0 5px 0 rgba(27,42,74,.12);
+}
+.st-bubble{
+  display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;
+  background:var(--sky);border:2.5px solid var(--line);color:var(--muted);
+  font-family:var(--font-display);font-size:14px;font-weight:800;transition:.2s;
+}
+.st-bubble .b-em{font-size:20px}
+.st-bubble.active{
+  background:var(--sun);border-color:var(--ink);color:var(--ink);
+  box-shadow:0 4px 0 var(--ink);transform:scale(1.06);
+}
+.st-bubble.done{
+  background:var(--green);border-color:var(--ink);color:#FFFFFF;
+}
+
+/* ÖZEL YAZI EFEKTİ: ÇİFT KATMANLI ÇIKARTMA (STICKER POP) BAŞLIĞI */
+.sticker-title{
+  font-family:var(--font-display);font-weight:900;line-height:1.1;color:var(--ink);
+  text-shadow:0 4px 0 #FFFFFF, 0 7px 0 rgba(27,42,74,.16);
+}
+.sticker-title .pop-coral{color:var(--coral)}
+.sticker-title .pop-blue{color:var(--blue)}
+
+/* Dev Sarı Hoparlör Seslendirme Butonu */
+.say-big{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:52px;height:52px;min-width:52px;border-radius:50%;flex-shrink:0;
+  background:var(--sun);color:var(--ink);border:3px solid var(--ink);
+  box-shadow:var(--sh-sm);font-size:23px;transition:.14s;
+}
+.say-big:hover{transform:scale(1.1) rotate(-6deg);background:#FFC642}
+.say-big:active{transform:translateY(3px);box-shadow:none}
+.say-big.sm{width:40px;height:40px;min-width:40px;font-size:18px;border-width:2.5px;box-shadow:0 3px 0 var(--ink)}
+.say-big.speaking{background:var(--coral);color:#fff;animation:speakBounce .5s infinite alternate}
+@keyframes speakBounce{to{transform:scale(1.15)}}
+
+/* Ana Kap */
+.atlas-shell{position:relative;z-index:15;max-width:1120px;margin:0 auto;padding:12px 16px 56px}
+.view{display:none;animation:popUp .38s cubic-bezier(.25,1.2,.4,1)}
+.view.active{display:block}
+@keyframes popUp{from{opacity:0;transform:scale(.96) translateY(14px)}to{opacity:1;transform:none}}
+
+/* Büyük Çocuk Dostu Butonlar */
+.big-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  padding:16px 32px;border-radius:999px;font-family:var(--font-display);font-size:21px;font-weight:800;
+  border:3.5px solid var(--ink);box-shadow:var(--sh);text-decoration:none;transition:.12s;
+}
+.big-btn:hover{transform:translateY(-2px);filter:brightness(1.05)}
+.big-btn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--ink)}
+.btn-coral{background:var(--coral);color:#FFFFFF}
+.btn-green{background:var(--green);color:#FFFFFF}
+.btn-blue{background:var(--blue);color:#FFFFFF}
+.btn-sun{background:var(--sun);color:var(--ink)}
+.btn-white{background:#FFFFFF;color:var(--ink)}
+.btn-md{padding:11px 22px;font-size:17px;border-width:3px;box-shadow:var(--sh-sm)}
+
+/* Ortak Kart ve Kısa Yönerge */
+.book-card{
+  background:var(--paper);border:3.5px solid var(--ink);border-radius:32px;
+  box-shadow:0 10px 0 rgba(27,42,74,.14);padding:clamp(16px,2.8vw,28px);
+}
+.mini-guide{
+  display:flex;align-items:center;gap:14px;margin-bottom:18px;
+  padding:12px 18px;border-radius:24px;background:var(--sun-soft);
+  border:3px solid var(--ink);
+}
+.mini-guide p{flex:1;font-family:var(--font-display);font-size:clamp(17px,2.1vw,21px);font-weight:700;color:var(--ink);line-height:1.3}
+.fb-bubble{
+  margin-top:16px;padding:14px 20px;border-radius:22px;font-family:var(--font-display);
+  font-size:18px;font-weight:700;display:none;align-items:center;justify-content:space-between;
+  gap:12px;flex-wrap:wrap;border:3px solid var(--ink);animation:popUp .25s ease;
+}
+.fb-bubble.show{display:flex}
+.fb-bubble.ok{background:var(--green-soft);color:#0C5736}
+.fb-bubble.err{background:var(--coral-soft);color:#8E1E16}
+.fb-bubble.info{background:var(--blue-soft);color:#0E4973}
+
+/* ==================== GİRİŞ EKRANI: MASAL KİTABI KAPAĞI ==================== */
+.storybook-cover{
+  background:linear-gradient(160deg, #FFFFFF 0%, #FFF9E6 60%, #E8F7FE 100%);
+  border:4px solid var(--ink);border-radius:36px;box-shadow:0 12px 0 var(--ink);
+  padding:clamp(22px,4vw,40px);text-align:center;
+}
+.cover-icons-row{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:14px;max-width:780px;margin:22px auto 26px;
+}
+.cover-stop-badge{
+  background:#FFFFFF;border:3px solid var(--ink);border-radius:24px;padding:14px 10px;
+  box-shadow:0 6px 0 var(--ink);display:flex;flex-direction:column;align-items:center;gap:6px;
+  transition:transform .2s;
+}
+.cover-stop-badge:hover{transform:translateY(-5px) rotate(-2deg)}
+.cover-stop-badge .cs-em{font-size:48px;line-height:1}
+.cover-stop-badge strong{font-family:var(--font-display);font-size:16px;color:var(--ink)}
+
+/* Öğrenci Onurlandırma Bannerı: Asya Nabieva */
+.asya-ribbon{
+  margin-top:22px;display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;
+  padding:14px 24px;border-radius:999px;text-decoration:none;
+  background:var(--ink);border:3px solid var(--sun);color:#FFFFFF;
+  font-family:var(--font-display);font-size:17px;font-weight:700;
+  box-shadow:0 6px 0 rgba(27,42,74,.24);transition:.16s;
+}
+.asya-ribbon:hover{transform:translateY(-3px);background:var(--blue)}
+.ar-pill{background:var(--sun);color:var(--ink);font-family:var(--font-body);font-size:12px;font-weight:900;padding:4px 12px;border-radius:999px}
+
+/* ==================== AŞAMA 1: BÜYÜK GEZİNTİ ROTASI & DOĞAL BOYUTLU ÇERÇEVE ==================== */
+.route-board{
+  position:relative;border-radius:28px;border:3.5px solid var(--ink);overflow:hidden;
+  background:linear-gradient(180deg, #B8E7FE 0 38%, #A3DF96 38% 100%);
+  min-height:420px;padding:18px;box-shadow:inset 0 -10px 0 rgba(25,130,85,.18);
+}
+.route-svg-bg{
+  position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;
+}
+.route-nodes-grid{
+  position:relative;z-index:4;display:grid;grid-template-columns:repeat(2,1fr);gap:24px 30px;
+  max-width:860px;margin:24px auto;
+}
+.route-stop-btn{
+  position:relative;background:#FFFFFF;border:3.5px solid var(--ink);border-radius:28px;
+  padding:18px 16px;box-shadow:0 8px 0 var(--ink);
+  display:flex;align-items:center;gap:14px;text-align:left;transition:.18s;
+}
+.route-stop-btn:hover{transform:translateY(-4px) scale(1.02);background:var(--sun-soft)}
+.route-stop-btn.visited{background:var(--green-soft);border-color:var(--green)}
+.route-stop-btn .rs-num{
+  position:absolute;top:-14px;left:-12px;width:36px;height:36px;border-radius:50%;
+  background:var(--coral);color:#fff;border:3px solid var(--ink);
+  font-family:var(--font-display);font-size:18px;font-weight:900;display:grid;place-items:center;
+}
+.route-stop-btn.visited .rs-num{background:var(--green)}
+.route-stop-btn .rs-icon{
+  width:78px;height:78px;min-width:78px;border-radius:22px;border:3px solid var(--ink);
+  display:grid;place-items:center;font-size:44px;flex-shrink:0;
+}
+.route-stop-btn strong{display:block;font-family:var(--font-display);font-size:20px;color:var(--ink);line-height:1.15}
+.route-stop-btn small{display:block;font-size:13.5px;font-weight:800;color:var(--blue);margin-top:4px}
+.tour-bus-rider{
+  position:relative;z-index:5;display:inline-flex;align-items:center;gap:10px;
+  background:#FFFFFF;border:3px solid var(--ink);border-radius:999px;padding:7px 16px;
+  box-shadow:var(--sh-sm);font-family:var(--font-display);font-size:15px;font-weight:800;
+}
+
+/* ÖZEL ÇERÇEVELİ TANITIM PENCERESİ (RESMİN KENDİ BOYUTUNDA AÇILIR!) */
+.frame-modal-bg{
+  position:fixed;inset:0;z-index:200;background:rgba(27,42,74,.68);backdrop-filter:blur(5px);
+  display:none;align-items:center;justify-content:center;padding:18px;overflow-y:auto;
+}
+.frame-modal-bg.open{display:flex;animation:popUp .28s ease}
+.frame-modal-card{
+  background:var(--cream);border:4px solid var(--ink);border-radius:32px;
+  box-shadow:0 22px 60px rgba(0,0,0,.35);padding:22px;
+  max-width:min(860px, 95vw);width:auto;min-width:min(360px, 92vw);
+  text-align:center;position:relative;
+}
+/* YÜKLENEN RESİM BOYUTUNDA AÇILAN SÜSLÜ MÜZE ÇERÇEVESİ */
+.natural-photo-frame{
+  display:inline-block;max-width:100%;margin:10px auto 14px;
+  padding:10px;border-radius:22px;
+  background:linear-gradient(135deg, #F5B727, #D9822B, #F5B727);
+  border:4px solid var(--ink);box-shadow:0 10px 24px rgba(27,42,74,.2);
+}
+.natural-photo-frame img{
+  display:block;width:auto;height:auto;max-width:100%;max-height:48vh;
+  border-radius:14px;border:3px solid #FFFFFF;object-fit:contain;
+}
+.natural-fallback-art{
+  width:320px;max-width:76vw;height:210px;border-radius:14px;border:3px solid #FFFFFF;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+  color:#FFFFFF;padding:16px;
+}
+.modal-short-desc{
+  display:flex;align-items:center;justify-content:center;gap:12px;
+  max-width:600px;margin:0 auto 14px;background:#FFFFFF;border:2.5px solid var(--ink);
+  border-radius:20px;padding:12px 16px;text-align:left;
+}
+.modal-short-desc p{font-size:17px;font-weight:800;color:var(--ink);line-height:1.4}
+.new-word-pill{
+  display:inline-flex;align-items:center;gap:10px;padding:10px 18px;border-radius:999px;
+  background:var(--sun-soft);border:3px solid var(--ink);box-shadow:var(--sh-sm);
+  font-family:var(--font-display);font-size:17px;font-weight:800;color:var(--ink);
+  margin-bottom:14px;transition:.14s;
+}
+.new-word-pill:hover{background:var(--sun);transform:scale(1.04)}
+
+/* ==================== AŞAMA 2: GÖLGE & SİLUET DEDEKTİFİ (BÜYÜK ŞEKİLLER) ==================== */
+.shadow-arena{
+  display:grid;grid-template-columns:.95fr 1.05fr;gap:22px;align-items:center;
+}
+.shadow-stage-card{
+  background:var(--blue-soft);border:3.5px solid var(--ink);border-radius:28px;
+  padding:22px;text-align:center;box-shadow:0 8px 0 rgba(27,42,74,.14);
+}
+.giant-silhouette{
+  width:210px;height:210px;margin:10px auto;border-radius:30px;background:#FFFFFF;
+  border:3px solid var(--ink);display:grid;place-items:center;padding:18px;
+  transition:transform .4s ease;
+}
+.giant-silhouette svg{width:100%;height:100%;transition:filter .5s ease}
+.giant-silhouette.dark svg{filter:brightness(0) opacity(.78)}
+.giant-silhouette.lit{transform:scale(1.07);background:var(--green-soft);border-color:var(--green)}
+.shadow-choices-grid{
+  display:grid;grid-template-columns:repeat(2,1fr);gap:14px;
+}
+.big-shape-opt{
+  background:#FFFFFF;border:3.5px solid var(--ink);border-radius:26px;padding:16px 12px;
+  box-shadow:0 6px 0 var(--ink);display:flex;flex-direction:column;align-items:center;gap:8px;
+  transition:.15s;
+}
+.big-shape-opt:hover{background:var(--sun-soft);transform:translateY(-3px)}
+.big-shape-opt:active{transform:translateY(3px);box-shadow:0 2px 0 var(--ink)}
+.big-shape-opt svg{width:84px;height:84px}
+.big-shape-opt strong{font-family:var(--font-display);font-size:21px;color:var(--ink)}
+
+/* ==================== AŞAMA 3: OYNANABİLİR 3D OSMANELİ KONAĞI İNŞAATI (YER–YÖN) ==================== */
+.konak3d-box{
+  position:relative;width:100%;height:390px;border-radius:28px;overflow:hidden;
+  border:3.5px solid var(--ink);
+  background:linear-gradient(180deg, #9ADAF9 0%, #DFF5FE 60%, #7BC772 60%, #4E9A47 100%);
+  box-shadow:0 8px 0 rgba(27,42,74,.14);
+}
+#three-konak{width:100%;height:100%;display:block;cursor:pointer;touch-action:none}
+.konak-hud-top{
+  position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;
+  align-items:center;gap:8px;flex-wrap:wrap;pointer-events:none;
+}
+.kh-badge{
+  background:#FFFFFF;color:var(--ink);border:2.5px solid var(--ink);border-radius:999px;
+  padding:6px 14px;font-family:var(--font-display);font-size:14px;font-weight:800;
+  box-shadow:0 3px 0 var(--ink);
+}
+.konak-task-bar{
+  position:absolute;left:12px;right:12px;bottom:12px;
+  background:#FFFFFF;border:3px solid var(--ink);border-radius:22px;padding:10px 16px;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  box-shadow:0 5px 0 var(--ink);
+}
+.konak-quick-bar{
+  display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:14px;
+}
+.kq-btn{
+  padding:10px 18px;border-radius:999px;background:#FFFFFF;border:3px solid var(--ink);
+  box-shadow:var(--sh-sm);font-family:var(--font-display);font-size:16px;font-weight:800;color:var(--ink);
+  transition:.14s;
+}
+.kq-btn:hover:not(:disabled){background:var(--sun);transform:translateY(-2px)}
+.kq-btn:disabled{opacity:.35;box-shadow:none;pointer-events:none}
+
+/* ==================== AŞAMA 4: KERVANSARAY KAPILARI (BÜYÜK KART AYIRMA) ==================== */
+.gates-arena{
+  display:flex;flex-direction:column;align-items:center;gap:18px;
+}
+.center-photo-card{
+  background:#FFFFFF;border:3.5px solid var(--ink);border-radius:28px;padding:14px 20px;
+  box-shadow:0 8px 0 var(--ink);display:flex;align-items:center;gap:16px;max-width:560px;width:100%;
+  animation:popUp .35s ease;
+}
+.cp-frame{
+  width:110px;height:90px;border-radius:16px;overflow:hidden;border:3px solid var(--sun);
+  flex-shrink:0;background:var(--ink);display:grid;place-items:center;
+}
+.cp-frame img{width:100%;height:100%;object-fit:cover;display:block}
+.two-arches{
+  display:grid;grid-template-columns:1fr 1fr;gap:20px;width:100%;
+}
+.giant-arch-btn{
+  padding:24px 16px;border-radius:80px 80px 24px 24px;border:3.5px solid var(--ink);
+  box-shadow:0 8px 0 var(--ink);color:#FFFFFF;text-align:center;
+  display:flex;flex-direction:column;align-items:center;gap:8px;transition:.15s;
+}
+.giant-arch-btn:hover{transform:translateY(-4px);filter:brightness(1.06)}
+.giant-arch-btn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--ink)}
+.arch-worship{background:linear-gradient(180deg, var(--plum), #521E61)}
+.arch-life{background:linear-gradient(180deg, var(--blue), #0E4D7A)}
+.arch-collected{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:4px}
+.mini-tag{
+  background:rgba(255,255,255,.22);border:1.5px solid #fff;border-radius:999px;
+  padding:3px 10px;font-size:13px;font-weight:800;
+}
+
+/* ==================== AŞAMA 5: BİRLİKTE YAŞAYAN SOKAK (DİNLE & BUL) ==================== */
+.street-prompt-bar{
+  background:var(--ink);color:#FFFFFF;border-radius:24px;padding:16px 20px;
+  border:3px solid var(--sun);margin-bottom:18px;
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+}
+.street-row{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:14px;
+  padding:22px 14px 18px;border-radius:28px;border:3.5px solid var(--ink);
+  background:linear-gradient(180deg, #B5E6FD 0 65%, #E7D2B1 65% 100%);
+}
+.street-building{
+  background:#FFFFFF;border:3.5px solid var(--ink);border-radius:26px;padding:14px 10px;
+  box-shadow:0 7px 0 var(--ink);text-align:center;
+  display:flex;flex-direction:column;align-items:center;gap:8px;transition:.18s;position:relative;
+}
+.street-building:hover:not(.solved){transform:translateY(-6px);background:var(--sun-soft)}
+.street-building.solved{background:var(--green-soft);border-color:var(--green)}
+.street-lamp{
+  font-size:24px;opacity:.3;transition:.35s;
+}
+.street-building.solved .street-lamp{opacity:1;transform:scale(1.3);filter:drop-shadow(0 0 10px var(--sun))}
+.sb-pic{
+  width:100%;height:112px;border-radius:16px;overflow:hidden;border:2.5px solid var(--ink);
+  background:var(--blue-soft);display:grid;place-items:center;
+}
+.sb-pic img{width:100%;height:100%;object-fit:cover;display:block}
+
+/* ==================== FİNAL: NEŞELİ TEBRİK & KELİME KARTLARI ==================== */
+.finale-book{
+  background:linear-gradient(155deg, #FFFFFF 0%, #FFF7DC 55%, #E0F7EE 100%);
+  border:4px solid var(--ink);border-radius:36px;box-shadow:0 12px 0 var(--ink);
+  padding:clamp(22px,4vw,40px);text-align:center;
+}
+.word-recap-row{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:12px;max-width:780px;margin:20px auto;
+}
+.recap-word-btn{
+  background:#FFFFFF;border:3px solid var(--ink);border-radius:22px;padding:12px 8px;
+  box-shadow:var(--sh-sm);display:flex;flex-direction:column;align-items:center;gap:4px;transition:.15s;
+}
+.recap-word-btn:hover{background:var(--sun-soft);transform:translateY(-4px)}
+.recap-word-btn strong{font-family:var(--font-display);font-size:18px;color:var(--coral)}
+
+/* Konfeti */
+#confetti-layer{position:fixed;inset:0;pointer-events:none;z-index:250;overflow:hidden}
+.cf-p{position:absolute;top:-18px;width:13px;height:16px;border-radius:4px;animation:cfFall var(--d) linear forwards}
+@keyframes cfFall{to{transform:translate(var(--x),108vh) rotate(var(--r));opacity:.85}}
+
+@media(max-width:900px){
+  .fixed-logo{height:38px}
+  .step-bubbles-wrap{padding:64px 12px 6px}
+  .route-nodes-grid,.shadow-arena,.two-arches{grid-template-columns:1fr}
+  .street-row,.cover-icons-row,.word-recap-row{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:560px){
+  .tool-bubble span.t-txt{display:none}
+  .st-bubble span.b-txt{display:none}
+  .konak3d-box{height:335px}
+  .shadow-choices-grid{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+
+<!-- Çizimli SVG Mimari Semboller (Büyük ve Çocuk Dostu!) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+  <symbol id="s-kubbe" viewBox="0 0 120 120">
+    <rect x="20" y="66" width="80" height="36" rx="6" fill="#F5B727" stroke="#1B2A4A" stroke-width="4"/>
+    <path d="M24 68 Q60 12 96 68 Z" fill="#1672B2" stroke="#1B2A4A" stroke-width="4"/>
+    <circle cx="60" cy="22" r="7" fill="#F5B727" stroke="#1B2A4A" stroke-width="3"/>
+    <path d="M48 102 V82 A12 12 0 0 1 72 82 V102 Z" fill="#1B2A4A"/>
+  </symbol>
+  <symbol id="s-kervansaray" viewBox="0 0 120 120">
+    <rect x="12" y="38" width="96" height="64" rx="8" fill="#E8B87D" stroke="#1B2A4A" stroke-width="4"/>
+    <path d="M12 38 V26 H28 V38 H44 V26 H60 V38 H76 V26 H92 V38 H108" fill="#B57238" stroke="#1B2A4A" stroke-width="3.5"/>
+    <path d="M38 102 V62 A22 22 0 0 1 82 62 V102 Z" fill="#76308A" stroke="#1B2A4A" stroke-width="4"/>
+    <path d="M48 102 V72 A12 12 0 0 1 72 72 V102 Z" fill="#F5B727"/>
+  </symbol>
+  <symbol id="s-kemer" viewBox="0 0 120 120">
+    <rect x="18" y="26" width="84" height="76" rx="10" fill="#D94136" stroke="#1B2A4A" stroke-width="4"/>
+    <path d="M34 102 V62 A26 26 0 0 1 86 62 V102 Z" fill="#FFFBF0" stroke="#1B2A4A" stroke-width="4"/>
+    <circle cx="60" cy="44" r="9" fill="#F5B727" stroke="#1B2A4A" stroke-width="3"/>
+  </symbol>
+  <symbol id="s-cumba" viewBox="0 0 120 120">
+    <rect x="26" y="64" width="68" height="38" rx="4" fill="#E8D8C3" stroke="#1B2A4A" stroke-width="4"/>
+    <rect x="14" y="34" width="92" height="34" rx="6" fill="#198255" stroke="#1B2A4A" stroke-width="4"/>
+    <polygon points="8,36 60,12 112,36" fill="#D94136" stroke="#1B2A4A" stroke-width="4"/>
+    <rect x="26" y="42" width="18" height="18" rx="3" fill="#FFF5D6" stroke="#1B2A4A" stroke-width="3"/>
+    <rect x="51" y="42" width="18" height="18" rx="3" fill="#FFF5D6" stroke="#1B2A4A" stroke-width="3"/>
+    <rect x="76" y="42" width="18" height="18" rx="3" fill="#FFF5D6" stroke="#1B2A4A" stroke-width="3"/>
+  </symbol>
+</defs>
+</svg>
+
+<div class="cloud-bg" aria-hidden="true">
+  <div class="puff-cloud" style="top:10%;width:150px;height:46px"></div>
+  <div class="puff-cloud" style="top:24%;width:110px;height:34px;animation-delay:-16s"></div>
+</div>
+<div id="confetti-layer" aria-hidden="true"></div>
+
+<!-- Sabit Sol Üst Logo -->
+<div class="fixed-logo-wrap">
+  <img src="orjinal.svg" alt="Ülkem Yanımda Logo" class="fixed-logo" onerror="this.style.display='none'">
+</div>
+
+<!-- Sağ Üst Büyük Çocuk Dostu Kontrol Barı (Tam Ekran + Ses + Giriş) -->
+<div class="kid-tools" role="toolbar" aria-label="Kontroller">
+  <button class="tool-bubble" id="fullBtn" title="Tam Ekran" aria-label="Tam Ekran">⛶ <span class="t-txt">Tam Ekran</span></button>
+  <button class="tool-bubble" id="muteBtn" title="Ses" aria-label="Ses Aç Kapat">🔊 <span class="t-txt">Ses</span></button>
+  <button class="tool-bubble" id="homeBtn" title="Başlangıç" aria-label="Giriş">🏠 <span class="t-txt">Giriş</span></button>
+</div>
+
+<!-- BÜYÜK İKONLU ADIM BALONCUKLARI -->
+<div class="step-bubbles-wrap">
+  <nav class="bubble-track" aria-label="Gezinti Aşamaları">
+    <span class="st-bubble" data-s="1"><span class="b-em">🚌</span><span class="b-txt">1. Gezinti</span></span>
+    <span class="st-bubble" data-s="2"><span class="b-em">🔎</span><span class="b-txt">2. Gölge Bul</span></span>
+    <span class="st-bubble" data-s="3"><span class="b-em">🏠</span><span class="b-txt">3. 3D Konak</span></span>
+    <span class="st-bubble" data-s="4"><span class="b-em">🚪</span><span class="b-txt">4. İki Kapı</span></span>
+    <span class="st-bubble" data-s="5"><span class="b-em">💡</span><span class="b-txt">5. Sokak Turu</span></span>
+  </nav>
+</div>
+
+<main class="atlas-shell">
+
+  <!-- ==================== GİRİŞ EKRANI ==================== -->
+  <section class="view active" id="v-intro">
+    <div class="storybook-cover">
+      <div style="display:inline-flex;align-items:center;gap:12px;margin-bottom:10px">
+        <button class="say-big" data-audio="giris_merhaba" data-text="Bilecik Mimari Gezintisine hoş geldin! Bugün birlikte dört güzel tarihî yeri gezeceğiz: Köprülü Mehmet Paşa Camii, Vezirhan Kervansarayı, Aya Yorgi Kilisesi ve cumbalı Osmaneli Konakları! Hazırsan otobüse binelim!" aria-label="Girişi dinle">🔊</button>
+        <span style="font-family:var(--font-display);font-size:16px;font-weight:800;color:var(--blue);background:var(--blue-soft);padding:6px 16px;border-radius:999px;border:2px solid var(--ink)">BİLECİK · TARİHİ MİMARİ GEZİNTİSİ</span>
+      </div>
+
+      <h1 class="sticker-title" style="font-size:clamp(32px,5vw,56px);margin:8px 0 10px">
+        <span class="pop-coral">Camiler,</span> <span class="pop-blue">Kervansaray,</span> Kilise ve Konaklar
+      </h1>
+      <p style="font-size:19px;font-weight:800;color:var(--ink-soft);max-width:660px;margin:0 auto">
+        Dokun, dinle, fotoğrafları gör ve yeni kelimeler öğren!
+      </p>
+
+      <div class="cover-icons-row">
+        <div class="cover-stop-badge" style="background:var(--blue-soft)"><span class="cs-em">🕌</span><strong>Cami</strong></div>
+        <div class="cover-stop-badge" style="background:var(--sun-soft)"><span class="cs-em">🐪</span><strong>Kervansaray</strong></div>
+        <div class="cover-stop-badge" style="background:var(--plum-soft)"><span class="cs-em">⛪</span><strong>Kilise</strong></div>
+        <div class="cover-stop-badge" style="background:var(--green-soft)"><span class="cs-em">🏘️</span><strong>Konaklar</strong></div>
+      </div>
+
+      <button class="big-btn btn-coral" id="startBtn">🚌 Gezintiye Başla ▶</button>
+    </div>
+
+    <!-- Öğrenci Onurlandırma Bannerı: Asya Nabieva -->
+    <a class="asya-ribbon" href="https://drive.google.com/file/d/1Uw9u-AaN_GZadeP9yzn_Vro4BwgAT_fd/view?usp=drive_link" target="_blank" rel="noopener noreferrer">
+      <span class="ar-pill">⭐ ÖĞRENCİ ÇALIŞMASI</span>
+      <span>Asya Nabieva'nın çalışmasının tamamına ulaşmak için tıklayınız.</span>
+      <span aria-hidden="true">↗</span>
+    </a>
+  </section>
+
+  <!-- ==================== AŞAMA 1: BÜYÜK GEZİNTİ ROTASI & DOĞAL BOYUTLU ÇERÇEVELİ TANITIM ==================== -->
+  <section class="view" id="v-1">
+    <div class="book-card">
+      <div class="mini-guide">
+        <button class="say-big" data-audio="a1_yonerge" data-text="Gezinti rotamız açıldı! Dört büyük durağa tek tek dokun. Fotoğrafları gör, kısa bilgiyi dinle ve yeni kelimeyi öğren!" aria-label="Yönergeyi dinle">🔊</button>
+        <p>4 büyük durağa dokun! Fotoğrafını gör, dinle ve yeni kelimeyi öğren!</p>
+      </div>
+
+      <div class="route-board">
+        <!-- Kıvrımlı Taş Gezinti Yolu SVG -->
+        <svg class="route-svg-bg" viewBox="0 0 900 420" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M120 120 C 320 60, 560 80, 740 125 C 830 155, 810 270, 700 310 C 520 365, 310 280, 140 315" fill="none" stroke="#FFFBF0" stroke-width="34" stroke-linecap="round"/>
+          <path d="M120 120 C 320 60, 560 80, 740 125 C 830 155, 810 270, 700 310 C 520 365, 310 280, 140 315" fill="none" stroke="#B57238" stroke-width="5" stroke-dasharray="14 14" stroke-linecap="round"/>
+        </svg>
+
+        <div style="position:relative;z-index:5;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+          <span class="tour-bus-rider" id="busStatusPill">🚌 Gezilen Durak: 0 / 4</span>
+          <span class="tour-bus-rider" style="background:var(--sun-soft)">👆 Bir durağa dokun!</span>
+        </div>
+
+        <div class="route-nodes-grid" id="routeNodesGrid"></div>
+      </div>
+
+      <div class="fb-bubble" id="fb1"></div>
+    </div>
+  </section>
+
+  <!-- ==================== AŞAMA 2: GÖLGE & SİLUET DEDEKTİFİ (YENİ KELİMELER) ==================== -->
+  <section class="view" id="v-2">
+    <div class="book-card">
+      <div class="mini-guide">
+        <button class="say-big" data-audio="a2_yonerge" data-text="Şimdi gölge oyunu! Soldaki siyah gölge hangi mimari şekle ait? Dinle ve sağdaki büyük kartlardan doğru şekle dokun!" aria-label="Yönergeyi dinle">🔊</button>
+        <p>Gölge hangi kelimeye ait? Dinle ve büyük şekli seç!</p>
+      </div>
+
+      <div class="shadow-arena">
+        <div class="shadow-stage-card">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span class="fd" id="shadowCount" style="font-size:17px;color:var(--blue)">GÖLGE 1 / 4</span>
+            <button class="say-big sm" id="shadowClueTts" aria-label="İpucunu dinle">🔊</button>
+          </div>
+          <div class="giant-silhouette dark" id="giantSilhouette"></div>
+          <p id="shadowClueText" style="font-family:var(--font-display);font-size:20px;color:var(--ink);margin-top:8px"></p>
+        </div>
+
+        <div class="shadow-choices-grid" id="shadowChoicesGrid"></div>
+      </div>
+
+      <div class="fb-bubble" id="fb2"></div>
+    </div>
+  </section>
+
+  <!-- ==================== AŞAMA 3: OYNANABİLİR 3D OSMANELİ KONAĞI İNŞAATI (ALT / ÜST / ÖN / TEPE) ==================== -->
+  <section class="view" id="v-3">
+    <div class="book-card">
+      <div class="mini-guide">
+        <button class="say-big" data-audio="a3_yonerge" data-text="Şimdi üç boyutlu Osmaneli Konağı yapıyoruz! Yönergeyi dinle ve doğru parçaya üç boyutlu ekranda doğrudan dokun: en alta taş duvar, üstüne cumba, önüne pencereler ve en tepeye çatı!" aria-label="Yönergeyi dinle">🔊</button>
+        <p>3D Osmaneli Konağını kur! Dinle ve doğru parçaya dokun!</p>
+      </div>
+
+      <div class="konak3d-box">
+        <canvas id="three-konak" aria-label="Oynanabilir 3 boyutlu Osmaneli Konağı inşaatı"></canvas>
+        <div class="konak-hud-top">
+          <span class="kh-badge" id="konakStepBadge">🏠 Parça: 0 / 4</span>
+          <span class="kh-badge" style="background:var(--sun-soft)">👆 Yüzen 3D Parçaya Dokun!</span>
+        </div>
+        <div class="konak-task-bar">
+          <p id="konakOrderText" style="font-family:var(--font-display);font-size:clamp(16px,2.2vw,21px);font-weight:800;color:var(--ink)"></p>
+          <button class="say-big sm" id="konakOrderTts" aria-label="Görev sesini dinle">🔊</button>
+        </div>
+      </div>
+
+      <div class="konak-quick-bar" id="konakQuickBar"></div>
+      <div class="fb-bubble" id="fb3"></div>
+    </div>
+  </section>
+
+  <!-- ==================== AŞAMA 4: KERVANSARAY KAPILARI (BÜYÜK FOTOĞRAF AYIRMA) ==================== -->
+  <section class="view" id="v-4">
+    <div class="book-card">
+      <div class="mini-guide">
+        <button class="say-big" data-audio="a4_yonerge" data-text="Önümüzde iki büyük taş kapı var! Ortadaki fotoğrafı ve kelimeyi dinle: ibadet edilen bir yerse mor kapıya, yolcuların ve ailelerin kaldığı bir yerse mavi kapıya dokun!" aria-label="Yönergeyi dinle">🔊</button>
+        <p>Bu yer ne için kullanılır? Doğru büyük kapıya dokun!</p>
+      </div>
+
+      <div class="gates-arena">
+        <div class="center-photo-card" id="centerPhotoCard"></div>
+
+        <div class="two-arches">
+          <button class="giant-arch-btn arch-worship" id="archWorshipBtn">
+            <span style="font-size:48px">🕌 ⛪</span>
+            <strong class="fd" style="font-size:24px">İBADET YERİ</strong>
+            <span style="font-size:15px;font-weight:700;opacity:.92">Dua ve huzur mekânı</span>
+            <div class="arch-collected" id="worshipList"></div>
+          </button>
+
+          <button class="giant-arch-btn arch-life" id="archLifeBtn">
+            <span style="font-size:48px">🐪 🏘️</span>
+            <strong class="fd" style="font-size:24px">YAŞAM & KONAKLAMA</strong>
+            <span style="font-size:15px;font-weight:700;opacity:.92">Ev ve yolcu dinlenme yeri</span>
+            <div class="arch-collected" id="lifeList"></div>
+          </button>
+        </div>
+      </div>
+
+      <div class="fb-bubble" id="fb4"></div>
+    </div>
+  </section>
+
+  <!-- ==================== AŞAMA 5: BİRLİKTE YAŞAYAN SOKAK (DİNLE & FENER YAK) ==================== -->
+  <section class="view" id="v-5">
+    <div class="book-card">
+      <div class="mini-guide">
+        <button class="say-big" data-audio="a5_yonerge" data-text="Son oyun! Bilecik'te tüm bu güzel yapılar yan yana yaşar. Koyu kutudaki kısa soruyu dinle ve doğru yapıya dokunup sokak fenerini yak!" aria-label="Yönergeyi dinle">🔊</button>
+        <p>Soruyu dinle! Doğru yapıya dokun ve fenerini yak!</p>
+      </div>
+
+      <div class="street-prompt-bar">
+        <div>
+          <span id="streetRoundTag" style="font-size:13px;font-weight:800;color:var(--sun);display:block">FENER 1 / 4</span>
+          <strong id="streetQuestion" class="fd" style="font-size:clamp(19px,2.4vw,25px)"></strong>
+        </div>
+        <button class="say-big" id="streetQTts" aria-label="Soruyu dinle">🔊</button>
+      </div>
+
+      <div class="street-row" id="streetRow"></div>
+      <div class="fb-bubble" id="fb5"></div>
+    </div>
+  </section>
+
+  <!-- ==================== FİNAL: NEŞELİ TEBRİK & KELİME KARTLARI ==================== -->
+  <section class="view" id="v-final">
+    <div class="finale-book">
+      <div style="font-size:66px;line-height:1;margin-bottom:8px">🎉 🏛️ 🎉</div>
+      <h2 class="sticker-title" style="font-size:clamp(32px,4.8vw,52px);margin-bottom:10px">
+        Harika Gezgin! <span class="pop-coral">Tebrikler!</span>
+      </h2>
+      <div style="display:inline-flex;align-items:center;gap:12px;max-width:660px;margin-bottom:14px">
+        <button class="say-big" data-audio="final_tebrik" data-text="Aferin sana! Bilecik'in dört güzel tarihî yapısını gezdin, üç boyutlu Osmaneli Konağı yaptın ve kubbe, kervansaray, kemer, cumba kelimelerini öğrendin! Şimdi aşağıdaki kelimelere dokunup tekrar dinleyebilir veya Bilecik haritasına dönebilirsin!" aria-label="Tebriği dinle">🔊</button>
+        <p style="font-size:18px;font-weight:800;color:var(--ink-soft);text-align:left">
+          4 tarihî durağı gezdin ve 4 yeni kelime öğrendin! Dinlemek için kelimelere dokun:
+        </p>
+      </div>
+
+      <div class="word-recap-row" id="wordRecapRow"></div>
+
+      <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:24px">
+        <a class="big-btn btn-coral" href="https://memleketim.github.io/11/index.html">🗺️ Bilecik Haritasına Dön</a>
+        <button class="big-btn btn-sun" id="replayBtn">🔄 Yeniden Gez</button>
+      </div>
+    </div>
+
+    <a class="asya-ribbon" href="https://drive.google.com/file/d/1Uw9u-AaN_GZadeP9yzn_Vro4BwgAT_fd/view?usp=drive_link" target="_blank" rel="noopener noreferrer">
+      <span class="ar-pill">⭐ ÖĞRENCİ ÇALIŞMASI</span>
+      <span>Asya Nabieva'nın çalışmasının tamamına ulaşmak için tıklayınız.</span>
+      <span aria-hidden="true">↗</span>
+    </a>
+  </section>
+
+</main>
+
+<!-- DOĞAL RESİM BOYUTUNDA AÇILAN ÇERÇEVELİ TANITIM PENCERESİ -->
+<div class="frame-modal-bg" id="stopModalBg" role="dialog" aria-modal="true" aria-labelledby="modalStopTitle">
+  <div class="frame-modal-card">
+    <h2 class="fd" id="modalStopTitle" style="font-size:clamp(22px,3vw,30px);color:var(--ink);margin-bottom:4px"></h2>
+
+    <!-- Çerçeve, yüklenen resmin gerçek boyutuna/oranına göre otomatik sarar! -->
+    <div class="natural-photo-frame" id="naturalPhotoFrame"></div>
+
+    <div class="modal-short-desc">
+      <button class="say-big sm" id="modalDescTts" aria-label="Tanıtımı dinle">🔊</button>
+      <p id="modalDescText"></p>
+    </div>
+
+    <div>
+      <button class="new-word-pill" id="modalNewWordBtn">
+        <span id="modalWordEmoji">✨</span>
+        <span id="modalWordLabel">Yeni Kelime</span>
+        <span>🔊</span>
+      </button>
+    </div>
+
+    <div>
+      <button class="big-btn btn-green btn-md" id="closeStopModalBtn">✅ Haritaya Dön</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i = a.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+/* =========================================================
+   1. HİBRİT SES MOTORU (MP3 ÖNCELİKLİ -> AI TTS YEDEK + NEŞELİ SFX)
+   ========================================================= */
+let muted = false, curAudio = null, activeSay = null, trVoice = null, ac = null;
+
+function initVoices(){
+  try{
+    const list = window.speechSynthesis ? speechSynthesis.getVoices() : [];
+    trVoice = list.find(v => /^tr/i.test(v.lang)) || null;
+  }catch(e){}
+}
+if('speechSynthesis' in window){ initVoices(); speechSynthesis.onvoiceschanged = initVoices; }
+
+function getAC(){
+  try{
+    if(!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+    if(ac.state === 'suspended') ac.resume();
+  }catch(e){}
+  return ac;
+}
+function playTone(f, d, dur, type='sine', vol=0.14, slide=null){
+  if(muted) return;
+  const ctx = getAC(); if(!ctx) return;
+  try{
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, ctx.currentTime + d);
+    if(slide) o.frequency.exponentialRampToValueAtTime(slide, ctx.currentTime + d + dur);
+    o.connect(g); g.connect(ctx.destination);
+    const t = ctx.currentTime + d;
+    g.gain.setValueAtTime(0.001, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.start(t); o.stop(t + dur + 0.04);
+  }catch(e){}
+}
+const sfx = {
+  pop(){ playTone(540, 0, .09, 'sine', .14, 880); },
+  bus(){ playTone(440, 0, .12, 'triangle', .12); playTone(554, .11, .14, 'triangle', .12); },
+  woodSnap(){ playTone(320, 0, .09, 'triangle', .15, 190); playTone(740, .05, .14, 'sine', .11); },
+  lamp(){ playTone(880, 0, .14, 'sine', .12); playTone(1318, .07, .22, 'triangle', .11); },
+  ok(){ [523,659,784,1046].forEach((f,i)=>playTone(f, i*.075, .26, 'triangle', .14)); },
+  err(){ playTone(280, 0, .14, 'triangle', .11); playTone(210, .1, .2, 'triangle', .1); },
+  fanfare(){ [523,659,784,1046,1318,1568].forEach((f,i)=>playTone(f, i*.08, .42, 'triangle', .14)); }
+};
+
+function stopVoice(){
+  if(curAudio){ try{ curAudio.pause(); curAudio.currentTime = 0; }catch(e){} curAudio = null; }
+  try{ if('speechSynthesis' in window) speechSynthesis.cancel(); }catch(e){}
+  if(activeSay){ activeSay.classList.remove('speaking'); activeSay = null; }
+}
+function speakAI(txt, btn){
+  if(muted || !txt) return;
+  try{
+    if('speechSynthesis' in window){
+      const u = new SpeechSynthesisUtterance(txt);
+      u.lang = 'tr-TR'; if(trVoice) u.voice = trVoice;
+      u.rate = 0.85; u.pitch = 1.08;
+      u.onend = u.onerror = () => { if(btn) btn.classList.remove('speaking'); };
+      if(btn){ btn.classList.add('speaking'); activeSay = btn; }
+      speechSynthesis.speak(u);
+    }
+  }catch(e){ if(btn) btn.classList.remove('speaking'); }
+}
+function playVoice(key, txt, btn=null){
+  stopVoice();
+  if(muted) return;
+  getAC();
+  if(!key){ speakAI(txt, btn); return; }
+  try{
+    const a = new Audio(`sesler/5/${key}.mp3`);
+    curAudio = a;
+    if(btn){ btn.classList.add('speaking'); activeSay = btn; }
+    let fbDone = false;
+    const fb = () => { if(fbDone) return; fbDone = true; curAudio = null; speakAI(txt, btn); };
+    a.onerror = fb;
+    a.onended = () => { if(btn) btn.classList.remove('speaking'); curAudio = null; };
+    const p = a.play();
+    if(p && p.catch) p.catch(fb);
+  }catch(e){ speakAI(txt, btn); }
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('.say-big');
+  if(!b) return;
+  e.stopPropagation();
+  playVoice(b.dataset.audio || '', b.dataset.text || '', b);
+});
+
+/* Tam Ekran + Ses */
+const muteBtn = document.getElementById('muteBtn');
+muteBtn.addEventListener('click', () => {
+  muted = !muted;
+  if(muted) stopVoice();
+  muteBtn.classList.toggle('muted', muted);
+  muteBtn.innerHTML = muted ? '🔇 <span class="t-txt">Kapalı</span>' : '🔊 <span class="t-txt">Ses</span>';
+});
+
+const fullBtn = document.getElementById('fullBtn');
+const canFS = !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
+if(!canFS) fullBtn.style.display = 'none';
+fullBtn.addEventListener('click', () => {
+  sfx.pop();
+  try{
+    const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+    if(!fsEl){
+      const req = document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen;
+      if(req) req.call(document.documentElement).catch?.(()=>{});
+    } else {
+      const exit = document.exitFullscreen || document.webkitExitFullscreen;
+      if(exit) exit.call(document).catch?.(()=>{});
+    }
+  }catch(e){}
+});
+document.addEventListener('fullscreenchange', () => {
+  const isFS = !!document.fullscreenElement;
+  fullBtn.innerHTML = isFS ? '🗗 <span class="t-txt">Çık</span>' : '⛶ <span class="t-txt">Tam Ekran</span>';
+});
+
+/* =========================================================
+   2. EKRAN GEZİNME, ADIM BALONCUKLARI & KONFETİ
+   ========================================================= */
+const doneSt = {1:false, 2:false, 3:false, 4:false, 5:false};
+let curStage = 0;
+
+function goView(id){
+  stopVoice();
+  closeStopModal();
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({ top:0, behavior:'smooth' });
+
+  const m = id.match(/v-(\d)/);
+  curStage = m ? +m[1] : 0;
+  document.querySelectorAll('.st-bubble').forEach(b => {
+    const n = +b.dataset.s;
+    b.classList.toggle('active', n === curStage);
+    b.classList.toggle('done', !!doneSt[n]);
+  });
+
+  if(id === 'v-1') initStage1();
+  if(id === 'v-2') initStage2();
+  if(id === 'v-3'){ initStage3(); setTimeout(initThreeKonak, 80); }
+  if(id === 'v-4') initStage4();
+  if(id === 'v-5') initStage5();
+  if(id === 'v-final') initFinal();
+}
+
+function setFB(id, type, html, audioKey='', txt=''){
+  const el = document.getElementById(id);
+  el.className = `fb-bubble show ${type}`;
+  el.innerHTML = `<span>${html}</span>`;
+  if(txt) playVoice(audioKey, txt);
+}
+
+function confetti(n=65){
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const layer = document.getElementById('confetti-layer');
+  const cols = ['#D94136','#F5B727','#1672B2','#198255','#76308A'];
+  for(let i=0;i<n;i++){
+    const d = document.createElement('div');
+    d.className = 'cf-p';
+    d.style.left = Math.random()*100 + 'vw';
+    d.style.background = cols[i % cols.length];
+    d.style.setProperty('--d', (1.7 + Math.random()*1.5) + 's');
+    d.style.setProperty('--x', (Math.random()*220 - 110) + 'px');
+    d.style.setProperty('--r', (Math.random()*720 - 360) + 'deg');
+    d.style.animationDelay = (Math.random()*0.35) + 's';
+    layer.appendChild(d);
+    setTimeout(() => d.remove(), 3600);
+  }
+}
+
+document.getElementById('startBtn').addEventListener('click', () => { sfx.bus(); goView('v-1'); });
+document.getElementById('homeBtn').addEventListener('click', () => { sfx.pop(); goView('v-intro'); });
+
+/* =========================================================
+   3. AŞAMA 1 — BÜYÜK GEZİNTİ ROTASI & DOĞAL BOYUTLU ÇERÇEVE
+   ========================================================= */
+const LANDMARKS = [
+  {
+    id:'cami', num:1, title:'Köprülü Mehmet Paşa Camii', icon:'🕌', bg:'#E0F2FE',
+    img:'gorseller/5/koprulu-camii.jpg',
+    shortDesc:'Burası Vezirhan’daki büyük taş cami. Üstünde yuvarlak bir kubbesi var.',
+    word:'KUBBE', wordDef:'Kubbe: Yuvarlak, yarım top şeklindeki çatı.', wordSym:'s-kubbe',
+    audioDesc:'durak1_tanitim', audioWord:'kelime_kubbe'
+  },
+  {
+    id:'kervansaray', num:2, title:'Vezirhan Kervansarayı', icon:'🐪', bg:'#FFF5D6',
+    img:'gorseller/5/vezirhan-kervansarayi.jpg',
+    shortDesc:'Eskiden uzun yoldan gelen yolcular burada dinlenirdi. Kocaman bir taş avlusu var.',
+    word:'KERVANSARAY', wordDef:'Kervansaray: Yolcuların dinlendiği büyük tarihî han.', wordSym:'s-kervansaray',
+    audioDesc:'durak2_tanitim', audioWord:'kelime_kervansaray'
+  },
+  {
+    id:'kilise', num:3, title:'Aya Yorgi Kilisesi', icon:'⛪', bg:'#F3E5F8',
+    img:'gorseller/5/aya-yorgi-kilisesi.jpg',
+    shortDesc:'Osmaneli’deki bu eski taş yapı, farklı kültürlerin burada yan yana yaşadığını gösterir.',
+    word:'KEMER', wordDef:'Kemer: Kapı ve pencere üstündeki yay biçimli taş.', wordSym:'s-kemer',
+    audioDesc:'durak3_tanitim', audioWord:'kelime_kemer'
+  },
+  {
+    id:'konak', num:4, title:'Osmaneli Konakları', icon:'🏘️', bg:'#D9F7EA',
+    img:'gorseller/5/osmaneli-konaklari.jpg',
+    shortDesc:'Ahşap ve renkli eski evler! Üst katları sokağa doğru çıkıntılıdır.',
+    word:'CUMBA', wordDef:'Cumba: Eski evlerde sokağa bakan çıkıntılı üst pencere.', wordSym:'s-cumba',
+    audioDesc:'durak4_tanitim', audioWord:'kelime_cumba'
+  }
+];
+let visitedStops = new Set();
+
+function initStage1(){
+  renderRouteNodes();
+}
+
+function renderRouteNodes(){
+  document.getElementById('busStatusPill').textContent = `🚌 Gezilen Durak: ${visitedStops.size} / ${LANDMARKS.length}`;
+  const grid = document.getElementById('routeNodesGrid');
+  grid.innerHTML = LANDMARKS.map(st => `
+    <button class="route-stop-btn ${visitedStops.has(st.id)?'visited':''}" data-stid="${st.id}">
+      <span class="rs-num">${visitedStops.has(st.id)?'✓':st.num}</span>
+      <div class="rs-icon" style="background:${st.bg}">${st.icon}</div>
+      <div>
+        <strong>${st.title}</strong>
+        <small>✨ Yeni kelime: ${st.word}</small>
+      </div>
+    </button>
+  `).join('');
+
+  grid.querySelectorAll('.route-stop-btn').forEach(btn => btn.addEventListener('click', () => {
+    const st = LANDMARKS.find(x => x.id === btn.dataset.stid);
+    sfx.bus();
+    openStopModal(st);
+  }));
+}
+
+function openStopModal(st){
+  visitedStops.add(st.id);
+  renderRouteNodes();
+
+  document.getElementById('modalStopTitle').textContent = `${st.icon} ${st.title}`;
+  // Yüklenen resmin DOĞAL BOYUTUNDA açılan süslü çerçeve!
+  const frame = document.getElementById('naturalPhotoFrame');
+  frame.innerHTML = `
+    <img src="${st.img}" alt="${st.title}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+    <div class="natural-fallback-art" style="display:none;background:linear-gradient(145deg,#1672B2,#1B2A4A)">
+      <svg style="width:96px;height:96px"><use href="#${st.wordSym}"/></svg>
+      <strong class="fd" style="font-size:20px">${st.title}</strong>
+    </div>
+  `;
+
+  document.getElementById('modalDescText').textContent = st.shortDesc;
+  const dTts = document.getElementById('modalDescTts');
+  dTts.dataset.audio = st.audioDesc;
+  dTts.dataset.text = `${st.title}. ${st.shortDesc}`;
+
+  const wBtn = document.getElementById('modalNewWordBtn');
+  document.getElementById('modalWordEmoji').textContent = st.icon;
+  document.getElementById('modalWordLabel').textContent = `${st.word}: ${st.wordDef.replace(st.word+': ','')}`;
+  wBtn.onclick = () => {
+    sfx.pop();
+    playVoice(st.audioWord, st.wordDef);
+  };
+
+  document.getElementById('stopModalBg').classList.add('open');
+  playVoice(st.audioDesc, `${st.title}. ${st.shortDesc}`);
+}
+
+function closeStopModal(){
+  const bg = document.getElementById('stopModalBg');
+  if(!bg.classList.contains('open')) return;
+  bg.classList.remove('open');
+  stopVoice();
+  if(visitedStops.size === LANDMARKS.length && !doneSt[1]){
+    doneSt[1] = true;
+    document.querySelector('.st-bubble[data-s="1"]').classList.add('done');
+    confetti(60);
+    sfx.ok();
+    setFB('fb1', 'ok',
+      '🎉 4 durağı da gezdin ve yeni kelimeleri tanıdın! <button class="big-btn btn-coral btn-md" id="toS2">2. Oyuna Geç ▶</button>',
+      'a1_tamam', 'Harika! Dört durağı da gezdin. Şimdi gölge bulma oyununa geçelim!');
+    document.getElementById('toS2').addEventListener('click', () => { sfx.pop(); goView('v-2'); });
+  }
+}
+document.getElementById('closeStopModalBtn').addEventListener('click', () => { sfx.pop(); closeStopModal(); });
+document.getElementById('stopModalBg').addEventListener('click', e => { if(e.target.id === 'stopModalBg') closeStopModal(); });
+
+/* =========================================================
+   4. AŞAMA 2 — GÖLGE & SİLUET DEDEKTİFİ (BÜYÜK ŞEKİLLER)
+   ========================================================= */
+const SHADOWS = [
+  { id:'kubbe', word:'KUBBE', sym:'s-kubbe', clue:'Caminin üstündeki yuvarlak çatı hangisi?', audio:'a2_s1' },
+  { id:'cumba', word:'CUMBA', sym:'s-cumba', clue:'Eski konaklarda sokağa bakan çıkıntılı pencere hangisi?', audio:'a2_s2' },
+  { id:'kervansaray', word:'KERVANSARAY', sym:'s-kervansaray', clue:'Yolcuların dinlendiği büyük kapılı han hangisi?', audio:'a2_s3' },
+  { id:'kemer', word:'KEMER', sym:'s-kemer', clue:'Kapı ve pencere üstündeki yay biçimli taş hangisi?', audio:'a2_s4' }
+];
+let shadOrder = [], shadIdx = 0, shadBusy = false;
+
+function initStage2(){
+  if(!shadOrder.length) shadOrder = shuffle(SHADOWS);
+  loadShadow();
+}
+
+function loadShadow(){
+  shadBusy = false;
+  if(shadIdx >= shadOrder.length) return;
+  const s = shadOrder[shadIdx];
+  document.getElementById('shadowCount').textContent = `GÖLGE ${shadIdx+1} / ${shadOrder.length}`;
+  const box = document.getElementById('giantSilhouette');
+  box.className = 'giant-silhouette dark';
+  box.innerHTML = `<svg viewBox="0 0 120 120"><use href="#${s.sym}"/></svg>`;
+  document.getElementById('shadowClueText').textContent = s.clue;
+  const tb = document.getElementById('shadowClueTts');
+  tb.dataset.audio = s.audio; tb.dataset.text = s.clue;
+
+  const mixed = shuffle(SHADOWS);
+  const grid = document.getElementById('shadowChoicesGrid');
+  grid.innerHTML = mixed.map(item => `
+    <button class="big-shape-opt" data-id="${item.id}">
+      <svg viewBox="0 0 120 120"><use href="#${item.sym}"/></svg>
+      <strong>${item.word}</strong>
+    </button>
+  `).join('');
+
+  grid.querySelectorAll('.big-shape-opt').forEach(btn => btn.addEventListener('click', () => {
+    if(shadBusy) return;
+    if(btn.dataset.id === s.id){
+      shadBusy = true;
+      sfx.ok();
+      box.className = 'giant-silhouette lit';
+      shadIdx++;
+      if(shadIdx >= shadOrder.length){
+        doneSt[2] = true;
+        document.querySelector('.st-bubble[data-s="2"]').classList.add('done');
+        confetti(65);
+        setFB('fb2', 'ok',
+          '🌟 Süpersin! 4 mimari gölgeyi de bildin! <button class="big-btn btn-coral btn-md" id="toS3">3D Konak Yap ▶</button>',
+          'a2_tamam', 'Süpersin! Kubbe, cumba, kervansaray ve kemer gölgelerinin hepsini bildin! Şimdi üç boyutlu Osmaneli Konağı yapalım!');
+        document.getElementById('toS3').addEventListener('click', () => { sfx.woodSnap(); goView('v-3'); });
+      } else {
+        setFB('fb2', 'ok', `🎉 Doğru! Bu ${s.word}!`, '', `Aferin! Bu ${s.word}!`);
+        setTimeout(() => loadShadow(), 1550);
+      }
+    } else {
+      sfx.err();
+      setFB('fb2', 'err', '🔎 Tekrar bak! Siyah gölgenin kenarlarına dikkat et!', 'tekrar_dene', 'Tekrar dene! Gölgenin şekline iyi bak.');
+    }
+  }));
+  document.getElementById('fb2').className = 'fb-bubble';
+}
+
+/* =========================================================
+   5. AŞAMA 3 — OYNANABİLİR 3D OSMANELİ KONAĞI İNŞAATI (THREE.JS RAYCASTER!)
+   ========================================================= */
+const KONAK_STEPS = [
+  { id:'base', label:'Taş Alt Kat', order:'1) En ALTA sağlam TAŞ ALT KATI koy!', audio:'a3_k1' },
+  { id:'cumba', label:'Yeşil Cumba', order:'2) Alt katın ÜSTÜNE çıkıntılı YEŞİL CUMBAYI yerleştir!', audio:'a3_k2' },
+  { id:'win', label:'Ahşap Pencereler', order:'3) Cumbanın ÖNÜNE ahşap PENCERELERİ tak!', audio:'a3_k3' },
+  { id:'roof', label:'Kırmızı Çatı', order:'4) En TEPEYE KIRMIZI ÇATIYI kondur!', audio:'a3_k4' }
+];
+const ALL_3D_PARTS = [
+  { id:'base', label:'🪨 Taş Alt Kat', x:-3.5, y:1.8, z:1.4, col:0xE5D4BD },
+  { id:'cumba', label:'🟩 Yeşil Cumba', x:-1.2, y:2.5, z:1.5, col:0x198255 },
+  { id:'win', label:'🪟 Pencereler', x:1.2, y:2.5, z:1.5, col:0xF5B727 },
+  { id:'roof', label:'🔺 Kırmızı Çatı', x:3.5, y:1.8, z:1.4, col:0xD94136 },
+  { id:'decoy', label:'🚀 Uzay Roketi', x:0, y:3.2, z:0.8, col:0x76308A, decoy:true }
+];
+
+let konak3dReady = false, kScene, kCam, kRenderer, konakHouseGrp;
+let konakPartMeshes = [], konakStepIdx = 0;
+
+function makeKidSprite(txt){
+  const c = document.createElement('canvas');
+  c.width = 256; c.height = 84;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#FFFFFF'; ctx.strokeStyle = '#1B2A4A'; ctx.lineWidth = 8;
+  ctx.beginPath(); ctx.roundRect(8, 10, 240, 64, 32); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#1B2A4A'; ctx.font = '900 30px "Mulish", sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(txt, 128, 42);
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map:new THREE.CanvasTexture(c), transparent:true }));
+  sp.scale.set(1.75, 0.58, 1);
+  return sp;
+}
+
+function initStage3(){
+  renderKonakTask();
+}
+
+function renderKonakTask(){
+  document.getElementById('konakStepBadge').textContent = `🏠 Parça: ${konakStepIdx} / ${KONAK_STEPS.length}`;
+  const qBar = document.getElementById('konakQuickBar');
+  qBar.innerHTML = ALL_3D_PARTS.map(p => {
+    const built = konakPartMeshes.find(m => m.userData.pid === p.id)?.userData.placed;
+    return `<button class="kq-btn" data-pid="${p.id}" ${built?'disabled':''}>${p.label}</button>`;
+  }).join('');
+  qBar.querySelectorAll('.kq-btn').forEach(b => b.addEventListener('click', () => pickKonakPart(b.dataset.pid)));
+
+  if(konakStepIdx >= KONAK_STEPS.length){
+    document.getElementById('konakOrderText').textContent = '🎉 Harika! 3D Osmaneli Konağın tamamlandı!';
+    return;
+  }
+  const st = KONAK_STEPS[konakStepIdx];
+  document.getElementById('konakOrderText').textContent = st.order;
+  const tb = document.getElementById('konakOrderTts');
+  tb.dataset.audio = st.audio; tb.dataset.text = st.order;
+}
+
+function pickKonakPart(pid){
+  if(konakStepIdx >= KONAK_STEPS.length) return;
+  const expected = KONAK_STEPS[konakStepIdx].id;
+  const meshGrp = konakPartMeshes.find(m => m.userData.pid === pid);
+
+  if(pid === expected){
+    sfx.woodSnap();
+    if(meshGrp){
+      meshGrp.userData.placed = true;
+      meshGrp.userData.flyT = 0;
+      meshGrp.userData.startPos = meshGrp.position.clone();
+      // Etiketi gizle ki ev temiz görünsün
+      if(meshGrp.userData.label) meshGrp.userData.label.visible = false;
+    }
+    konakStepIdx++;
+    renderKonakTask();
+
+    if(konakStepIdx >= KONAK_STEPS.length){
+      doneSt[3] = true;
+      document.querySelector('.st-bubble[data-s="3"]').classList.add('done');
+      setTimeout(() => { sfx.fanfare(); confetti(75); }, 300);
+      setFB('fb3', 'ok',
+        '🏘️ 3D Osmaneli Konağın kuruldu! Alt, üst, ön ve tepe yönlerini harika kullandın! <button class="big-btn btn-coral btn-md" id="toS4">İki Kapı Oyununa Geç ▶</button>',
+        'a3_tamam', 'Harika! Alt, üst, ön ve tepe yönlerini bilerek üç boyutlu Osmaneli Konağını kurdun! Şimdi iki kapı oyununa geçelim!');
+      document.getElementById('toS4').addEventListener('click', () => { sfx.pop(); goView('v-4'); });
+    } else {
+      setFB('fb3', 'ok', `✅ Yerine oturdu! Şimdi sıradaki parçayı bul!`, '', `Süper! ${KONAK_STEPS[konakStepIdx].order}`);
+    }
+  } else {
+    sfx.err();
+    if(meshGrp) meshGrp.userData.shakeT = 1;
+    const msg = pid === 'decoy'
+      ? '🚀 Uzay roketi tarihî Osmaneli konağına uymaz! Yönergeyi tekrar dinle!'
+      : `🏠 Önce "${KONAK_STEPS[konakStepIdx].label}" parçasını koymalıyız!`;
+    setFB('fb3', 'err', msg, 'tekrar_dene', 'Tekrar dene! Sıradaki doğru parçaya dokun.');
+  }
+}
+
+function initThreeKonak(){
+  if(konak3dReady || !window.THREE) return;
+  try{
+    const canvas = document.getElementById('three-konak');
+    const w = canvas.parentElement.clientWidth || 760;
+    const h = canvas.parentElement.clientHeight || 390;
+    kRenderer = new THREE.WebGLRenderer({ canvas, alpha:true, antialias:true });
+    kRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    kRenderer.setSize(w, h);
+
+    kScene = new THREE.Scene();
+    kCam = new THREE.PerspectiveCamera(42, w/h, 0.1, 70);
+    kCam.position.set(0, 2.3, 9.4);
+    kCam.lookAt(0, 0.8, 0);
+
+    kScene.add(new THREE.AmbientLight(0xffffff, 0.88));
+    const sun = new THREE.DirectionalLight(0xfff5d4, 1.15);
+    sun.position.set(6, 10, 7);
+    kScene.add(sun);
+
+    // Yeşil Osmaneli Bahçesi ve Taş Temel
+    const lawn = new THREE.Mesh(
+      new THREE.CylinderGeometry(5.6, 6.0, 0.3, 36),
+      new THREE.MeshStandardMaterial({ color:0x58B368, roughness:0.85 })
+    );
+    lawn.position.y = -1.35; kScene.add(lawn);
+
+    const foundation = new THREE.Mesh(
+      new THREE.BoxGeometry(2.5, 0.22, 2.0),
+      new THREE.MeshStandardMaterial({ color:0x94A3B8, roughness:0.9 })
+    );
+    foundation.position.set(0, -1.1, 0); kScene.add(foundation);
+
+    // 5 Tıklanabilir 3D İnşaat Parçası
+    konakPartMeshes = [];
+    ALL_3D_PARTS.forEach((p, i) => {
+      const grp = new THREE.Group();
+      const mat = new THREE.MeshStandardMaterial({ color:p.col, roughness:0.55 });
+      let mainMesh;
+      let targetPos = new THREE.Vector3(0, 0, 0);
+
+      if(p.id === 'base'){
+        mainMesh = new THREE.Mesh(new THREE.BoxGeometry(2.1, 1.1, 1.65), mat);
+        targetPos.set(0, -0.45, 0);
+      } else if(p.id === 'cumba'){
+        mainMesh = new THREE.Mesh(new THREE.BoxGeometry(2.45, 1.25, 1.95), mat);
+        targetPos.set(0, 0.72, 0.14);
+      } else if(p.id === 'win'){
+        // 3 büyük sarı ahşap pencere bloğu tek grupta
+        mainMesh = new THREE.Group();
+        [-0.75, 0, 0.75].forEach(wx => {
+          const pane = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.62, 0.16), mat);
+          pane.position.x = wx;
+          pane.userData = { pid:p.id };
+          mainMesh.add(pane);
+        });
+        targetPos.set(0, 0.76, 1.12);
+      } else if(p.id === 'roof'){
+        mainMesh = new THREE.Mesh(new THREE.ConeGeometry(1.95, 1.05, 4), mat);
+        mainMesh.rotation.y = Math.PI/4;
+        targetPos.set(0, 1.86, 0.14);
+      } else {
+        mainMesh = new THREE.Mesh(new THREE.ConeGeometry(0.38, 1.15, 12), mat);
+        targetPos.set(0, 3.2, 0.8);
+      }
+      mainMesh.userData = { pid:p.id };
+      grp.add(mainMesh);
+
+      const lbl = makeKidSprite(p.label.replace(/^[^\s]+\s/,''));
+      lbl.position.y = 0.95;
+      lbl.userData = { pid:p.id };
+      grp.add(lbl);
+
+      grp.position.set(p.x, p.y, p.z);
+      grp.scale.set(0.58, 0.58, 0.58);
+      grp.userData = {
+        pid:p.id, baseX:p.x, baseY:p.y, baseZ:p.z, ph:i*1.3,
+        placed:false, flyT:0, shakeT:0, targetPos, label:lbl
+      };
+      kScene.add(grp);
+      konakPartMeshes.push(grp);
+    });
+
+    // Gerçek 3D Raycaster Dokunma!
+    const ray = new THREE.Raycaster();
+    const ptr = new THREE.Vector2();
+    canvas.addEventListener('pointerdown', e => {
+      const r = canvas.getBoundingClientRect();
+      ptr.x = ((e.clientX - r.left)/r.width)*2 - 1;
+      ptr.y = -((e.clientY - r.top)/r.height)*2 + 1;
+      ray.setFromCamera(ptr, kCam);
+      const clickables = [];
+      konakPartMeshes.forEach(g => {
+        if(!g.userData.placed) g.traverse(ch => { if(ch.isMesh || ch.isSprite) clickables.push(ch); });
+      });
+      const hits = ray.intersectObjects(clickables, false);
+      if(hits.length > 0){
+        const pid = hits[0].object.userData.pid;
+        if(pid) pickKonakPart(pid);
+      }
+    });
+
+    function animKonak(){
+      requestAnimationFrame(animKonak);
+      const t = Date.now() * 0.0022;
+      konakPartMeshes.forEach(g => {
+        const u = g.userData;
+        if(!u.placed){
+          g.position.y = u.baseY + Math.sin(t + u.ph)*0.14;
+          g.position.x = u.baseX;
+          if(u.shakeT > 0){
+            u.shakeT = Math.max(0, u.shakeT - 0.045);
+            g.position.x += Math.sin(u.shakeT*30)*0.25;
+          }
+        } else if(u.flyT < 1){
+          u.flyT = Math.min(1, u.flyT + 0.055);
+          const k = u.flyT;
+          g.position.lerpVectors(u.startPos, u.targetPos, k);
+          g.position.y += Math.sin(k*Math.PI)*0.6;
+          const sc = 0.58 + k*0.42;
+          g.scale.set(sc, sc, sc);
+        } else {
+          g.position.copy(u.targetPos);
+          g.scale.set(1, 1, 1);
+        }
+      });
+      kRenderer.render(kScene, kCam);
+    }
+    animKonak();
+    konak3dReady = true;
+  }catch(e){}
+}
+
+/* =========================================================
+   6. AŞAMA 4 — İKİ BÜYÜK TAŞ KAPI (İŞLEV AYIRMA)
+   ========================================================= */
+const GATE_CARDS = [
+  { id:0, title:'Köprülü Mehmet Paşa Camii', sub:'Kubbeli tarihî cami', img:'gorseller/5/koprulu-camii.jpg', em:'🕌', type:'worship', audio:'a4_g1' },
+  { id:1, title:'Vezirhan Kervansarayı', sub:'Yolcuların dinlendiği han', img:'gorseller/5/vezirhan-kervansarayi.jpg', em:'🐪', type:'life', audio:'a4_g2' },
+  { id:2, title:'Aya Yorgi Kilisesi', sub:'Osmaneli tarihî kilisesi', img:'gorseller/5/aya-yorgi-kilisesi.jpg', em:'⛪', type:'worship', audio:'a4_g3' },
+  { id:3, title:'Osmaneli Konağı', sub:'Cumbalı geleneksel aile evi', img:'gorseller/5/osmaneli-konaklari.jpg', em:'🏘️', type:'life', audio:'a4_g4' }
+];
+let gateQueue = [], worshipDone = [], lifeDone = [];
+
+function initStage4(){
+  if(!gateQueue.length && !doneSt[4]) gateQueue = shuffle(GATE_CARDS);
+  renderGateStage();
+}
+
+function renderGateStage(){
+  document.getElementById('worshipList').innerHTML = worshipDone.map(w => `<span class="mini-tag">✓ ${w}</span>`).join('');
+  document.getElementById('lifeList').innerHTML = lifeDone.map(w => `<span class="mini-tag">✓ ${w}</span>`).join('');
+
+  const card = document.getElementById('centerPhotoCard');
+  if(!gateQueue.length){
+    card.innerHTML = `<strong class="fd" style="font-size:21px;color:var(--green);margin:0 auto">🎉 Tüm yapılar doğru kapıdan geçti!</strong>`;
+    return;
+  }
+  const c = gateQueue[0];
+  card.innerHTML = `
+    <div class="cp-frame">
+      <img src="${c.img}" alt="${c.title}" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'">
+      <div style="display:none;place-items:center;width:100%;height:100%;font-size:44px;background:var(--sun-soft)">${c.em}</div>
+    </div>
+    <div style="flex:1">
+      <strong class="fd" style="font-size:21px;color:var(--ink);display:block">${c.title}</strong>
+      <small style="font-size:15px;font-weight:700;color:var(--muted)">${c.sub}</small>
+    </div>
+    <button class="say-big sm" data-audio="${c.audio}" data-text="${c.title}. ${c.sub}" aria-label="Kartı dinle">🔊</button>
+  `;
+}
+
+function sortGate(chosen){
+  if(!gateQueue.length) return;
+  const c = gateQueue[0];
+  if(c.type === chosen){
+    sfx.ok();
+    if(chosen === 'worship') worshipDone.push(c.title.split(' ')[0]); else lifeDone.push(c.title.split(' ')[0]);
+    gateQueue.shift();
+    renderGateStage();
+    if(!gateQueue.length){
+      doneSt[4] = true;
+      document.querySelector('.st-bubble[data-s="4"]').classList.add('done');
+      confetti(65);
+      setFB('fb4', 'ok',
+        '🚪 Harika! İbadet yerleri ile yaşam yerlerini mükemmel ayırdın! <button class="big-btn btn-coral btn-md" id="toS5">Son Oyuna Geç ▶</button>',
+        'a4_tamam', 'Harika! İbadet yerleri ile konaklama ve yaşam yerlerini kusursuz ayırdın! Son oyuna geçelim!');
+      document.getElementById('toS5').addEventListener('click', () => { sfx.lamp(); goView('v-5'); });
+    } else {
+      setFB('fb4', 'ok', `✅ Aferin! ${c.title} doğru kapıdan geçti!`, '', `Aferin! ${c.title}.`);
+    }
+  } else {
+    sfx.err();
+    setFB('fb4', 'err', '🚪 Bu kapı uymadı! Diğer kapıyı dene!', 'tekrar_dene', 'Tekrar dene! Diğer kapıya bakalım.');
+  }
+}
+document.getElementById('archWorshipBtn').addEventListener('click', () => sortGate('worship'));
+document.getElementById('archLifeBtn').addEventListener('click', () => sortGate('life'));
+
+/* =========================================================
+   7. AŞAMA 5 — BİRLİKTE YAŞAYAN SOKAK (DİNLE & FENER YAK)
+   ========================================================= */
+const STREET_QS = [
+  { id:'kervansaray', q:'Yolcular ve tüccarlar burada dinlenir. Burası neresi?', audio:'a5_q1' },
+  { id:'konak', q:'Üst katında sokağa bakan cumbası olan ev hangisi?', audio:'a5_q2' },
+  { id:'cami', q:'Yuvarlak kubbeli tarihî cami hangisi?', audio:'a5_q3' },
+  { id:'kilise', q:'Osmaneli’deki tarihî taş kilise hangisi?', audio:'a5_q4' }
+];
+let stOrder = [], stIdx = 0, streetSolved = new Set(), streetBusy = false;
+
+function initStage5(){
+  if(!stOrder.length) stOrder = shuffle(STREET_QS);
+  renderStreet();
+}
+
+function renderStreet(){
+  streetBusy = false;
+  const row = document.getElementById('streetRow');
+  row.innerHTML = LANDMARKS.map(lm => `
+    <button class="street-building ${streetSolved.has(lm.id)?'solved':''}" data-bid="${lm.id}">
+      <span class="street-lamp">💡</span>
+      <div class="sb-pic">
+        <img src="${lm.img}" alt="${lm.title}" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'">
+        <div style="display:none;place-items:center;width:100%;height:100%;font-size:48px">${lm.icon}</div>
+      </div>
+      <strong class="fd" style="font-size:15.5px;color:var(--ink);line-height:1.2">${lm.title}</strong>
+    </button>
+  `).join('');
+
+  row.querySelectorAll('.street-building').forEach(btn => btn.addEventListener('click', () => {
+    if(streetBusy || stIdx >= stOrder.length) return;
+    const bid = btn.dataset.bid;
+    const cur = stOrder[stIdx];
+    if(bid === cur.id){
+      streetBusy = true;
+      sfx.lamp();
+      setTimeout(() => sfx.ok(), 120);
+      streetSolved.add(bid);
+      stIdx++;
+      if(stIdx >= stOrder.length){
+        doneSt[5] = true;
+        document.querySelector('.st-bubble[data-s="5"]').classList.add('done');
+        renderStreet();
+        confetti(100);
+        sfx.fanfare();
+        setFB('fb5', 'ok',
+          '💡 Sokağın tüm fenerleri yandı! <button class="big-btn btn-coral btn-md" id="toFinal">🎉 Tebrik Ekranı ▶</button>',
+          'a5_tamam', 'Harikasın! Bilecik sokağındaki dört tarihî yapının tüm fenerlerini yaktın! Tebrik ekranına geçelim!');
+        document.getElementById('toFinal').addEventListener('click', () => { sfx.fanfare(); goView('v-final'); });
+      } else {
+        setFB('fb5', 'ok', '💡 Fener yandı! Aferin!', '', 'Aferin! Fener yandı!');
+        setTimeout(() => renderStreet(), 1200);
+      }
+    } else {
+      sfx.err();
+      setFB('fb5', 'err', '💡 Soruyu tekrar dinleyip başka bir yapıya dokun!', 'tekrar_dene', 'Tekrar dene! Soruyu bir daha dinle.');
+    }
+  }));
+
+  if(stIdx < stOrder.length){
+    const cur = stOrder[stIdx];
+    document.getElementById('streetRoundTag').textContent = `FENER ${stIdx+1} / ${stOrder.length}`;
+    document.getElementById('streetQuestion').textContent = cur.q;
+    const tb = document.getElementById('streetQTts');
+    tb.dataset.audio = cur.audio; tb.dataset.text = cur.q;
+  } else {
+    document.getElementById('streetRoundTag').textContent = '✨ TÜM FENERLER YANDI!';
+    document.getElementById('streetQuestion').textContent = 'Farklı kültürlerin güzel yapıları Bilecik’te yan yana yaşar!';
+  }
+}
+
+/* =========================================================
+   8. FİNAL — KELİME TEKRARI & YENİDEN GEZ
+   ========================================================= */
+function initFinal(){
+  confetti(100);
+  sfx.fanfare();
+  const box = document.getElementById('wordRecapRow');
+  box.innerHTML = LANDMARKS.map(lm => `
+    <button class="recap-word-btn" data-id="${lm.id}">
+      <svg style="width:68px;height:68px"><use href="#${lm.wordSym}"/></svg>
+      <strong>${lm.word}</strong>
+      <span style="font-size:16px">🔊</span>
+    </button>
+  `).join('');
+  box.querySelectorAll('.recap-word-btn').forEach(btn => btn.addEventListener('click', () => {
+    const lm = LANDMARKS.find(x => x.id === btn.dataset.id);
+    sfx.pop();
+    playVoice(lm.audioWord, lm.wordDef);
+  }));
+}
+
+document.getElementById('replayBtn').addEventListener('click', () => {
+  sfx.bus();
+  Object.keys(doneSt).forEach(k => doneSt[k] = false);
+  visitedStops.clear();
+  shadOrder = []; shadIdx = 0;
+  konakStepIdx = 0;
+  konakPartMeshes.forEach(g => {
+    const u = g.userData;
+    u.placed = false; u.flyT = 0;
+    g.position.set(u.baseX, u.baseY, u.baseZ);
+    g.scale.set(0.58, 0.58, 0.58);
+    if(u.label) u.label.visible = true;
+  });
+  gateQueue = []; worshipDone = []; lifeDone = [];
+  stOrder = []; stIdx = 0; streetSolved.clear();
+  goView('v-intro');
+});
+
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1848 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kınık Köyü Çömlekçiliği — Bilecik Çömlekçi Çarkı ve Fırın Atölyesi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700;800;900&family=Work+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+<style>
+:root{
+  /* TERRACOTTA, PİŞMİŞ TOPRAK & FIRIN KÖZÜ — YÜKSEK KONTRASTLI PALET */
+  --clay-bg:#FCF1E4;
+  --clay-bg-2:#F4DEC7;
+  --paper:#FFFFFF;
+  --ink:#23110A;              /* Derin kavrulmuş espresso (>14:1 kontrast) */
+  --ink-2:#422316;            /* Okunaklı gövde metni (>9.5:1 kontrast) */
+  --muted:#694333;            /* İkincil metin (>6:1 kontrast) */
+  --terra:#B83E16;            /* Kınık pişmiş kırmızı toprak (açık zeminde net) */
+  --terra-dark:#8A2A0B;
+  --terra-bright:#E35B2B;
+  --terra-soft:#FDE7DC;
+  --kiln:#1E110B;             /* Koyu çam odunu fırın içi */
+  --kiln-2:#301B12;
+  --ember:#FF9F38;            /* YALNIZCA koyu zemin üzerinde kullanılır */
+  --ember-glow:#FFD37A;       /* YALNIZCA koyu zemin üzerinde kullanılır */
+  --glaze:#0F5E66;            /* Kontrast sır turkuazı (açık zeminde >7:1) */
+  --glaze-soft:#D8F1F3;
+  --ok:#0E6B47;
+  --ok-soft:#D6F5E7;
+  --err:#A61C28;
+  --err-soft:#FDE3E6;
+  --line:#DFC1A3;
+  --shadow:0 18px 46px rgba(35,17,10,.14);
+  --font-display:'Unbounded', system-ui, sans-serif;
+  --font-body:'Work Sans', system-ui, -apple-system, sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{
+  min-height:100%;color:var(--ink);font-family:var(--font-body);overflow-x:hidden;
+  background:
+    radial-gradient(circle at 8% 12%, rgba(227,91,43,.16), transparent 36%),
+    radial-gradient(circle at 92% 16%, rgba(15,94,102,.10), transparent 38%),
+    radial-gradient(circle at 50% 95%, rgba(184,62,22,.15), transparent 44%),
+    var(--clay-bg);
+}
+button,a,input{font-family:inherit}
+button{cursor:pointer;border:none;background:none;color:inherit}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--glaze);outline-offset:3px}
+h1,h2,h3,h4,.fd{font-family:var(--font-display)}
+
+/* İnce Çömlekçi Çarkı Eş Merkezli Daire Dokusu (Tıklamayı ASLA engellemez) */
+.wheel-rings-bg{
+  position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.05;
+  background-image:repeating-radial-gradient(circle at 50% 50%, var(--terra-dark) 0 2px, transparent 2px 34px);
+}
+
+/* Sabit Sol Üst Logo */
+.fixed-logo-wrap{
+  position:fixed;top:10px;left:14px;z-index:160;pointer-events:none;display:flex;align-items:center;
+}
+.fixed-logo{
+  height:48px;width:auto;max-width:136px;object-fit:contain;
+  filter:drop-shadow(0 3px 8px rgba(35,17,10,.22));pointer-events:auto;
+}
+
+/* Sağ Üst Terracotta Kontrol Kapsülü (Tam Ekran + Ses + Atölye Girişi) */
+.kiln-tools{
+  position:fixed;top:10px;right:14px;z-index:150;
+  display:flex;align-items:center;gap:6px;padding:5px 8px;border-radius:999px;
+  background:var(--kiln);border:2px solid var(--ember);
+  box-shadow:0 8px 24px rgba(30,17,11,.28);
+}
+.kt-btn{
+  padding:6px 11px;border-radius:999px;font-size:12.5px;font-weight:700;color:#FFF7EE;
+  display:inline-flex;align-items:center;gap:5px;transition:.16s;white-space:nowrap;
+}
+.kt-btn:hover{background:rgba(255,159,56,.26);color:#fff}
+.kt-btn.muted{background:#8A1922;color:#FFD6DA}
+
+/* DÖNEN ÇÖMLEK DİSKLERİ İLERLEME ÇUBUĞU (Tamamen Özgün Seramik Navigasyonu!) */
+.disc-nav-wrap{
+  position:relative;z-index:20;max-width:1160px;margin:0 auto;padding:68px 16px 8px;
+}
+.clay-groove-bar{
+  position:relative;display:grid;grid-template-columns:repeat(5,1fr);gap:10px;
+  padding:10px 14px;border-radius:26px;
+  background:linear-gradient(180deg, #F6E2CC, #ECD0B2);
+  border:2px solid #D1A982;box-shadow:inset 0 2px 8px rgba(138,42,11,.12), 0 8px 22px rgba(35,17,10,.08);
+}
+.clay-disc{
+  display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:999px;
+  background:#FFFBF6;border:2px solid #D5B18F;color:var(--muted);
+  font-size:12.5px;font-weight:700;transition:.24s;white-space:nowrap;overflow:hidden;
+}
+.disc-spinner{
+  width:28px;height:28px;min-width:28px;border-radius:50%;
+  background:repeating-radial-gradient(circle, #D4784A 0 4px, #B84F24 4px 8px);
+  border:2px solid var(--ink);color:#fff;font-family:var(--font-display);font-size:11px;font-weight:800;
+  display:grid;place-items:center;transition:.3s;
+}
+.clay-disc.active{
+  background:var(--kiln);border-color:var(--ember);color:#FFF7EE;
+  box-shadow:0 6px 16px rgba(30,17,11,.26);transform:translateY(-2px);
+}
+.clay-disc.active .disc-spinner{
+  background:repeating-radial-gradient(circle, #FF9F38 0 4px, #C2461C 4px 8px);
+  border-color:var(--ember-glow);animation:spinSlow 4s linear infinite;
+}
+.clay-disc.done{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.clay-disc.done .disc-spinner{background:var(--ok);border-color:var(--ok)}
+@keyframes spinSlow{to{transform:rotate(360deg)}}
+
+/* ÖZEL YAZI EFEKTİ: KIRMIZI KİLE BASILMIŞ SERAMİK MÜHÜR KABARTMASI */
+.clay-heading{
+  font-family:var(--font-display);font-weight:900;line-height:1.12;letter-spacing:-.02em;
+  color:var(--ink);
+  text-shadow:0 2px 0 #F9DEC4, 0 4px 0 rgba(184,62,22,.22);
+}
+.clay-heading .terracotta-cut{
+  color:var(--terra-dark);
+  text-shadow:0 2px 0 #FFE2CC, 0 4px 12px rgba(184,62,22,.18);
+}
+.pottery-stamp-pill{
+  display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:8px;
+  background:var(--terra);color:#FFF8F0;border:2px solid var(--ink);
+  box-shadow:3px 3px 0 var(--ink);font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;
+}
+
+/* Kil Mühür Seslendirme Butonu */
+.pot-tts{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:40px;height:40px;min-width:40px;border-radius:50%;flex-shrink:0;
+  background:var(--terra);color:#FFFDF8;border:2.5px solid var(--ink);
+  box-shadow:0 4px 0 var(--ink);font-size:17px;transition:.14s;
+}
+.pot-tts:hover{transform:scale(1.1);background:var(--glaze)}
+.pot-tts:active{transform:translateY(2px);box-shadow:none}
+.pot-tts.sm{width:32px;height:32px;min-width:32px;font-size:14px;border-width:2px;box-shadow:0 3px 0 var(--ink)}
+.pot-tts.speaking{background:var(--glaze);animation:clayPulse .55s infinite alternate}
+@keyframes clayPulse{to{transform:scale(1.14);box-shadow:0 0 0 9px rgba(15,94,102,.25)}}
+
+/* Ana Sayfa */
+.studio-shell{position:relative;z-index:15;max-width:1160px;margin:0 auto;padding:12px 16px 56px}
+.pot-view{display:none;animation:clayRise .4s cubic-bezier(.2,.85,.25,1)}
+.pot-view.active{display:block}
+@keyframes clayRise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+
+/* Ortak Yüksek Kontrastlı Butonlar */
+.btn-terra{
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  padding:14px 28px;border-radius:16px;font-family:var(--font-display);font-size:16px;font-weight:800;
+  background:linear-gradient(135deg, var(--terra-bright), var(--terra-dark));color:#FFFFFF;
+  border:2.5px solid var(--ink);box-shadow:0 5px 0 var(--ink);text-decoration:none;transition:.14s;
+}
+.btn-terra:hover{transform:translateY(-2px);filter:brightness(1.07)}
+.btn-terra:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.btn-glaze{
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  padding:12px 22px;border-radius:14px;font-family:var(--font-display);font-size:15px;font-weight:800;
+  background:var(--glaze);color:#FFFFFF;border:2px solid var(--ink);
+  box-shadow:0 4px 0 var(--ink);text-decoration:none;transition:.14s;
+}
+.btn-glaze:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.btn-clay{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:9px 16px;border-radius:12px;font-size:14px;font-weight:700;
+  background:#fff;border:2px solid var(--ink);color:var(--ink);transition:.14s;
+}
+.btn-clay:hover{background:var(--terra-soft)}
+
+/* Ortak Atölye Kartı & Yönerge */
+.workshop-card{
+  background:var(--paper);border:2.5px solid var(--ink);border-radius:26px;
+  box-shadow:0 10px 0 rgba(35,17,10,.12);padding:clamp(16px,2.8vw,28px);
+}
+.master-guide{
+  display:flex;align-items:center;gap:12px;margin-bottom:16px;
+  padding:12px 16px;border-radius:16px;
+  background:var(--terra-soft);border:2px solid var(--terra);
+}
+.master-guide p{flex:1;font-size:15.5px;font-weight:600;line-height:1.48;color:var(--ink)}
+.fb-clay{
+  margin-top:14px;padding:13px 18px;border-radius:14px;font-size:15px;font-weight:700;
+  display:none;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  animation:clayRise .25s ease;
+}
+.fb-clay.show{display:flex}
+.fb-clay.ok{background:var(--ok-soft);border:2px solid var(--ok);color:#084C31}
+.fb-clay.err{background:var(--err-soft);border:2px solid var(--err);color:#80111B}
+.fb-clay.info{background:#FFF3D6;border:2px solid #9E5900;color:#5E3400}
+
+/* Fotoğraf Yedeği */
+.pot-fb{
+  width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:12px;text-align:center;color:#FFF8F0;
+  background:linear-gradient(145deg, var(--terra), var(--kiln));
+}
+
+/* ==================== GİRİŞ EKRANI: ÖZEL KONTROLLÜ VİDEO SİNEMASI SOLDA + KINIK KÜLTÜRÜ SAĞDA ==================== */
+.pottery-cover{
+  background:var(--paper);border:3px solid var(--ink);border-radius:28px;
+  box-shadow:10px 10px 0 var(--terra);padding:clamp(18px,3.4vw,34px);
+  display:grid;grid-template-columns:1.08fr .92fr;gap:26px;align-items:center;
+}
+/* ŞIK ÖZEL KONTROLLÜ ÇÖMLEKÇİLİK VİDEO EKRANI (Durdur / Başlat / Ses / Tam Ekran!) */
+.studio-player-shell{
+  background:var(--kiln);border:3px solid var(--ink);border-radius:22px;overflow:hidden;
+  box-shadow:0 16px 36px rgba(30,17,11,.26);
+}
+.sp-topbar{
+  display:flex;justify-content:space-between;align-items:center;padding:9px 14px;
+  background:#120A06;border-bottom:1.5px solid rgba(255,159,56,.32);
+  color:var(--ember-glow);font-size:12px;font-weight:700;letter-spacing:.06em;
+}
+.sp-video-stage{
+  position:relative;aspect-ratio:16/9;background:#0C0604;overflow:hidden;
+}
+.sp-video-stage video{width:100%;height:100%;object-fit:cover;display:block}
+.sp-center-play{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  background:rgba(30,17,11,.35);transition:opacity .25s;cursor:pointer;
+}
+.sp-center-play.hidden{opacity:0;pointer-events:none}
+.sp-play-circle{
+  width:74px;height:74px;border-radius:50%;background:var(--terra-bright);color:#fff;
+  border:3px solid #FFF7EE;box-shadow:0 10px 26px rgba(0,0,0,.45);
+  display:grid;place-items:center;font-size:30px;padding-left:5px;transition:transform .16s;
+}
+.sp-play-circle:hover{transform:scale(1.1);background:var(--ember)}
+.sp-video-fallback{
+  position:absolute;inset:0;display:none;flex-direction:column;justify-content:space-between;
+  padding:14px;background:linear-gradient(145deg, #2E1810, #120A06);color:#FFF7EE;
+}
+.sp-video-fallback.active{display:flex}
+.sp-fb-img{height:145px;border-radius:12px;overflow:hidden;border:1.5px solid rgba(255,159,56,.4);margin:6px 0}
+.sp-fb-img img{width:100%;height:100%;object-fit:cover;display:block}
+
+/* Özel Şık Video Kontrol Çubuğu */
+.sp-controls{
+  display:flex;align-items:center;gap:8px;padding:10px 12px;
+  background:linear-gradient(180deg, #27150D, #180C07);color:#FFF7EE;
+  border-top:1.5px solid rgba(255,159,56,.25);
+}
+.vc-btn{
+  width:36px;height:36px;min-width:36px;border-radius:10px;
+  background:rgba(255,255,255,.1);border:1.5px solid rgba(255,159,56,.4);
+  color:var(--ember-glow);font-size:16px;display:inline-grid;place-items:center;transition:.14s;
+}
+.vc-btn:hover{background:var(--terra-bright);color:#fff;border-color:#fff}
+.vc-seek{flex:1;accent-color:var(--ember);height:6px;cursor:pointer}
+.vc-time{font-size:11.5px;font-weight:700;color:#E5C6A8;min-width:74px;text-align:center}
+
+/* Çömlekçilik Bilgi Kutucukları */
+.craft-facts-grid{
+  display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 20px;
+}
+.cf-box{
+  padding:10px 12px;border-radius:14px;background:var(--clay-bg);border:1.5px solid var(--line);
+}
+.cf-box strong{display:block;font-size:13.5px;color:var(--terra-dark);margin-bottom:2px}
+.cf-box small{font-size:12.5px;color:var(--ink-2);line-height:1.4;display:block}
+
+/* Öğrenci Onurlandırma Bannerı: Asya Nabieva */
+.asya-terracotta{
+  margin-top:20px;display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;
+  padding:14px 24px;border-radius:18px;text-decoration:none;
+  background:var(--kiln);border:2.5px solid var(--ember);color:#FFF8F0;
+  font-family:var(--font-display);font-size:15px;font-weight:700;
+  box-shadow:6px 6px 0 var(--terra);transition:.16s;
+}
+.asya-terracotta:hover{transform:translate(-2px,-2px);box-shadow:9px 9px 0 var(--terra)}
+.at-tag{background:var(--ember);color:var(--kiln);font-family:var(--font-body);font-size:12px;font-weight:800;padding:4px 12px;border-radius:999px}
+
+/* ==================== AŞAMA 1: KIRMIZI KİL YOĞURMA & HAVA KABARCIĞI PATLATMA ==================== */
+.knead-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:20px;align-items:start}
+.knead-canvas-box{
+  position:relative;border-radius:20px;overflow:hidden;border:3px solid var(--ink);
+  background:radial-gradient(circle at 50% 50%, #C85A2B, #7D2A0D);
+  touch-action:none;user-select:none;
+}
+#kneadCanvas{width:100%;height:360px;display:block;cursor:pointer}
+.knead-info-col{display:flex;flex-direction:column;gap:14px}
+.kinik-lore-card{
+  border-radius:18px;overflow:hidden;border:2px solid var(--ink);background:var(--clay-bg);
+}
+.kinik-lore-card img{width:100%;height:155px;object-fit:cover;display:block}
+.clay-purity-box{
+  background:var(--kiln);color:#FFF8F0;border-radius:18px;padding:16px;border:2px solid var(--ember);
+}
+.purity-bar{height:16px;border-radius:999px;background:rgba(255,255,255,.15);overflow:hidden;margin-top:8px;border:1.5px solid var(--ember)}
+.purity-fill{height:100%;width:0%;background:linear-gradient(90deg, var(--ember), #4ADE80);transition:width .4s ease}
+
+/* ==================== AŞAMA 2: 3D ÇÖMLEKÇİ ÇARKI — ADIM ADIM ŞEKİLLENDİRME (HERO MECHANIC!) ==================== */
+.wheel-studio-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:22px;align-items:start}
+.three-wheel-frame{
+  position:relative;border-radius:24px;overflow:hidden;border:3px solid var(--ink);
+  background:radial-gradient(circle at 50% 25%, #4A2717, #1A0D08 88%);
+  box-shadow:var(--shadow);
+}
+#three-wheel{width:100%;height:400px;display:block;cursor:grab}
+#three-wheel:active{cursor:grabbing}
+.wheel-top-hud{
+  position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;
+  align-items:center;gap:8px;flex-wrap:wrap;pointer-events:none;
+}
+.wh-pill{
+  background:rgba(26,13,8,.88);color:var(--ember-glow);padding:6px 13px;border-radius:999px;
+  font-size:12.5px;font-weight:800;border:1.5px solid rgba(255,159,56,.45);
+}
+.pedal-bar{
+  padding:12px 16px;background:var(--kiln-2);color:#FFF7EE;border-top:2px solid rgba(255,159,56,.35);
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+}
+.shape-panel{
+  background:var(--clay-bg);border:2.5px solid var(--ink);border-radius:22px;padding:18px;
+  display:flex;flex-direction:column;gap:14px;
+}
+.stage-stepper-mini{
+  display:grid;grid-template-columns:repeat(5,1fr);gap:6px;
+}
+.ss-dot{
+  padding:6px 4px;border-radius:10px;text-align:center;font-size:11px;font-weight:800;
+  background:#fff;border:1.5px solid var(--line);color:var(--muted);
+}
+.ss-dot.now{background:var(--terra);color:#fff;border-color:var(--ink)}
+.ss-dot.ok{background:var(--ok-soft);color:var(--ok);border-color:var(--ok)}
+.pot-question-box{
+  background:#fff;border:2px solid var(--terra);border-radius:16px;padding:16px;
+}
+.paddle-opts{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.paddle-btn{
+  padding:13px 16px;border-radius:14px;text-align:left;background:var(--paper);
+  border:2.5px solid var(--ink);box-shadow:0 4px 0 var(--ink);
+  font-size:15.5px;font-weight:700;color:var(--ink);
+  display:flex;align-items:center;justify-content:space-between;gap:8px;transition:.13s;
+}
+.paddle-btn:hover{background:var(--terra-soft);transform:translateX(4px)}
+.paddle-btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+
+/* ==================== AŞAMA 3: DERİ SERTLİĞİ & VİRGÜL OYMA STÜDYOSU ==================== */
+.carve-grid{display:grid;grid-template-columns:.82fr 1.18fr;gap:20px;align-items:start}
+.vase-carve-preview{
+  background:var(--kiln);border:2.5px solid var(--ink);border-radius:22px;padding:18px;
+  text-align:center;color:#FFF7EE;
+}
+.vase-carve-preview svg{width:100%;max-width:250px;height:auto;display:block;margin:0 auto}
+.carve-band{opacity:.15;transition:opacity .5s ease}
+.carve-band.carved{opacity:1}
+.comma-bench{
+  background:var(--clay-bg);border:2.5px solid var(--ink);border-radius:22px;padding:20px;
+  display:flex;flex-direction:column;gap:14px;
+}
+.comma-ribbon{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px;
+  padding:18px 12px;border-radius:16px;background:#fff;border:2px solid var(--terra);
+}
+.c-word{
+  font-family:var(--font-display);font-size:clamp(16px,2.2vw,21px);font-weight:700;color:var(--ink);
+  padding:6px 8px;
+}
+.comma-slot{
+  min-width:28px;height:40px;border-radius:8px;border:2px dashed var(--terra);
+  background:var(--terra-soft);color:var(--terra-dark);font-weight:900;font-size:20px;
+  display:inline-flex;align-items:center;justify-content:center;transition:.14s;
+}
+.comma-slot:hover{background:var(--terra);color:#fff;transform:scale(1.15)}
+.comma-slot.placed{border-style:solid;border-color:var(--ok);background:var(--ok-soft);color:var(--ok)}
+
+/* ==================== AŞAMA 4: GELENEKSEL ÇAM ODUNU FIRINI (900°C SEBEP vs AMAÇ) ==================== */
+.kiln-layout{display:grid;grid-template-columns:.88fr 1.12fr;gap:20px;align-items:start}
+.furnace-visual{
+  background:linear-gradient(180deg, #2D1810 0%, #170B06 100%);
+  border:3px solid var(--ink);border-radius:22px;padding:18px;color:#FFF7EE;
+  text-align:center;box-shadow:var(--shadow);
+}
+.thermometer-wrap{
+  display:flex;align-items:center;gap:12px;margin:12px 0;
+}
+.therm-track{
+  flex:1;height:20px;border-radius:999px;background:rgba(255,255,255,.15);
+  border:2px solid var(--ember);overflow:hidden;
+}
+.therm-fill{
+  height:100%;width:10%;background:linear-gradient(90deg, #D97706, #EF4444, #FFD37A);
+  transition:width .55s ease;
+}
+.kiln-chamber{
+  position:relative;height:185px;border-radius:90px 90px 14px 14px;
+  border:4px solid #7A3E22;background:radial-gradient(circle at 50% 85%, rgba(255,120,30,.25), #120804 75%);
+  display:flex;align-items:flex-end;justify-content:center;padding-bottom:18px;overflow:hidden;
+  transition:background .6s ease;
+}
+.kiln-pot-svg{width:110px;height:130px;transition:filter .6s ease}
+.log-desk{
+  background:var(--clay-bg);border:2.5px solid var(--ink);border-radius:22px;padding:18px;
+  display:flex;flex-direction:column;gap:14px;
+}
+.pine-log-card{
+  background:linear-gradient(145deg, #6E3A1E, #4A2411);color:#FFF7EE;
+  border:2.5px solid var(--ink);border-radius:18px;padding:16px;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+}
+.fireboxes-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.firebox-btn{
+  padding:16px 12px;border-radius:16px;color:#fff;border:2.5px solid var(--ink);
+  box-shadow:0 5px 0 var(--ink);text-align:center;
+  display:flex;flex-direction:column;align-items:center;gap:4px;transition:.14s;
+}
+.firebox-btn:hover{transform:translateY(-2px);filter:brightness(1.07)}
+.fb-cause{background:linear-gradient(145deg, var(--terra), var(--terra-dark))}
+.fb-goal{background:linear-gradient(145deg, var(--glaze), #093E45)}
+
+/* ==================== AŞAMA 5: KINIK ÇÖMLEK SERGİSİ & SIRLAMA ATÖLYESİ ==================== */
+.glaze-studio{display:grid;grid-template-columns:1.1fr .9fr;gap:20px;align-items:start}
+.vessel-match-cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.vm-col{display:flex;flex-direction:column;gap:10px}
+.vessel-card{
+  display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;
+  background:#fff;border:2px solid var(--line);text-align:left;transition:.15s;
+}
+.vessel-card:hover:not(.matched){border-color:var(--terra);transform:translateY(-2px)}
+.vessel-card.selected{background:var(--terra-soft);border-color:var(--terra);box-shadow:0 0 0 3px rgba(184,62,22,.2)}
+.vessel-card.matched{background:var(--ok-soft);border-color:var(--ok);color:var(--ok);cursor:default}
+.vc-thumb{width:54px;height:54px;border-radius:12px;overflow:hidden;flex-shrink:0;background:var(--terra-dark)}
+.vc-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+
+.glaze-dip-box{
+  background:var(--kiln);color:#FFF7EE;border:2.5px solid var(--ember);
+  border-radius:22px;padding:18px;text-align:center;display:flex;flex-direction:column;gap:12px;
+}
+.glaze-swatches{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.glaze-sw{
+  padding:8px 14px;border-radius:999px;font-size:13px;font-weight:800;color:#fff;
+  border:2px solid #fff;transition:.15s;
+}
+.glaze-sw:hover{transform:scale(1.07)}
+.glaze-sw.on{box-shadow:0 0 0 4px var(--ember-glow)}
+
+/* ==================== FİNAL: KINIK USTALIK VİTRİNİ TEBRİK ==================== */
+.potter-finale{
+  background:linear-gradient(150deg, var(--kiln) 0%, #3E1C0E 55%, #0F474E 100%);
+  color:#FFF8F0;border:3px solid var(--ember);border-radius:28px;
+  padding:clamp(22px,4.2vw,42px);text-align:center;box-shadow:var(--shadow);
+}
+.kinik-gallery-strip{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:22px 0;
+}
+.kg-shot{
+  background:#fff;border:2px solid var(--ember);border-radius:16px;overflow:hidden;color:var(--ink);
+}
+.kg-shot img{width:100%;height:106px;object-fit:cover;display:block}
+.kg-shot strong{display:block;padding:7px 6px;font-family:var(--font-display);font-size:12px}
+
+/* Konfeti */
+#confetti-layer{position:fixed;inset:0;pointer-events:none;z-index:220;overflow:hidden}
+.cf-c{position:absolute;top:-18px;width:11px;height:15px;border-radius:4px;animation:cfFall var(--d) linear forwards}
+@keyframes cfFall{to{transform:translate(var(--x),108vh) rotate(var(--r));opacity:.85}}
+
+@media(max-width:940px){
+  .fixed-logo{height:38px}
+  .disc-nav-wrap{padding:64px 12px 6px}
+  .pottery-cover,.knead-grid,.wheel-studio-grid,.carve-grid,.kiln-layout,.glaze-studio{grid-template-columns:1fr}
+  .kinik-gallery-strip{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:600px){
+  .kt-btn span.c-txt{display:none}
+  .clay-groove-bar{gap:5px;padding:7px}
+  .clay-disc{justify-content:center;padding:5px}
+  .clay-disc span.d-txt{display:none}
+  .craft-facts-grid,.fireboxes-row,.vessel-match-cols{grid-template-columns:1fr}
+  #three-wheel{height:340px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+
+<div class="wheel-rings-bg" aria-hidden="true"></div>
+<div id="confetti-layer" aria-hidden="true"></div>
+
+<!-- Sabit Sol Üst Logo -->
+<div class="fixed-logo-wrap">
+  <img src="orjinal.svg" alt="Ülkem Yanımda Logo" class="fixed-logo" onerror="this.style.display='none'">
+</div>
+
+<!-- Sağ Üst Kontrol Kapsülü (Tam Ekran + Ses + Giriş) -->
+<div class="kiln-tools" role="toolbar" aria-label="Oyun Kontrolleri">
+  <button class="kt-btn" id="fullBtn" title="Tam Ekran Aç / Kapat" aria-label="Tam Ekran">⛶ <span class="c-txt">Tam Ekran</span></button>
+  <button class="kt-btn" id="muteBtn" title="Sesi Aç / Kapat" aria-label="Ses">🔊 <span class="c-txt">Ses</span></button>
+  <button class="kt-btn" id="homeBtn" title="Atölye Girişi" aria-label="Giriş">🏺 <span class="c-txt">Giriş</span></button>
+</div>
+
+<!-- DÖNEN ÇÖMLEK DİSKLERİ İLERLEME ÇUBUĞU -->
+<div class="disc-nav-wrap">
+  <nav class="clay-groove-bar" aria-label="Çömlekçilik Aşamaları">
+    <div class="clay-disc" data-d="1"><span class="disc-spinner">1</span><span class="d-txt">Kil Yoğurma</span></div>
+    <div class="clay-disc" data-d="2"><span class="disc-spinner">2</span><span class="d-txt">3D Çark</span></div>
+    <div class="clay-disc" data-d="3"><span class="disc-spinner">3</span><span class="d-txt">Bezeme & Virgül</span></div>
+    <div class="clay-disc" data-d="4"><span class="disc-spinner">4</span><span class="d-txt">Odun Fırını</span></div>
+    <div class="clay-disc" data-d="5"><span class="disc-spinner">5</span><span class="d-txt">Sırlama & Vitrin</span></div>
+  </nav>
+</div>
+
+<main class="studio-shell">
+
+  <!-- ==================== GİRİŞ EKRANI: ÖZEL KONTROLLÜ VİDEO SİNEMASI + KINIK ÇÖMLEKÇİLİĞİ ==================== -->
+  <section class="pot-view active" id="pv-intro">
+    <div class="pottery-cover">
+
+      <!-- SOL: ÖZEL DURDUR / BAŞLAT / SES / TAM EKRAN KONTROLLÜ VİDEO EKRANI -->
+      <div class="studio-player-shell" id="coverPlayerShell">
+        <div class="sp-topbar">
+          <span>🎬 KINIK KÖYÜ ÇÖMLEKÇİ ÇARKI & ATÖLYE FİLMİ</span>
+          <span>PAZARYERİ · BİLECİK</span>
+        </div>
+
+        <div class="sp-video-stage">
+          <video id="potteryVideo" playsinline preload="metadata" poster="gorseller/4/kinik-cark-kapak.jpg">
+            <source src="videolar/4/kinik-comlekcilik.mp4" type="video/mp4">
+          </video>
+
+          <!-- Şık Ortadaki Başlat/Durdur Butonu -->
+          <div class="sp-center-play" id="spCenterPlay" role="button" tabindex="0" aria-label="Videoyu Başlat">
+            <div class="sp-play-circle">▶</div>
+          </div>
+
+          <!-- Video dosyası henüz yoksa şık fotoğraflı çömlekçilik slaytı -->
+          <div class="sp-video-fallback" id="spVideoFb">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <span style="font-size:12px;font-weight:800;color:var(--ember-glow)">🏺 KINIK ÇÖMLEKÇİLİĞİ ATÖLYE TURU</span>
+              <button class="pot-tts sm" style="background:var(--ember);color:var(--kiln)" id="spFbTts" aria-label="Anlatımı dinle">🔊</button>
+            </div>
+            <div class="sp-fb-img" id="spFbImg"></div>
+            <p id="spFbTxt" style="font-size:13px;line-height:1.45;color:#FFF7EE"></p>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px">
+              <button class="btn-clay" id="spFbPrev" style="padding:4px 10px;font-size:11.5px">◀ Önceki</button>
+              <span id="spFbNum" style="font-size:12px;font-weight:700;color:var(--ember-glow)">1 / 3</span>
+              <button class="btn-clay" id="spFbNext" style="padding:4px 10px;font-size:11.5px">Sonraki ▶</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ÖZEL ŞIK VİDEO KONTROL ÇUBUĞU (Başlat/Durdur, İlerleme, Ses, Video Tam Ekran) -->
+        <div class="sp-controls" id="spControlsBar">
+          <button class="vc-btn" id="vcPlayBtn" title="Başlat / Durdur" aria-label="Başlat veya Durdur">▶</button>
+          <input type="range" class="vc-seek" id="vcSeek" min="0" max="100" value="0" aria-label="Video ilerleme çubuğu">
+          <span class="vc-time" id="vcTime">00:00 / 00:00</span>
+          <button class="vc-btn" id="vcMuteBtn" title="Video Sesi Aç / Kapat" aria-label="Video Sesi">🔊</button>
+          <button class="vc-btn" id="vcFsBtn" title="Videoyu Tam Ekran Yap" aria-label="Video Tam Ekran">⛶</button>
+        </div>
+      </div>
+
+      <!-- SAĞ: KINIK ÇÖMLEKÇİLİĞİ BİLGİSİ & BAŞLA -->
+      <div>
+        <span class="pottery-stamp-pill">🏺 ÜLKEM YANIMDA · BİLECİK 04 · YAŞAYAN MİRAS</span>
+        <h1 class="clay-heading" style="font-size:clamp(26px,3.8vw,42px);margin-top:14px">
+          <span class="terracotta-cut">Kınık Köyü</span> Çömlekçiliği
+        </h1>
+
+        <div style="display:flex;align-items:flex-start;gap:12px;margin:14px 0">
+          <button class="pot-tts" data-audio="giris_merhaba" data-text="Bilecik Pazaryeri'nin meşhur Kınık Köyü çömlek atölyesine hoş geldin! On dokuzuncu yüzyılın sonlarından bu yana kesintisiz devam eden Kınık çömlekçiliğinde, bölgenin demir zengini kırmızı toprağı dönen çarklarda ustalıkla şekillenir. Şimdi kırmızı kil yoğuracak, dönen üç boyutlu çömlekçi çarkında soruları bildikçe kendi vazonu adım adım büyütecek, süsleyip dokuz yüz derecelik odun fırınında pişireceksin!" aria-label="Girişi dinle">🔊</button>
+          <p style="font-size:15.5px;line-height:1.62;color:var(--ink-2);font-weight:600">
+            Pazaryeri ilçesine bağlı <strong>Kınık köyü</strong>, 19. yüzyılın sonlarından bu yana kesintisiz devam eden köklü bir çömlekçilik merkezidir. Bölgenin <strong>kırmızı toprağı</strong> geleneksel çarklarda ustalıkla şekillendirilerek nesilden nesile aktarılır.
+          </p>
+        </div>
+
+        <div class="craft-facts-grid">
+          <div class="cf-box">
+            <strong>🧱 Neden Kırmızı Toprak?</strong>
+            <small>İçindeki doğal demir mineralleri pişince kaba sıcak terrakota rengini ve sağlamlığı verir.</small>
+          </div>
+          <div class="cf-box">
+            <strong>🔥 950°C Odun Fırını</strong>
+            <small>Gözenekli pişmiş toprak testiler suyu yazın bile buzdolabı gibi serin tutar!</small>
+          </div>
+        </div>
+
+        <button class="btn-terra" id="startBtn" style="width:100%">🏺 Çömlekçi Önlüğünü Tak & Başla ▶</button>
+      </div>
+    </div>
+
+    <!-- Öğrenci Onurlandırma Bannerı: Asya Nabieva -->
+    <a class="asya-terracotta" href="https://drive.google.com/file/d/1Uw9u-AaN_GZadeP9yzn_Vro4BwgAT_fd/view?usp=drive_link" target="_blank" rel="noopener noreferrer">
+      <span class="at-tag">⭐ ÖĞRENCİ ÇALIŞMASI</span>
+      <span>Asya Nabieva'nın çalışmasının tamamına ulaşmak için tıklayınız.</span>
+      <span aria-hidden="true">↗</span>
+    </a>
+  </section>
+
+  <!-- ==================== AŞAMA 1: KIRMIZI KİL YOĞURMA & HAVA KABARCIĞI PATLATMA (YAZIM YANLIŞI) ==================== -->
+  <section class="pot-view" id="pv-1">
+    <div class="workshop-card">
+      <div class="master-guide">
+        <button class="pot-tts" data-audio="a1_yonerge" data-text="Birinci aşama, Kırmızı Kil Yoğurma! Çömlek çarkına geçmeden önce çamurun içindeki hava kabarcıklarını mutlaka patlatmalıyız, yoksa çömlek fırında çatlar! Kırmızı kilde yükselen kabarcıklardan yazımı yanlış olan beş kelimeye doğrudan dokunup patlat; doğru yazılmış kelimelere dokunma!" aria-label="Yönergeyi dinle">🔊</button>
+        <p><strong>1. AŞAMA · KİL YOĞURMA TEKNESİ (YAZIM YANLIŞLARINI AYIKLA):</strong> Çamurda hava kabarcığı kalırsa çömlek fırında çatlar! <strong>Yazımı YANLIŞ olan 5 kabarcığa</strong> dokunup patlat; <strong>doğru yazılanları</strong> kilde bırak!</p>
+      </div>
+
+      <div class="knead-grid">
+        <div class="knead-canvas-box">
+          <canvas id="kneadCanvas" width="660" height="360" aria-label="Kırmızı kil yoğurma ve kabarcık patlatma alanı"></canvas>
+        </div>
+
+        <div class="knead-info-col">
+          <div class="clay-purity-box">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <strong class="fd" style="font-size:14px;color:var(--ember-glow)">🧱 KİL KIVAMI</strong>
+              <span id="purityText" style="font-weight:800;font-size:14px;color:#fff">0 / 5 Kabarcık Temizlendi</span>
+            </div>
+            <div class="purity-bar"><div class="purity-fill" id="purityFill"></div></div>
+          </div>
+
+          <div class="kinik-lore-card">
+            <img src="gorseller/4/kirmizi-kil-yogurma.jpg" alt="Kınık Kırmızı Kil Yoğurma" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+            <div class="pot-fb" style="display:none;height:155px"><span style="font-size:40px">🧱</span><strong>Kınık Kırmızı Kili</strong><small>İyi yoğrulmuş kil ipek gibi yumuşak olur</small></div>
+            <div style="padding:12px 14px;font-size:13.5px;color:var(--ink-2);line-height:1.5">
+              💡 <strong>Usta Bilgisi:</strong> Çömlekçilikte kili yoğurmaya <em>“çamuru öze getirmek”</em> denir. İçindeki tek bir hava kabarcığı bile 950 derecede genleşip testiyi kırabilir!
+            </div>
+          </div>
+
+          <div class="fb-clay" id="fb1"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== AŞAMA 2: 3D DÖNEN ÇÖMLEKÇİ ÇARKI — ADIM ADIM VAZO ŞEKİLLENDİRME! ==================== -->
+  <section class="pot-view" id="pv-2">
+    <div class="workshop-card">
+      <div class="master-guide">
+        <button class="pot-tts" data-audio="a2_yonerge" data-text="İkinci aşama, Dönen Üç Boyutlu Çömlekçi Çarkı! Soldaki çarkta Kınık kili dönüyor ve hedef vazonun çizgisi görünüyor. Her doğru cevabında üç boyutlu çamur önce merkeze oturacak, sonra açılacak, yükselecek, karnı şişecek ve boynu şekillenerek eşsiz bir Kınık testisine dönüşecek! Alttaki pedal çubuğuyla çarkın hızını da ayarlayabilirsin!" aria-label="Yönergeyi dinle">🔊</button>
+        <p><strong>2. AŞAMA · 3D ÇÖMLEKÇİ ÇARKI (ADIM ADIM FORM VERME & ZANAAT SÖZ VARLIĞI):</strong> Soruları doğru yanıtla; her doğru hamlede <strong>3D dönen kil topağı</strong> gerçek çarkta adım adım <strong>Kınık Vazosu</strong>na dönüşsün!</p>
+      </div>
+
+      <div class="wheel-studio-grid">
+        <div class="three-wheel-frame">
+          <canvas id="three-wheel" aria-label="3D dönen çömlekçi çarkı ve şekillenen vazo"></canvas>
+          <div class="wheel-top-hud">
+            <span class="wh-pill" id="wheelFormPill">🌀 Şekil: 0 / 5 (Ham Kil Topağı)</span>
+            <span class="wh-pill" style="color:#fff">✋ Çarkı Çevirip İncele</span>
+          </div>
+          <div class="pedal-bar">
+            <span style="font-size:13px;font-weight:700;color:var(--ember-glow)">🦶 Çark Pedalı Hızı:</span>
+            <input type="range" id="wheelSpeedSlider" min="15" max="100" value="55" style="flex:1;accent-color:var(--ember)" aria-label="Çömlekçi çarkı dönüş hızı">
+            <span id="rpmLabel" style="font-size:12.5px;font-weight:700;min-width:62px">Orta Hız</span>
+          </div>
+        </div>
+
+        <div class="shape-panel">
+          <div class="stage-stepper-mini" id="wheelStepper"></div>
+
+          <div class="pot-question-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+              <strong class="fd" id="wheelStepTitle" style="font-size:13px;color:var(--terra-dark)">ADIM 1: MERKEZLEME</strong>
+              <button class="pot-tts sm" id="wheelQTts" aria-label="Soruyu dinle">🔊</button>
+            </div>
+            <p id="wheelCraftFact" style="font-size:13.5px;color:var(--glaze);font-weight:700;margin:6px 0;background:var(--glaze-soft);padding:8px 10px;border-radius:10px"></p>
+            <p id="wheelQuestion" style="font-size:17px;font-weight:800;color:var(--ink);line-height:1.45;margin-top:8px"></p>
+            <div class="paddle-opts" id="paddleOpts"></div>
+          </div>
+
+          <div class="fb-clay" id="fb2"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== AŞAMA 3: DERİ SERTLİĞİ & VİRGÜL OYMA STÜDYOSU ==================== -->
+  <section class="pot-view" id="pv-3">
+    <div class="workshop-card">
+      <div class="master-guide">
+        <button class="pot-tts" data-audio="a3_yonerge" data-text="Üçüncü aşama, gölgede kurutma ve desen oyma! Çömlek deri sertliğine gelince üzerine bezeme çizgileri oyulur. Türkçede virgül de tıpkı bu ince çizgi gibidir; yanlış yere konursa ya da unutulursa anlam karışır! Cümledeki anlam karışıklığını önlemek için virgülün gelmesi gereken doğru boşluğa dokun ve vazonun desenini oy!" aria-label="Yönergeyi dinle">🔊</button>
+        <p><strong>3. AŞAMA · DESEN OYMA & VİRGÜLÜN ANLAM GÜCÜ:</strong> Cümlede kimin ne yaptığı karışmasın diye <strong>virgül (,) konması gereken doğru aralığa</strong> dokun; her doğru hamlede vazona yeni bir bezeme kuşağı oysun!</p>
+      </div>
+
+      <div class="carve-grid">
+        <div class="vase-carve-preview">
+          <strong class="fd" style="font-size:13px;color:var(--ember-glow);display:block;margin-bottom:8px">🏺 DERİ SERTLİĞİ BEZEME VAZOSU</strong>
+          <svg viewBox="0 0 220 260" aria-label="Bezeme yapılan toprak vazo">
+            <!-- Vazo gövdesi -->
+            <path d="M78 24 H142 L134 62 C172 95 182 155 154 218 L142 242 H78 L66 218 C38 155 48 95 86 62 Z" fill="#C45328" stroke="#FFF4E6" stroke-width="3.5"/>
+            <!-- 4 Oyma Bezeme Kuşağı (Her doğru virgülde parlar!) -->
+            <path id="cb0" class="carve-band" d="M84 56 H136" stroke="#FFD37A" stroke-width="6" stroke-dasharray="10 6" stroke-linecap="round"/>
+            <path id="cb1" class="carve-band" d="M58 118 Q74 102 90 118 T122 118 T154 118" fill="none" stroke="#FFD37A" stroke-width="5" stroke-linecap="round"/>
+            <path id="cb2" class="carve-band" d="M54 162 L70 148 L86 162 L102 148 L118 162 L134 148 L150 162 L166 148" fill="none" stroke="#7FE9F0" stroke-width="4.5" stroke-linejoin="round"/>
+            <path id="cb3" class="carve-band" d="M68 206 H152" stroke="#FFD37A" stroke-width="6" stroke-dasharray="6 8" stroke-linecap="round"/>
+          </svg>
+          <small id="carveStatus" style="color:#E9CEB3;font-weight:700">Oyulan Bezeme Kuşağı: 0 / 4</small>
+        </div>
+
+        <div class="comma-bench">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+            <strong class="fd" id="commaCount" style="font-size:14px;color:var(--terra-dark)">DESEN 1 / 4</strong>
+            <button class="pot-tts sm" id="commaTts" aria-label="Cümleyi dinle">🔊</button>
+          </div>
+          <p id="commaClue" style="font-size:14.5px;font-weight:700;color:var(--glaze)"></p>
+
+          <div class="comma-ribbon" id="commaRibbon"></div>
+          <div class="fb-clay" id="fb3"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== AŞAMA 4: GELENEKSEL ÇAM ODUNU FIRINI (950°C SEBEP vs AMAÇ) ==================== -->
+  <section class="pot-view" id="pv-4">
+    <div class="workshop-card">
+      <div class="master-guide">
+        <button class="pot-tts" data-audio="a4_yonerge" data-text="Dördüncü aşama, Geleneksel Çam Odunu Fırını! Kınık çömleklerini dokuz yüz elli derecede pişirmek için çam odunlarını doğru ateş haznesine atacağız. Odunun üzerindeki cümleyi dinle: bir olayın geçmişteki nedenini açıklıyorsa Neden Sonuç haznesine, ileriye dönük bir hedefi anlatıyorsa Amaç Sonuç haznesine at!" aria-label="Yönergeyi dinle">🔊</button>
+        <p><strong>4. AŞAMA · 950°C ODUN FIRINI (NEDEN–SONUÇ vs AMAÇ–SONUÇ):</strong> Çam odunu cümlesini oku! Gerçekleşmiş bir sebebi anlatıyorsa <strong>Neden–Sonuç</strong>, bir hedefi anlatıyorsa <strong>Amaç–Sonuç</strong> ocağına at ve fırını 950°C’ye çıkar!</p>
+      </div>
+
+      <div class="kiln-layout">
+        <div class="furnace-visual">
+          <strong class="fd" style="font-size:13.5px;color:var(--ember-glow)">🔥 KINIK ODUN FIRINI ISI GÖSTERGESİ</strong>
+          <div class="thermometer-wrap">
+            <div class="therm-track"><div class="therm-fill" id="thermFill"></div></div>
+            <strong id="tempReadout" style="color:var(--ember-glow);font-size:17px;min-width:66px">150°C</strong>
+          </div>
+
+          <div class="kiln-chamber" id="kilnChamber">
+            <svg class="kiln-pot-svg" id="kilnPotSvg" viewBox="0 0 120 140" aria-label="Fırında pişen çömlek">
+              <path d="M40 16 H80 L76 38 C98 56 104 90 88 124 H32 C16 90 22 56 44 38 Z" fill="#C7B6A2" id="bakingPotFill" stroke="#FFF4E6" stroke-width="3"/>
+            </svg>
+          </div>
+          <small id="kilnStageNote" style="display:block;margin-top:8px;color:#E5C6A8">Çiğ kil fırında ısınıyor... (0 / 4 Odun)</small>
+        </div>
+
+        <div class="log-desk">
+          <div class="pine-log-card">
+            <div>
+              <small id="logCount" style="color:var(--ember-glow);font-weight:800;display:block">🪵 ÇAM ODUNU 1 / 4</small>
+              <p id="logSentence" style="font-size:17.5px;font-weight:700;line-height:1.45;margin-top:4px"></p>
+            </div>
+            <button class="pot-tts sm" style="background:var(--ember);color:var(--kiln)" id="logTts" aria-label="Cümleyi dinle">🔊</button>
+          </div>
+
+          <div class="fireboxes-row">
+            <button class="firebox-btn fb-cause" id="btnCause">
+              <span style="font-size:26px">🔥</span>
+              <strong class="fd" style="font-size:15px">NEDEN–SONUÇ</strong>
+              <small style="opacity:.92">Bir sebep yüzünden oldu ("-dığı için")</small>
+            </button>
+            <button class="firebox-btn fb-goal" id="btnGoal">
+              <span style="font-size:26px">🎯</span>
+              <strong class="fd" style="font-size:15px">AMAÇ–SONUÇ</strong>
+              <small style="opacity:.92">Bir hedef uğruna yapılır ("-mak için")</small>
+            </button>
+          </div>
+
+          <div class="fb-clay" id="fb4"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== AŞAMA 5: KINIK ÇÖMLEK SERGİSİ & SIRLAMA ATÖLYESİ ==================== -->
+  <section class="pot-view" id="pv-5">
+    <div class="workshop-card">
+      <div class="master-guide">
+        <button class="pot-tts" data-audio="a5_yonerge" data-text="Final aşaması, Kınık Çömlek Sergisi ve Sırlama Atölyesi! Soldaki dört geleneksel Kınık toprağı kabını sağdaki günlük kullanım alanıyla eşleştir! Sağdaki sır havuzundan da kendi pişmiş vazona istediğin parlak rengi seçip ustalık vitrinine yerleştir!" aria-label="Yönergeyi dinle">🔊</button>
+        <p><strong>5. AŞAMA · KINIK KAPLARI & SIRLAMA ATÖLYESİ (EŞLEŞTİRME & KÜLTÜREL İŞLEV):</strong> 4 geleneksel Kınık kabını <strong>günlük göreviyle eşleştir</strong> ve kendi pişmiş vazonun <strong>sır rengini</strong> seç!</p>
+      </div>
+
+      <div class="glaze-studio">
+        <div>
+          <div class="vessel-match-cols">
+            <div class="vm-col" id="vesselLeftCol"></div>
+            <div class="vm-col" id="vesselRightCol"></div>
+          </div>
+          <div class="fb-clay" id="fb5"></div>
+        </div>
+
+        <div class="glaze-dip-box">
+          <strong class="fd" style="font-size:13.5px;color:var(--ember-glow)">✨ KENDİ KINIK VAZONU SIRLA</strong>
+          <svg viewBox="0 0 200 220" style="width:170px;height:auto;margin:0 auto" aria-label="Sırlanan Kınık Vazosu">
+            <defs>
+              <linearGradient id="vaseShine" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#fff" stop-opacity=".42"/>
+                <stop offset="50%" stop-color="#fff" stop-opacity="0"/>
+                <stop offset="100%" stop-color="#000" stop-opacity=".28"/>
+              </linearGradient>
+            </defs>
+            <path id="finalVaseBody" d="M68 20 H132 L124 54 C162 84 170 138 144 192 L134 210 H66 L56 192 C30 138 38 84 76 54 Z" fill="#C2461C" stroke="#FFF4E6" stroke-width="3.5"/>
+            <path d="M68 20 H132 L124 54 C162 84 170 138 144 192 L134 210 H66 L56 192 C30 138 38 84 76 54 Z" fill="url(#vaseShine)"/>
+            <path d="M52 108 Q68 96 84 108 T116 108 T148 108" fill="none" stroke="#FFD37A" stroke-width="4" stroke-linecap="round"/>
+          </svg>
+
+          <div class="glaze-swatches" id="glazeSwatches">
+            <button class="glaze-sw on" style="background:#C2461C" data-col="#C2461C">🔥 Doğal Terrakota</button>
+            <button class="glaze-sw" style="background:#0F5E66" data-col="#0F5E66">💧 Turkuaz Sır</button>
+            <button class="glaze-sw" style="background:#1E3A8A" data-col="#1E3A8A">🌌 Çini Laciverti</button>
+            <button class="glaze-sw" style="background:#1E6B47" data-col="#1E6B47">🌿 Zümrüt Sır</button>
+          </div>
+          <small style="color:#E5C6A8;font-size:12.5px">Sır, çömleği su geçirmez ve cam gibi parlak yapan ince mineral kaplamadır!</small>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== FİNAL: KINIK ÇÖMLEK USTASI VİTRİNİ ==================== -->
+  <section class="pot-view" id="pv-final">
+    <div class="potter-finale">
+      <span class="at-tag" style="display:inline-block;margin-bottom:12px;font-size:13px">🏺 KINIK KÖYÜ ÇÖMLEKÇİLİĞİ TAMAMLANDI!</span>
+      <h2 class="fd" style="font-size:clamp(26px,4.2vw,44px);color:var(--ember-glow);margin-bottom:10px">
+        Kınık’ın Genç Çömlek Ustası Oldun!
+      </h2>
+      <div style="display:inline-flex;align-items:center;gap:12px;max-width:720px">
+        <button class="pot-tts" style="background:var(--ember);color:var(--kiln)" data-audio="final_tebrik" data-text="Eline sağlık genç usta! Kırmızı kili yoğurup hava kabarcıklarını temizledin, dönen üç boyutlu çömlekçi çarkında kendi vazonu adım adım şekillendirdin, virgülle desenlerini oydun, dokuz yüz elli derecelik odun fırınında pişirdin ve Kınık kaplarını eşleştirip sırladın! Kınık köyünün bu köklü mirası seninle yaşamaya devam ediyor!" aria-label="Tebriği dinle">🔊</button>
+        <p style="color:#F6E5D4;font-size:15.5px;text-align:left">
+          Ham kırmızı topraktan 950°C’de pişmiş parlak Kınık vazosuna kadar bir çömleğin tüm yolculuğunu kendi ellerinle tamamladın!
+        </p>
+      </div>
+
+      <div class="kinik-gallery-strip">
+        <div class="kg-shot">
+          <img src="gorseller/4/kirmizi-kil-yogurma.jpg" alt="Kırmızı Kil Yoğurma" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="pot-fb" style="display:none;height:106px"><span style="font-size:32px">🧱</span></div>
+          <strong>Kırmızı Kil</strong>
+        </div>
+        <div class="kg-shot">
+          <img src="gorseller/4/kinik-cark-kapak.jpg" alt="Kınık Çömlekçi Çarkı" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="pot-fb" style="display:none;height:106px"><span style="font-size:32px">🌀</span></div>
+          <strong>Çömlekçi Çarkı</strong>
+        </div>
+        <div class="kg-shot">
+          <img src="gorseller/4/kinik-testi.jpg" alt="Kınık Toprak Testi" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="pot-fb" style="display:none;height:106px"><span style="font-size:32px">🏺</span></div>
+          <strong>Kınık Testisi</strong>
+        </div>
+        <div class="kg-shot">
+          <img src="gorseller/4/kinik-guvec.jpg" alt="Kınık Toprak Güveç" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="pot-fb" style="display:none;height:106px"><span style="font-size:32px">🍲</span></div>
+          <strong>Toprak Güveç</strong>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+        <button class="btn-glaze" id="kilnBellBtn" style="border-color:var(--ember-glow)">🔔 Fırın Kapağını Aç & Kutla!</button>
+        <a class="btn-terra" href="https://memleketim.github.io/11/index.html" style="border-color:var(--ember-glow)">🗺️ Bilecik Haritasına Dön</a>
+        <button class="btn-clay" id="replayBtn">🔄 Yeni Çömlek Yap</button>
+      </div>
+    </div>
+
+    <a class="asya-terracotta" href="https://drive.google.com/file/d/1Uw9u-AaN_GZadeP9yzn_Vro4BwgAT_fd/view?usp=drive_link" target="_blank" rel="noopener noreferrer">
+      <span class="at-tag">⭐ ÖĞRENCİ ÇALIŞMASI</span>
+      <span>Asya Nabieva'nın çalışmasının tamamına ulaşmak için tıklayınız.</span>
+      <span aria-hidden="true">↗</span>
+    </a>
+  </section>
+
+</main>
+
+<script>
+(() => {
+'use strict';
+
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i = a.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+/* =========================================================
+   1. HİBRİT SES MOTORU (MP3 -> AI TTS YEDEK + ÇARK/SERAMİK SFX)
+   ========================================================= */
+let muted = false, curAudio = null, activeTts = null, trVoice = null, ac = null;
+
+function initVoices(){
+  try{
+    const list = window.speechSynthesis ? speechSynthesis.getVoices() : [];
+    trVoice = list.find(v => /^tr/i.test(v.lang)) || null;
+  }catch(e){}
+}
+if('speechSynthesis' in window){ initVoices(); speechSynthesis.onvoiceschanged = initVoices; }
+
+function getAC(){
+  try{
+    if(!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+    if(ac.state === 'suspended') ac.resume();
+  }catch(e){}
+  return ac;
+}
+function playTone(f, d, dur, type='sine', vol=0.12, slide=null){
+  if(muted) return;
+  const ctx = getAC(); if(!ctx) return;
+  try{
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, ctx.currentTime + d);
+    if(slide) o.frequency.exponentialRampToValueAtTime(slide, ctx.currentTime + d + dur);
+    o.connect(g); g.connect(ctx.destination);
+    const t = ctx.currentTime + d;
+    g.gain.setValueAtTime(0.001, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.start(t); o.stop(t + dur + 0.04);
+  }catch(e){}
+}
+
+const sfx = {
+  pop(){ playTone(340, 0, .09, 'sine', .14, 720); },
+  shape(){ playTone(260, 0, .18, 'triangle', .11, 520); playTone(520, .08, .2, 'sine', .1, 780); },
+  carve(){ playTone(980, 0, .07, 'triangle', .1, 620); playTone(1240, .05, .09, 'sine', .08); },
+  fire(){ playTone(140, 0, .24, 'sawtooth', .06, 260); playTone(440, .08, .18, 'triangle', .11, 660); },
+  ceramicClink(){ playTone(1380, 0, .14, 'sine', .11); playTone(1860, .05, .18, 'sine', .08); },
+  ok(){ [523,659,784,1046].forEach((f,i)=>playTone(f, i*.07, .24, 'triangle', .13)); },
+  err(){ playTone(250, 0, .14, 'triangle', .1); playTone(185, .1, .2, 'triangle', .09); },
+  fanfare(){ [523,659,784,1046,1318,1568].forEach((f,i)=>playTone(f, i*.08, .44, 'triangle', .14)); }
+};
+
+function stopVoice(){
+  if(curAudio){ try{ curAudio.pause(); curAudio.currentTime = 0; }catch(e){} curAudio = null; }
+  try{ if('speechSynthesis' in window) speechSynthesis.cancel(); }catch(e){}
+  if(activeTts){ activeTts.classList.remove('speaking'); activeTts = null; }
+}
+function speakAI(txt, btn){
+  if(muted || !txt) return;
+  try{
+    if('speechSynthesis' in window){
+      const u = new SpeechSynthesisUtterance(txt);
+      u.lang = 'tr-TR'; if(trVoice) u.voice = trVoice;
+      u.rate = 0.88; u.pitch = 1.04;
+      u.onend = u.onerror = () => { if(btn) btn.classList.remove('speaking'); };
+      if(btn){ btn.classList.add('speaking'); activeTts = btn; }
+      speechSynthesis.speak(u);
+    }
+  }catch(e){ if(btn) btn.classList.remove('speaking'); }
+}
+function playVoice(key, txt, btn=null){
+  stopVoice();
+  if(muted) return;
+  getAC();
+  if(!key){ speakAI(txt, btn); return; }
+  try{
+    const a = new Audio(`sesler/4/${key}.mp3`);
+    curAudio = a;
+    if(btn){ btn.classList.add('speaking'); activeTts = btn; }
+    let fbDone = false;
+    const fb = () => { if(fbDone) return; fbDone = true; curAudio = null; speakAI(txt, btn); };
+    a.onerror = fb;
+    a.onended = () => { if(btn) btn.classList.remove('speaking'); curAudio = null; };
+    const p = a.play();
+    if(p && p.catch) p.catch(fb);
+  }catch(e){ speakAI(txt, btn); }
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('.pot-tts');
+  if(!b) return;
+  e.stopPropagation();
+  playVoice(b.dataset.audio || '', b.dataset.text || '', b);
+});
+
+/* Genel Tam Ekran & Ses */
+const muteBtn = document.getElementById('muteBtn');
+muteBtn.addEventListener('click', () => {
+  muted = !muted;
+  if(muted) stopVoice();
+  muteBtn.classList.toggle('muted', muted);
+  muteBtn.innerHTML = muted ? '🔇 <span class="c-txt">Kapalı</span>' : '🔊 <span class="c-txt">Ses</span>';
+});
+
+const fullBtn = document.getElementById('fullBtn');
+const canFS = !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
+if(!canFS) fullBtn.style.display = 'none';
+fullBtn.addEventListener('click', () => {
+  sfx.ceramicClink();
+  try{
+    const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+    if(!fsEl){
+      const req = document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen;
+      if(req) req.call(document.documentElement).catch?.(()=>{});
+    } else {
+      const exit = document.exitFullscreen || document.webkitExitFullscreen;
+      if(exit) exit.call(document).catch?.(()=>{});
+    }
+  }catch(e){}
+});
+document.addEventListener('fullscreenchange', () => {
+  const isFS = !!document.fullscreenElement;
+  fullBtn.innerHTML = isFS ? '🗗 <span class="c-txt">Çık</span>' : '⛶ <span class="c-txt">Tam Ekran</span>';
+});
+
+/* =========================================================
+   2. KAPAK ÖZEL ÇÖMLEKÇİLİK VİDEO OYNATICISI (BAŞLAT/DURDUR/SES/TAM EKRAN + YEDEK)
+   ========================================================= */
+const SP_SLIDES = [
+  { img:'gorseller/4/kinik-cark-kapak.jpg', txt:'Bilecik Pazaryeri’ndeki Kınık köyünde 19. yüzyıldan beri çömlekçi çarkları hiç durmadan dönüyor.' },
+  { img:'gorseller/4/kirmizi-kil-yogurma.jpg', txt:'Yörenin demir zengini kırmızı toprağı suyla yoğrulur, havası alınır ve çarkta ustaların elleriyle şekillenir.' },
+  { img:'gorseller/4/kinik-testi.jpg', txt:'Gölgede kuruyan kaplar odun fırınında 950°C’de pişerek suyu serin tutan testilere ve lezzetli güveçlere dönüşür.' }
+];
+let spFbIdx = 0;
+
+(function setupCoverPlayer(){
+  const vid = document.getElementById('potteryVideo');
+  const centerPlay = document.getElementById('spCenterPlay');
+  const playBtn = document.getElementById('vcPlayBtn');
+  const seek = document.getElementById('vcSeek');
+  const timeEl = document.getElementById('vcTime');
+  const vMuteBtn = document.getElementById('vcMuteBtn');
+  const vFsBtn = document.getElementById('vcFsBtn');
+  const shell = document.getElementById('coverPlayerShell');
+  const fb = document.getElementById('spVideoFb');
+  const ctrlBar = document.getElementById('spControlsBar');
+
+  function fmt(sec){
+    if(!isFinite(sec)) return '00:00';
+    const m = Math.floor(sec/60), s = Math.floor(sec%60);
+    return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  }
+  function togglePlay(){
+    if(fb.classList.contains('active')) return;
+    if(vid.paused){ vid.play().catch(()=>{}); } else { vid.pause(); }
+  }
+  playBtn.addEventListener('click', togglePlay);
+  centerPlay.addEventListener('click', togglePlay);
+  vid.addEventListener('click', togglePlay);
+
+  vid.addEventListener('play', () => {
+    playBtn.textContent = '⏸';
+    centerPlay.classList.add('hidden');
+  });
+  vid.addEventListener('pause', () => {
+    playBtn.textContent = '▶';
+    centerPlay.classList.remove('hidden');
+  });
+  vid.addEventListener('timeupdate', () => {
+    if(vid.duration){
+      seek.value = (vid.currentTime / vid.duration) * 100;
+      timeEl.textContent = `${fmt(vid.currentTime)} / ${fmt(vid.duration)}`;
+    }
+  });
+  seek.addEventListener('input', () => {
+    if(vid.duration) vid.currentTime = (seek.value / 100) * vid.duration;
+  });
+  vMuteBtn.addEventListener('click', () => {
+    vid.muted = !vid.muted;
+    vMuteBtn.textContent = vid.muted ? '🔇' : '🔊';
+  });
+  vFsBtn.addEventListener('click', () => {
+    try{
+      if(document.fullscreenElement){
+        document.exitFullscreen?.();
+      } else if(shell.requestFullscreen){
+        shell.requestFullscreen().catch(()=>{});
+      } else if(vid.webkitEnterFullscreen){
+        vid.webkitEnterFullscreen();
+      }
+    }catch(e){}
+  });
+
+  const showFb = () => {
+    vid.style.display = 'none';
+    centerPlay.classList.add('hidden');
+    ctrlBar.style.display = 'none';
+    fb.classList.add('active');
+    renderSpSlide();
+  };
+  vid.addEventListener('error', showFb, true);
+  const src = vid.querySelector('source'); if(src) src.addEventListener('error', showFb);
+  setTimeout(() => { if(vid.networkState === 3 || (vid.readyState === 0 && vid.error)) showFb(); }, 1100);
+})();
+
+function renderSpSlide(){
+  const sl = SP_SLIDES[spFbIdx];
+  document.getElementById('spFbImg').innerHTML = `
+    <img src="${sl.img}" alt="Kınık Çömlekçiliği" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+    <div class="pot-fb" style="display:none"><span style="font-size:38px">🏺</span><strong>Kınık Köyü Çömlekçiliği</strong></div>
+  `;
+  document.getElementById('spFbTxt').textContent = sl.txt;
+  document.getElementById('spFbNum').textContent = `${spFbIdx+1} / ${SP_SLIDES.length}`;
+  const tb = document.getElementById('spFbTts');
+  tb.dataset.audio = `kapak_slayt${spFbIdx+1}`; tb.dataset.text = sl.txt;
+}
+document.getElementById('spFbPrev').addEventListener('click', () => { sfx.pop(); spFbIdx = (spFbIdx - 1 + SP_SLIDES.length)%SP_SLIDES.length; renderSpSlide(); });
+document.getElementById('spFbNext').addEventListener('click', () => { sfx.pop(); spFbIdx = (spFbIdx + 1)%SP_SLIDES.length; renderSpSlide(); });
+
+/* =========================================================
+   3. EKRAN GEZİNME, DİSK ÇUBUĞU & KONFETİ
+   ========================================================= */
+const doneDisc = {1:false, 2:false, 3:false, 4:false, 5:false};
+let curStage = 0;
+
+function goView(id){
+  stopVoice();
+  kneadRunning = false;
+  try{ const v = document.getElementById('potteryVideo'); if(v && !v.paused) v.pause(); }catch(e){}
+  document.querySelectorAll('.pot-view').forEach(v => v.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({ top:0, behavior:'smooth' });
+
+  const m = id.match(/pv-(\d)/);
+  curStage = m ? +m[1] : 0;
+  document.querySelectorAll('.clay-disc').forEach(d => {
+    const n = +d.dataset.d;
+    d.classList.toggle('active', n === curStage);
+    d.classList.toggle('done', !!doneDisc[n]);
+  });
+
+  if(id === 'pv-1') initStage1();
+  if(id === 'pv-2'){ initStage2(); setTimeout(initThreeWheel, 80); }
+  if(id === 'pv-3') initStage3();
+  if(id === 'pv-4') initStage4();
+  if(id === 'pv-5') initStage5();
+  if(id === 'pv-final') initFinal();
+}
+
+function setFB(id, type, html, audioKey='', txt=''){
+  const el = document.getElementById(id);
+  el.className = `fb-clay show ${type}`;
+  el.innerHTML = `<span>${html}</span>`;
+  if(txt) playVoice(audioKey, txt);
+}
+
+function confetti(n=65){
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const layer = document.getElementById('confetti-layer');
+  const cols = ['#B83E16','#E35B2B','#FF9F38','#0F5E66','#0E6B47','#FFD37A'];
+  for(let i=0;i<n;i++){
+    const d = document.createElement('div');
+    d.className = 'cf-c';
+    d.style.left = Math.random()*100 + 'vw';
+    d.style.background = cols[i % cols.length];
+    d.style.setProperty('--d', (1.7 + Math.random()*1.5) + 's');
+    d.style.setProperty('--x', (Math.random()*220 - 110) + 'px');
+    d.style.setProperty('--r', (Math.random()*720 - 360) + 'deg');
+    d.style.animationDelay = (Math.random()*0.35) + 's';
+    layer.appendChild(d);
+    setTimeout(() => d.remove(), 3600);
+  }
+}
+
+document.getElementById('startBtn').addEventListener('click', () => { sfx.ceramicClink(); goView('pv-1'); });
+document.getElementById('homeBtn').addEventListener('click', () => { sfx.pop(); goView('pv-intro'); });
+
+/* =========================================================
+   4. AŞAMA 1 — KIRMIZI KİL YOĞURMA & HAVA KABARCIĞI PATLATMA (YAZIM YANLIŞI)
+   ========================================================= */
+const WRONG_BUBBLES = [
+  { word:'yalnış', fix:'yanlış' },
+  { word:'herkez', fix:'herkes' },
+  { word:'çömlekci', fix:'çömlekçi' },
+  { word:'toprakda', fix:'toprakta' },
+  { word:'kiprik', fix:'kirpik' }
+];
+const RIGHT_BUBBLES = ['çömlek', 'kırmızı', 'sanatçı', 'fırın', 'testi'];
+
+let kneadRunning = false, kneadInited = false, poppedCnt = 0;
+let bubbles = [], popSparks = [];
+
+function initStage1(){
+  poppedCnt = 0;
+  bubbles = [];
+  popSparks = [];
+  updatePurityUI();
+  document.getElementById('fb1').className = 'fb-clay';
+
+  // 5 yanlış + 3 doğru kabarcığı kırmızı kil yüzeyine yerleştir
+  const wList = shuffle(WRONG_BUBBLES);
+  const rList = shuffle(RIGHT_BUBBLES).slice(0, 3);
+  wList.forEach((item, i) => {
+    bubbles.push({
+      x: 95 + (i%3)*210 + Math.random()*40,
+      y: 85 + Math.floor(i/3)*155 + Math.random()*35,
+      vx:(Math.random()-0.5)*1.1, vy:(Math.random()-0.5)*0.9,
+      r: 50, word:item.word, fix:item.fix, isWrong:true, ph:i
+    });
+  });
+  rList.forEach((w, i) => {
+    bubbles.push({
+      x: 165 + i*180,
+      y: 250 + (i%2)*40 - 30,
+      vx:(Math.random()-0.5)*1.0, vy:(Math.random()-0.5)*0.8,
+      r: 46, word:w, isWrong:false, ph:i+5
+    });
+  });
+
+  if(!kneadInited){
+    kneadInited = true;
+    setupKneadEvents();
+  }
+  kneadRunning = true;
+  requestAnimationFrame(kneadLoop);
+}
+
+function updatePurityUI(){
+  document.getElementById('purityText').textContent = `${poppedCnt} / 5 Kabarcık Temizlendi`;
+  document.getElementById('purityFill').style.width = `${(poppedCnt/5)*100}%`;
+}
+
+function setupKneadEvents(){
+  const c = document.getElementById('kneadCanvas');
+  c.addEventListener('pointerdown', e => {
+    if(!kneadRunning) return;
+    const rect = c.getBoundingClientRect();
+    const x = (e.clientX - rect.left)*(c.width/rect.width);
+    const y = (e.clientY - rect.top)*(c.height/rect.height);
+
+    for(let i = bubbles.length - 1; i >= 0; i--){
+      const b = bubbles[i];
+      if(Math.hypot(b.x - x, b.y - y) <= b.r + 8){
+        if(b.isWrong){
+          sfx.pop();
+          bubbles.splice(i, 1);
+          poppedCnt++;
+          updatePurityUI();
+          for(let k=0;k<12;k++){
+            popSparks.push({ x:b.x, y:b.y, vx:(Math.random()-0.5)*7, vy:(Math.random()-0.5)*7, life:1 });
+          }
+          if(poppedCnt >= 5){
+            kneadRunning = false;
+            doneDisc[1] = true;
+            document.querySelector('.clay-disc[data-d="1"]').classList.add('done');
+            confetti(65);
+            sfx.ok();
+            setFB('fb1', 'ok',
+              `🧱 Kil ipek gibi oldu! 5 yazım hatası kabarcığını da patlattın! <button class="btn-glaze" style="padding:8px 18px;font-size:14px" id="toP2">3D Çömlekçi Çarkına Geç ▶</button>`,
+              'a1_tamam', 'Harika! Tüm yazım yanlışı kabarcıklarını patlatıp kırmızı kili hazır ettin. Şimdi dönen üç boyutlu çömlekçi çarkına geçebilirsin!');
+            document.getElementById('toP2').addEventListener('click', () => { sfx.shape(); goView('pv-2'); });
+          } else {
+            setFB('fb1', 'ok', `💥 Patladı! "${b.word}" yanlıştı, doğrusu: <b>${b.fix}</b>!`, '', `Doğru! ${b.fix} diye yazılır.`);
+          }
+        } else {
+          sfx.err();
+          b.vx *= -1.4; b.vy *= -1.4;
+          setFB('fb1', 'err', `🧱 "${b.word}" doğru yazılmış bir kelime! Sadece yazımı YANLIŞ olan hava kabarcıklarını patlat!`, 'tekrar_dene', `${b.word} doğru yazılmış. Yazımı yanlış olan kabarcıkları patlat.`);
+        }
+        break;
+      }
+    }
+  });
+}
+
+function kneadLoop(){
+  if(!kneadRunning || curStage !== 1) return;
+  requestAnimationFrame(kneadLoop);
+
+  const c = document.getElementById('kneadCanvas');
+  const ctx = c.getContext('2d');
+  const W = c.width, H = c.height;
+  const t = Date.now() * 0.003;
+
+  // Islak kırmızı kil tabanı
+  const grad = ctx.createRadialGradient(W/2, H/2, 30, W/2, H/2, 380);
+  grad.addColorStop(0, '#C7582C'); grad.addColorStop(1, '#75270C');
+  ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
+
+  // Yoğurma dairesel el izleri
+  ctx.strokeStyle = 'rgba(255,211,122,0.12)'; ctx.lineWidth = 4;
+  for(let r=60; r<320; r+=55){
+    ctx.beginPath(); ctx.arc(W/2, H/2, r + Math.sin(t + r)*4, 0, Math.PI*2); ctx.stroke();
+  }
+
+  // Kabarcıkları güncelle & çiz
+  bubbles.forEach(b => {
+    b.x += b.vx; b.y += b.vy;
+    if(b.x < b.r + 12 || b.x > W - b.r - 12) b.vx *= -1;
+    if(b.y < b.r + 12 || b.y > H - b.r - 12) b.vy *= -1;
+    const rad = b.r + Math.sin(t*1.5 + b.ph)*3;
+
+    ctx.beginPath(); ctx.arc(b.x, b.y, rad, 0, Math.PI*2);
+    ctx.fillStyle = 'rgba(255, 245, 234, 0.94)';
+    ctx.fill();
+    ctx.lineWidth = 3.5;
+    ctx.strokeStyle = '#FFD37A';
+    ctx.stroke();
+
+    // Kabarcık parıltısı
+    ctx.beginPath(); ctx.arc(b.x - rad*0.35, b.y - rad*0.35, 8, 0, Math.PI*2);
+    ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.fill();
+
+    ctx.fillStyle = '#23110A';
+    ctx.font = '800 17px "Work Sans", sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(b.word, b.x, b.y);
+  });
+
+  // Patlama kıvılcımları
+  popSparks.forEach(p => {
+    p.x += p.vx; p.y += p.vy; p.life -= 0.04;
+    ctx.fillStyle = `rgba(255, 211, 122, ${Math.max(0,p.life)})`;
+    ctx.beginPath(); ctx.arc(p.x, p.y, 5, 0, Math.PI*2); ctx.fill();
+  });
+  popSparks = popSparks.filter(p => p.life > 0);
+}
+
+/* =========================================================
+   5. AŞAMA 2 — GERÇEK 3D DÖNEN ÇÖMLEKÇİ ÇARKI & ADIM ADIM MORPHING!
+   ========================================================= */
+/* 6 profil noktası seti (Her aşama 10 yüksekliğe sahip [r, y] profili — yumuşak morphing!) */
+const POT_PROFILES = [
+  // 0: Ham Kırmızı Kil Topağı
+  [[0.0,0],[1.05,0],[1.15,0.28],[1.12,0.62],[0.95,0.92],[0.65,1.12],[0.32,1.22],[0.0,1.25]],
+  // 1: Merkezlenmiş Kubbe Topak
+  [[0.0,0],[0.92,0],[1.02,0.35],[1.0,0.75],[0.88,1.12],[0.68,1.42],[0.42,1.58],[0.15,1.62]],
+  // 2: İçi Açılmış Çanak / Kâse
+  [[0.0,0],[0.82,0],[0.95,0.38],[1.08,0.82],[1.14,1.22],[1.08,1.62],[0.96,1.88],[0.85,1.85]],
+  // 3: Yükseltilmiş Silindir Gövde
+  [[0.0,0],[0.75,0],[0.85,0.45],[0.94,0.98],[0.98,1.52],[0.92,2.05],[0.84,2.45],[0.76,2.42]],
+  // 4: Şişkin Karınlı Kınık Gövdesi
+  [[0.0,0],[0.72,0],[0.92,0.48],[1.28,1.08],[1.32,1.62],[1.02,2.15],[0.68,2.52],[0.62,2.48]],
+  // 5: Tamamlanmış İnce Boyunlu, Kıvrık Ağızlı Kınık Vazosu / Testisi!
+  [[0.0,0],[0.72,0],[0.95,0.48],[1.32,1.08],[1.35,1.62],[0.88,2.15],[0.46,2.62],[0.74,2.95]]
+];
+
+const WHEEL_STEPS = [
+  {
+    stepName:'1. MERKEZLEME',
+    fact:'💡 Çarkta ilk iş, ıslak kili tam ortaya (merkeze) oturtmaktır; yoksa vazo yalpalar!',
+    q:'“Bilecik’in Kınık köyünde çömlekçilik iki asırdır sürer.” Cümledeki "asır" sözcüğünün anlamı nedir?',
+    correct:'Yüzyıl (100 yıllık dönem)',
+    opts:['Yüzyıl (100 yıllık dönem)', 'Bir haftalık tatil', 'Çömlek boyası'],
+    audio:'a2_s1'
+  },
+  {
+    stepName:'2. ORTASINI AÇMA',
+    fact:'💡 Usta başparmaklarıyla dönen topağın tam ortasına bastırıp iç boşluğu açar.',
+    q:'Çarkta elleriyle çamurdan eşsiz eserler üreten kişiye Türkçede ne ad verilir?',
+    correct:'Zanaatkâr / Usta',
+    opts:['Makinist', 'Zanaatkâr / Usta', 'Kaptan'],
+    audio:'a2_s2'
+  },
+  {
+    stepName:'3. DUVAR YÜKSELTME',
+    fact:'💡 Çamur suyla kayganlaştırılarak parmaklar arasında yukarı doğru çekilip yükseltilir.',
+    q:'“Usta, dönen çarkta kili ___ yükseltti.” Boşluğa eylemin nasıl yapıldığını anlatan sözcük hangisidir?',
+    correct:'özenle',
+    opts:['dün', 'burada', 'özenle'],
+    audio:'a2_s3'
+  },
+  {
+    stepName:'4. KARIN ŞİŞİRME',
+    fact:'💡 İçeriden dışa doğru hafifçe itilerek testinin suyunu bolca alacak yuvarlak karnı oluşturulur.',
+    q:'“Kınık çömlekçiliği dededen toruna aktarılan bir mirastır.” Bu cümle neyi anlatır?',
+    correct:'Kültürün nesilden nesile yaşatıldığını',
+    opts:['Kültürün nesilden nesile yaşatıldığını', 'Sadece fabrikada yapıldığını', 'Eski kapların saklanmadığını'],
+    audio:'a2_s4'
+  },
+  {
+    stepName:'5. BOYUN & AĞIZ',
+    fact:'💡 Son dokunuşta boyun daraltılır ve suyun rahat akması için ağız kenarı zarifçe dışa kıvrılır!',
+    q:'Pişmiş kırmızı topraktan yapılan seramik sanatının genel adı hangi sözcüktür?',
+    correct:'Terrakota / Çömlekçilik',
+    opts:['Marangozluk', 'Terrakota / Çömlekçilik', 'Dokumacılık'],
+    audio:'a2_s5'
+  }
+];
+
+let wheelStageIdx = 0; // 0..5
+let currentProfile = POT_PROFILES[0].map(p => [...p]);
+let wheel3dReady = false, wheelGroup, clayMesh, wheelSpeed = 0.055, splashDrops = [];
+let wheelBusy = false;
+
+function initStage2(){
+  renderWheelQuestion();
+}
+
+function renderWheelQuestion(){
+  wheelBusy = false;
+  const names = ['Ham Kil Topağı', 'Merkezlenmiş Kil', 'Açılmış Çanak', 'Yükselmiş Gövde', 'Şişkin Karın', 'Tamamlanmış Kınık Vazosu!'];
+  document.getElementById('wheelFormPill').textContent = `🌀 Şekil: ${wheelStageIdx} / 5 (${names[wheelStageIdx]})`;
+
+  document.getElementById('wheelStepper').innerHTML = WHEEL_STEPS.map((st, i) => `
+    <div class="ss-dot ${i < wheelStageIdx ? 'ok' : (i === wheelStageIdx ? 'now' : '')}">
+      ${i < wheelStageIdx ? '✓' : (i+1)}. Adım
+    </div>
+  `).join('');
+
+  if(wheelStageIdx >= WHEEL_STEPS.length) return;
+  const s = WHEEL_STEPS[wheelStageIdx];
+  document.getElementById('wheelStepTitle').textContent = `ADIM ${wheelStageIdx+1} / 5 · ${s.stepName}`;
+  document.getElementById('wheelCraftFact').textContent = s.fact;
+  document.getElementById('wheelQuestion').textContent = s.q;
+  const tb = document.getElementById('wheelQTts');
+  tb.dataset.audio = s.audio;
+  tb.dataset.text = `${s.fact.replace('💡 ','')} ${s.q}`;
+
+  const mixed = shuffle(s.opts);
+  const box = document.getElementById('paddleOpts');
+  box.innerHTML = mixed.map(o => `<button class="paddle-btn" data-o="${o}"><span>🪵 ${o}</span><span style="color:var(--terra)">➔</span></button>`).join('');
+
+  box.querySelectorAll('.paddle-btn').forEach(btn => btn.addEventListener('click', () => {
+    if(wheelBusy) return;
+    if(btn.dataset.o === s.correct){
+      wheelBusy = true;
+      sfx.shape();
+      setTimeout(() => sfx.ok(), 160);
+      wheelStageIdx++;
+      triggerWheelSplash();
+
+      if(wheelStageIdx >= WHEEL_STEPS.length){
+        doneDisc[2] = true;
+        document.querySelector('.clay-disc[data-d="2"]').classList.add('done');
+        renderWheelQuestion();
+        confetti(75);
+        setFB('fb2', 'ok',
+          '🏺 Muhteşem! Dönen 3D çömlekçi çarkında kendi Kınık Vazonu adım adım şekillendirdin! <button class="btn-glaze" style="padding:8px 18px;font-size:14px" id="toP3">Bezeme Stüdyosuna Geç ▶</button>',
+          'a2_tamam', 'Muhteşem usta! Dönen üç boyutlu çömlekçi çarkında kırmızı toprağı adım adım yükselterek harika bir Kınık vazosu şekillendirdin. Şimdi bezeme ve virgül stüdyosuna geçebilirsin!');
+        document.getElementById('toP3').addEventListener('click', () => { sfx.carve(); goView('pv-3'); });
+      } else {
+        setFB('fb2', 'ok', `🌀 Çark şekillendi! 3D vazon ${names[wheelStageIdx]} hâline yükseldi!`, '', `Harika! Vazon şekilleniyor!`);
+        setTimeout(() => renderWheelQuestion(), 1450);
+      }
+    } else {
+      sfx.err();
+      setFB('fb2', 'err', '🌀 Çark hafif yalpaladı! Yukarıdaki usta bilgisini ve soruyu tekrar okuyup doğru tahta kalıbı seç!', 'tekrar_dene', 'Tekrar dene! Soruyu dikkatle dinleyip doğru cevabı seç.');
+    }
+  }));
+  document.getElementById('fb2').className = 'fb-clay';
+}
+
+function triggerWheelSplash(){
+  splashDrops.forEach(d => {
+    d.userData.life = 1;
+    const a = Math.random()*Math.PI*2;
+    d.position.set(Math.cos(a)*0.8, 0.8 + Math.random()*1.2, Math.sin(a)*0.8);
+    d.userData.vx = Math.cos(a)*0.07;
+    d.userData.vy = 0.06 + Math.random()*0.05;
+    d.userData.vz = Math.sin(a)*0.07;
+  });
+}
+
+function initThreeWheel(){
+  if(wheel3dReady || !window.THREE) return;
+  try{
+    const canvas = document.getElementById('three-wheel');
+    const w = canvas.parentElement.clientWidth || 460;
+    const h = canvas.parentElement.clientHeight || 400;
+    const renderer = new THREE.WebGLRenderer({ canvas, alpha:true, antialias:true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(w, h);
+
+    const scene = new THREE.Scene();
+    const cam = new THREE.PerspectiveCamera(40, w/h, 0.1, 60);
+    cam.position.set(0, 2.7, 6.2);
+    cam.lookAt(0, 1.15, 0);
+
+    scene.add(new THREE.AmbientLight(0xffe7cf, 0.78));
+    const keyL = new THREE.DirectionalLight(0xffcf88, 1.45);
+    keyL.position.set(4, 7, 5);
+    scene.add(keyL);
+    const rimL = new THREE.PointLight(0x16B8C4, 0.9, 18);
+    rimL.position.set(-4, 2, 3);
+    scene.add(rimL);
+
+    wheelGroup = new THREE.Group();
+
+    // Ağır Metal / Ahşap Çömlekçi Çarkı Tablası
+    const wheelHead = new THREE.Mesh(
+      new THREE.CylinderGeometry(1.75, 1.85, 0.24, 36),
+      new THREE.MeshStandardMaterial({ color:0x7B6D65, metalness:0.45, roughness:0.45 })
+    );
+    wheelHead.position.y = -0.14;
+    wheelGroup.add(wheelHead);
+
+    // Çark üstünde eş merkezli hizalama halkaları
+    [0.7, 1.15, 1.55].forEach(r => {
+      const ring = new THREE.Mesh(
+        new THREE.TorusGeometry(r, 0.014, 6, 36),
+        new THREE.MeshBasicMaterial({ color:0xFFD37A, transparent:true, opacity:0.45 })
+      );
+      ring.rotation.x = Math.PI/2;
+      ring.position.y = -0.01;
+      wheelGroup.add(ring);
+    });
+
+    // Alt mil
+    const axle = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.18, 0.18, 1.2, 16),
+      new THREE.MeshStandardMaterial({ color:0x3D2E27, metalness:0.6 })
+    );
+    axle.position.y = -0.8;
+    wheelGroup.add(axle);
+
+    // HEDEF VAZO HAYALET SİLUETİ (Öğrenci hangi şekle ulaşacağını canlı görür!)
+    const ghostPts = POT_PROFILES[5].map(([r,y]) => new THREE.Vector2(r, y));
+    const ghostGeo = new THREE.LatheGeometry(ghostPts, 24);
+    const ghostMat = new THREE.MeshBasicMaterial({ color:0xFFD37A, wireframe:true, transparent:true, opacity:0.18 });
+    const ghostMesh = new THREE.Mesh(ghostGeo, ghostMat);
+    wheelGroup.add(ghostMesh);
+
+    // CANLI ŞEKİLLENEN ISLAK KIRMIZI KİL VAZO (LatheGeometry!)
+    const clayMat = new THREE.MeshStandardMaterial({
+      color:0xC85328, roughness:0.32, metalness:0.12, side:THREE.DoubleSide
+    });
+    const initPts = currentProfile.map(([r,y]) => new THREE.Vector2(r, y));
+    clayMesh = new THREE.Mesh(new THREE.LatheGeometry(initPts, 36), clayMat);
+    wheelGroup.add(clayMesh);
+
+    // Su / Çamur Sıçrama Damlaları
+    splashDrops = [];
+    const dropMat = new THREE.MeshBasicMaterial({ color:0x9EEAF2, transparent:true, opacity:0.75 });
+    for(let i=0;i<14;i++){
+      const d = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 8), dropMat);
+      d.userData = { life:0, vx:0, vy:0, vz:0 };
+      d.visible = false;
+      scene.add(d);
+      splashDrops.push(d);
+    }
+
+    scene.add(wheelGroup);
+
+    // Sürükleyerek kamera açısını hafifçe inceleme
+    let drag = false, px = 0;
+    canvas.addEventListener('pointerdown', e => { drag = true; px = e.clientX; });
+    window.addEventListener('pointerup', () => drag = false);
+    window.addEventListener('pointermove', e => {
+      if(!drag) return;
+      cam.position.y = Math.max(1.2, Math.min(4.6, cam.position.y - (e.movementY || 0)*0.015));
+      cam.lookAt(0, 1.15, 0);
+      px = e.clientX;
+    });
+
+    // Pedal hız çubuğu
+    document.getElementById('wheelSpeedSlider').addEventListener('input', e => {
+      const v = +e.target.value;
+      wheelSpeed = 0.015 + (v / 100) * 0.11;
+      document.getElementById('rpmLabel').textContent = v < 38 ? 'Yavaş' : (v < 75 ? 'Orta Hız' : 'Hızlı!');
+    });
+
+    function animWheel(){
+      requestAnimationFrame(animWheel);
+      // Çark sürekli döner!
+      wheelGroup.rotation.y += wheelSpeed;
+
+      // Kil profilini hedef aşamaya doğru yumuşakça morph et!
+      const targetProf = POT_PROFILES[wheelStageIdx];
+      let changed = false;
+      for(let i=0; i<currentProfile.length; i++){
+        const dr = targetProf[i][0] - currentProfile[i][0];
+        const dy = targetProf[i][1] - currentProfile[i][1];
+        if(Math.abs(dr) > 0.002 || Math.abs(dy) > 0.002){
+          currentProfile[i][0] += dr * 0.08;
+          currentProfile[i][1] += dy * 0.08;
+          changed = true;
+        }
+      }
+      if(changed){
+        const pts = currentProfile.map(([r,y]) => new THREE.Vector2(r, y));
+        const oldGeo = clayMesh.geometry;
+        clayMesh.geometry = new THREE.LatheGeometry(pts, 36);
+        oldGeo.dispose();
+      }
+
+      // Sıçrama damlaları
+      splashDrops.forEach(d => {
+        if(d.userData.life > 0){
+          d.visible = true;
+          d.position.x += d.userData.vx;
+          d.position.y += d.userData.vy;
+          d.position.z += d.userData.vz;
+          d.userData.vy -= 0.005;
+          d.userData.life -= 0.03;
+        } else {
+          d.visible = false;
+        }
+      });
+
+      renderer.render(scene, cam);
+    }
+    animWheel();
+    wheel3dReady = true;
+  }catch(e){}
+}
+
+/* =========================================================
+   6. AŞAMA 3 — DERİ SERTLİĞİ & VİRGÜL OYMA STÜDYOSU
+   ========================================================= */
+const COMMA_TASKS = [
+  {
+    clue:'İpucu: Bir genç kişi, yaşlı çömlekçiyi izliyor! Virgül nereye gelmeli?',
+    words:['Genç', 'çömlekçiyi', 'hayranlıkla', 'izledi.'],
+    correctGap:0, // Genç, çömlekçiyi...
+    full:'Genç, çömlekçiyi hayranlıkla izledi.', audio:'a3_c1'
+  },
+  {
+    clue:'İpucu: Bir usta, çıraklara dönen çarkı anlatıyor! Özneden sonra virgül koy!',
+    words:['Usta', 'çıraklara', 'dönen', 'çarkı', 'anlattı.'],
+    correctGap:0,
+    full:'Usta, çıraklara dönen çarkı anlattı.', audio:'a3_c2'
+  },
+  {
+    clue:'İpucu: Küçük bir çocuk, fırından çıkan kırmızı testiyi kaldırdı!',
+    words:['Küçük', 'testiyi', 'dikkatlice', 'masaya', 'koydu.'],
+    correctGap:0,
+    full:'Küçük, testiyi dikkatlice masaya koydu.', audio:'a3_c3'
+  },
+  {
+    clue:'İpucu: Eş görevli iki çömlek adını ("testi" ve "güveç") ayırmak için virgül koy!',
+    words:['Atölyede', 'testi', 'güveç', 've', 'saksı', 'yapılır.'],
+    correctGap:1, // Atölyede testi, güveç ve saksı yapılır.
+    full:'Atölyede testi, güveç ve saksı yapılır.', audio:'a3_c4'
+  }
+];
+let commaIdx = 0, commaBusy = false;
+
+function initStage3(){
+  loadCommaTask();
+}
+
+function loadCommaTask(){
+  commaBusy = false;
+  document.getElementById('carveStatus').textContent = `Oyulan Bezeme Kuşağı: ${commaIdx} / ${COMMA_TASKS.length}`;
+  for(let i=0;i<4;i++){
+    const el = document.getElementById(`cb${i}`);
+    if(el) el.classList.toggle('carved', i < commaIdx);
+  }
+  if(commaIdx >= COMMA_TASKS.length) return;
+  const t = COMMA_TASKS[commaIdx];
+  document.getElementById('commaCount').textContent = `DESEN ${commaIdx+1} / ${COMMA_TASKS.length}`;
+  document.getElementById('commaClue').textContent = `🖋️ ${t.clue}`;
+  const tb = document.getElementById('commaTts');
+  tb.dataset.audio = t.audio; tb.dataset.text = `${t.clue} ${t.full}`;
+
+  const rib = document.getElementById('commaRibbon');
+  let html = '';
+  t.words.forEach((w, idx) => {
+    html += `<span class="c-word">${w}</span>`;
+    if(idx < t.words.length - 1){
+      html += `<button class="comma-slot" data-gap="${idx}" title="Buraya virgül koy" aria-label="${w} sözcüğünden sonra virgül koy">,</button>`;
+    }
+  });
+  rib.innerHTML = html;
+
+  rib.querySelectorAll('.comma-slot').forEach(btn => btn.addEventListener('click', () => {
+    if(commaBusy) return;
+    const gap = +btn.dataset.gap;
+    if(gap === t.correctGap){
+      commaBusy = true;
+      sfx.carve();
+      setTimeout(() => sfx.ok(), 120);
+      btn.classList.add('placed');
+      const band = document.getElementById(`cb${commaIdx}`);
+      if(band) band.classList.add('carved');
+      commaIdx++;
+      document.getElementById('carveStatus').textContent = `Oyulan Bezeme Kuşağı: ${commaIdx} / ${COMMA_TASKS.length}`;
+
+      if(commaIdx >= COMMA_TASKS.length){
+        doneDisc[3] = true;
+        document.querySelector('.clay-disc[data-d="3"]').classList.add('done');
+        confetti(65);
+        setFB('fb3', 'ok',
+          '🏺 Vazonun 4 bezeme kuşağı da kusursuz oyuldu! <button class="btn-glaze" style="padding:8px 18px;font-size:14px" id="toP4">950°C Odun Fırınına Geç ▶</button>',
+          'a3_tamam', 'Harika! Virgülün anlam gücünü kullanarak vazonun dört bezeme kuşağını da oydun. Şimdi dokuz yüz elli derecelik odun fırınına geçebilirsin!');
+        document.getElementById('toP4').addEventListener('click', () => { sfx.fire(); goView('pv-4'); });
+      } else {
+        setFB('fb3', 'ok', `✨ Desen oyuldu! "${t.full}"`, '', `Harika! ${t.full}`);
+        setTimeout(() => loadCommaTask(), 1900);
+      }
+    } else {
+      sfx.err();
+      setFB('fb3', 'err', '🖋️ Orada virgül olursa anlam düzelmez! İpucunu tekrar dinleyip virgülün doğru aralığına dokun!', 'tekrar_dene', 'Tekrar dene! Anlam karışıklığını gideren doğru yere virgül koy.');
+    }
+  }));
+  document.getElementById('fb3').className = 'fb-clay';
+}
+
+/* =========================================================
+   7. AŞAMA 4 — GELENEKSEL ÇAM ODUNU FIRINI (950°C NEDEN vs AMAÇ)
+   ========================================================= */
+const KILN_LOGS = [
+  { text:'Kil yeterince yoğrulmadığı için ham çömlek fırında çatladı.', type:'cause', explain:'"-dığı için" gerçekleşmiş bir sebebi anlatır: Neden–Sonuç!', audio:'a4_l1' },
+  { text:'Suyu yazın serin tutmak amacıyla gözenekli kırmızı testi yapılır.', type:'goal', explain:'"-mak amacıyla" bir hedefi anlatır: Amaç–Sonuç!', audio:'a4_l2' },
+  { text:'Kınık toprağı demir bakımından zengin olduğundan pişince kızarır.', type:'cause', explain:'"-duğundan" bir olgunun sebebini bildirir: Neden–Sonuç!', audio:'a4_l3' },
+  { text:'Kınık çömlekçiliğini gelecek kuşaklara aktarmak için atölyeler açıldı.', type:'goal', explain:'"-mak için" ileriye dönük bir amacı bildirir: Amaç–Sonuç!', audio:'a4_l4' }
+];
+const BAKE_COLORS = ['#C7B6A2', '#CE9D79', '#D67C4D', '#D95D2E', '#B83E16'];
+let logQueue = [], bakedLogs = 0;
+
+function initStage4(){
+  if(!logQueue.length && !doneDisc[4]) logQueue = shuffle(KILN_LOGS);
+  renderKiln();
+}
+
+function renderKiln(){
+  const temp = 150 + bakedLogs * 200; // 150 -> 350 -> 550 -> 750 -> 950°C
+  document.getElementById('tempReadout').textContent = `${temp}°C`;
+  document.getElementById('thermFill').style.width = `${10 + bakedLogs * 22.5}%`;
+  document.getElementById('bakingPotFill').setAttribute('fill', BAKE_COLORS[bakedLogs]);
+  document.getElementById('kilnStageNote').textContent = bakedLogs >= 4
+    ? '🔥 950°C! Kınık çömleği kusursuz pişip terrakota oldu!'
+    : `Çömlek fırında pişiyor... (${bakedLogs} / 4 Odun)`;
+  document.getElementById('kilnChamber').style.background =
+    `radial-gradient(circle at 50% 85%, rgba(255, ${140 - bakedLogs*15}, 30, ${0.22 + bakedLogs*0.18}), #120804 78%)`;
+
+  if(!logQueue.length){
+    document.getElementById('logCount').textContent = '🔥 FIRIN 950°C · PİŞİRİM TAMAMLANDI!';
+    document.getElementById('logSentence').textContent = 'Çömleğin kıpkırmızı terrakota rengini aldı ve kaya gibi sağlam oldu!';
+    return;
+  }
+  const cur = logQueue[0];
+  document.getElementById('logCount').textContent = `🪵 ÇAM ODUNU ${bakedLogs+1} / ${KILN_LOGS.length}`;
+  document.getElementById('logSentence').textContent = cur.text;
+  const tb = document.getElementById('logTts');
+  tb.dataset.audio = cur.audio; tb.dataset.text = cur.text;
+}
+
+function feedKiln(chosen){
+  if(!logQueue.length) return;
+  const cur = logQueue[0];
+  if(cur.type === chosen){
+    sfx.fire();
+    setTimeout(() => sfx.ok(), 120);
+    bakedLogs++;
+    logQueue.shift();
+    renderKiln();
+    if(!logQueue.length){
+      doneDisc[4] = true;
+      document.querySelector('.clay-disc[data-d="4"]').classList.add('done');
+      confetti(70);
+      setFB('fb4', 'ok',
+        '🔥 Fırın 950°C’ye ulaştı! Kınık çömleği kusursuz pişti! <button class="btn-glaze" style="padding:8px 18px;font-size:14px" id="toP5">Sırlama & Vitrine Geç ▶</button>',
+        'a4_tamam', 'Harika fırın ustası! Neden sonuç ve amaç sonuç cümlelerini kusursuz ayırarak çömleği dokuz yüz elli derecede pişirdin. Son aşamaya geçebilirsin!');
+      document.getElementById('toP5').addEventListener('click', () => { sfx.ceramicClink(); goView('pv-5'); });
+    } else {
+      setFB('fb4', 'ok', `🔥 Isı +200°C yükseldi! ${cur.explain}`, '', `Harika! ${cur.explain}`);
+    }
+  } else {
+    sfx.err();
+    setFB('fb4', 'err', '🪵 İpucu: Eylem zaten gerçekleşmiş bir sebepten oluyorsa NEDEN–SONUÇ; henüz hedeflediği bir şey için yapılıyorsa AMAÇ–SONUÇ olur!', 'tekrar_dene', 'Tekrar dene! Bu cümle bir sebebi mi yoksa bir amacı mı anlatıyor?');
+  }
+}
+document.getElementById('btnCause').addEventListener('click', () => feedKiln('cause'));
+document.getElementById('btnGoal').addEventListener('click', () => feedKiln('goal'));
+
+/* =========================================================
+   8. AŞAMA 5 — KINIK ÇÖMLEK SERGİSİ & SIRLAMA ATÖLYESİ (EŞLEŞTİRME)
+   ========================================================= */
+const VESSELS = [
+  { id:0, name:'Kınık Testisi', img:'gorseller/4/kinik-testi.jpg', em:'🏺', use:'Gözenekli toprağıyla içme suyunu yazın bile serin tutar.', audio:'a5_v1' },
+  { id:1, name:'Toprak Güveç', img:'gorseller/4/kinik-guvec.jpg', em:'🍲', use:'Isıyı eşit dağıtarak yemekleri ağır ateşte lezzetle pişirir.', audio:'a5_v2' },
+  { id:2, name:'Erzak Küpü', img:'gorseller/4/kinik-kup.jpg', em:'🫙', use:'Tahıl, pekmez ve zeytinyağını karanlık ve serin ortamda korur.', audio:'a5_v3' },
+  { id:3, name:'Terrakota Saksı', img:'gorseller/4/kinik-saksi.jpg', em:'🪴', use:'Doğal nefes alan yapısıyla çiçek ve fidan köklerini sağlıklı tutar.', audio:'a5_v4' }
+];
+let selVesselL = null, matchedVessels = new Set(), vesselRightOrder = [], glazeInited = false;
+
+function initStage5(){
+  if(!vesselRightOrder.length) vesselRightOrder = shuffle([0, 1, 2, 3]);
+  if(!glazeInited){
+    glazeInited = true;
+    document.querySelectorAll('#glazeSwatches .glaze-sw').forEach(btn => btn.addEventListener('click', () => {
+      sfx.ceramicClink();
+      document.getElementById('finalVaseBody').setAttribute('fill', btn.dataset.col);
+      document.querySelectorAll('#glazeSwatches .glaze-sw').forEach(b => b.classList.toggle('on', b===btn));
+    }));
+  }
+  renderVesselMatch();
+}
+
+function renderVesselMatch(){
+  const lCol = document.getElementById('vesselLeftCol');
+  const rCol = document.getElementById('vesselRightCol');
+
+  lCol.innerHTML = VESSELS.map(v => `
+    <div class="vessel-card ${matchedVessels.has(v.id)?'matched':''} ${selVesselL===v.id?'selected':''}" data-vl="${v.id}" role="button" tabindex="0">
+      <div class="vc-thumb"><img src="${v.img}" alt="${v.name}" onerror="this.style.display='none';this.parentElement.innerHTML='<div style=\\'display:grid;place-items:center;height:100%;font-size:26px\\'>${v.em}</div>'"></div>
+      <strong style="font-size:14.5px;flex:1">${matchedVessels.has(v.id)?'✅ ':''}${v.name}</strong>
+      <button class="pot-tts sm" data-audio="${v.audio}" data-text="${v.name}" aria-label="Kabı dinle">🔊</button>
+    </div>
+  `).join('');
+
+  rCol.innerHTML = vesselRightOrder.map(id => {
+    const v = VESSELS[id];
+    return `
+      <div class="vessel-card ${matchedVessels.has(id)?'matched':''}" data-vr="${id}" role="button" tabindex="0">
+        <span style="font-size:13.5px;font-weight:700;line-height:1.4;flex:1">${matchedVessels.has(id)?'✨ ':''}${v.use}</span>
+        <button class="pot-tts sm" data-audio="a5_u${id+1}" data-text="${v.use}" aria-label="İşlevi dinle">🔊</button>
+      </div>
+    `;
+  }).join('');
+
+  lCol.querySelectorAll('.vessel-card').forEach(el => el.addEventListener('click', e => {
+    if(e.target.closest('.pot-tts')) return;
+    const id = +el.dataset.vl;
+    if(matchedVessels.has(id)) return;
+    sfx.ceramicClink(); selVesselL = id; renderVesselMatch();
+  }));
+
+  rCol.querySelectorAll('.vessel-card').forEach(el => el.addEventListener('click', e => {
+    if(e.target.closest('.pot-tts')) return;
+    const rid = +el.dataset.vr;
+    if(matchedVessels.has(rid)) return;
+    if(selVesselL === null){
+      setFB('fb5', 'info', '👈 Önce soldan bir Kınık kabı seç, sonra sağdaki günlük işleviyle eşleştir!', '', 'Önce soldaki bir kabı seç.');
+      return;
+    }
+    if(selVesselL === rid){
+      sfx.ok();
+      matchedVessels.add(rid);
+      const item = VESSELS[rid];
+      selVesselL = null;
+      renderVesselMatch();
+      if(matchedVessels.size === VESSELS.length){
+        doneDisc[5] = true;
+        document.querySelector('.clay-disc[data-d="5"]').classList.add('done');
+        confetti(100);
+        sfx.fanfare();
+        setFB('fb5', 'ok',
+          '🏺 Tüm Kınık kapları ve sırlı vazon sergiye hazır! <button class="btn-terra" style="padding:9px 20px;font-size:14.5px" id="toFinal">🎉 Ustalık Vitrinine Geç ▶</button>',
+          'a5_tamam', 'Tebrikler! Testi, güveç, küp ve saksı kaplarını işlevleriyle kusursuz eşleştirdin. Şimdi Kınık Ustalık Vitrinine geçebilirsin!');
+        document.getElementById('toFinal').addEventListener('click', () => { sfx.fanfare(); goView('pv-final'); });
+      } else {
+        setFB('fb5', 'ok', `✅ Eşleşti: ${item.name} — ${item.use}`, '', `${item.name}. ${item.use}`);
+      }
+    } else {
+      sfx.err();
+      setFB('fb5', 'err', '🏺 Bu işlev başka bir Kınık kabına ait! Tekrar okuyup eşleştir.', 'tekrar_dene', 'Tekrar dene! Seçtiğin kabın kullanım amacına dikkat et.');
+    }
+  }));
+}
+
+/* =========================================================
+   9. FİNAL — FIRIN AÇILIŞI & TEKRAR OYNA
+   ========================================================= */
+function initFinal(){
+  confetti(95);
+  sfx.fanfare();
+}
+
+document.getElementById('kilnBellBtn').addEventListener('click', () => {
+  sfx.ceramicClink();
+  setTimeout(() => sfx.fanfare(), 160);
+  confetti(115);
+  playVoice('final_firin', 'Fırın kapağı açıldı! Kınık çömlekleri kıpkırmızı ve sapasağlam çıktı! Eline sağlık genç usta!');
+});
+
+document.getElementById('replayBtn').addEventListener('click', () => {
+  sfx.ceramicClink();
+  Object.keys(doneDisc).forEach(k => doneDisc[k] = false);
+  poppedCnt = 0;
+  wheelStageIdx = 0;
+  currentProfile = POT_PROFILES[0].map(p => [...p]);
+  commaIdx = 0;
+  logQueue = []; bakedLogs = 0;
+  selVesselL = null; matchedVessels.clear(); vesselRightOrder = [];
+  goView('pv-intro');
+});
+
+})();
+</script>
+</body>
+</html>

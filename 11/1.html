@@ -1,0 +1,1734 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kuruluşun Beşiği: Söğüt, Ertuğrul Gazi ve Osman Gazi — Bilecik</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,700;0,800;1,700&family=Raleway:wght@500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+<style>
+:root{
+  --felt:#FAF5EC;
+  --felt-2:#F1E6D2;
+  --paper:#FFFFFF;
+  --kayi-blue:#0F5C75;
+  --kayi-deep:#093747;
+  --kayi-turq:#1B8EA6;
+  --kayi-soft:#DBF3F7;
+  --oak:#6E3E22;
+  --oak-dark:#3F2212;
+  --oak-soft:#F5E5D5;
+  --brass:#D4942A;
+  --brass-glow:#F5C65D;
+  --brass-soft:#FFF4D6;
+  --crimson:#B82D35;
+  --crimson-soft:#FDE4E6;
+  --meadow:#2E7D4F;
+  --meadow-soft:#DCF5E6;
+  --ink:#1F1A17;
+  --muted:#5E5146;
+  --line:#DFCFAF;
+  --shadow:0 18px 44px rgba(9,55,71,.13);
+  --font-display:'Alegreya', Georgia, serif;
+  --font-body:'Raleway', system-ui, -apple-system, sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{
+  min-height:100%;color:var(--ink);font-family:var(--font-body);overflow-x:hidden;
+  background:
+    radial-gradient(circle at 10% 8%, rgba(27,142,166,.16), transparent 38%),
+    radial-gradient(circle at 90% 12%, rgba(212,148,42,.18), transparent 36%),
+    radial-gradient(circle at 50% 94%, rgba(184,45,53,.11), transparent 44%),
+    var(--felt);
+}
+button,a{font-family:inherit}
+button{cursor:pointer;border:none;background:none;color:inherit}
+button:focus-visible,a:focus-visible{outline:3px solid var(--brass);outline-offset:3px}
+h1,h2,h3,h4,.fd{font-family:var(--font-display)}
+
+/* İnce Kayı Kilim & IYI Damga Arka Plan Dokusu (Tıklamayı ASLA engellemez) */
+.kayi-pattern{
+  position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.05;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='88' height='88' viewBox='0 0 88 88'%3E%3Cg fill='none' stroke='%230F5C75' stroke-width='2.2'%3E%3Cpath d='M22 24 L32 34 L22 44 M66 24 L56 34 L66 44 M44 18 V50 M30 34 H58'/%3E%3Cpath d='M44 62 L54 72 L44 82 L34 72 Z'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* Sabit Sol Üst Logo */
+.fixed-logo-wrap{
+  position:fixed;top:10px;left:14px;z-index:160;pointer-events:none;display:flex;align-items:center;
+}
+.fixed-logo{
+  height:48px;width:auto;max-width:136px;object-fit:contain;
+  filter:drop-shadow(0 3px 8px rgba(9,55,71,.2));pointer-events:auto;
+}
+
+/* Sağ Üst Otağ Kontrol Çubuğu (Tam Ekran + Ses + Giriş) */
+.otag-tools{
+  position:fixed;top:10px;right:14px;z-index:150;
+  display:flex;align-items:center;gap:6px;padding:5px 8px;border-radius:12px;
+  background:rgba(9,55,71,.93);backdrop-filter:blur(10px);
+  border:2px solid var(--brass-glow);box-shadow:0 8px 24px rgba(9,55,71,.24);
+}
+.ot-btn{
+  padding:6px 11px;border-radius:8px;font-size:12.5px;font-weight:700;color:#FAF5EC;
+  display:inline-flex;align-items:center;gap:5px;transition:.16s;white-space:nowrap;
+}
+.ot-btn:hover{background:rgba(245,198,93,.26);color:#fff}
+.ot-btn.muted{background:rgba(184,45,53,.48);color:#FFD6D9}
+
+/* KAYI SANCAK KEMERİ İLERLEME ÇUBUĞU (Bilecik'e Özgün Kuruluş Tasarımı!) */
+.banner-nav-wrap{
+  position:relative;z-index:20;max-width:1180px;margin:0 auto;padding:68px 16px 8px;
+}
+.kayi-belt{
+  background:linear-gradient(90deg, var(--kayi-deep) 0%, var(--kayi-blue) 50%, var(--kayi-deep) 100%);
+  border:2.5px solid var(--brass-glow);border-radius:20px;padding:9px 14px;
+  box-shadow:0 12px 28px rgba(9,55,71,.2);
+  display:flex;align-items:center;gap:10px;overflow-x:auto;
+}
+.kayi-emblem{
+  flex-shrink:0;display:inline-flex;align-items:center;gap:6px;padding:6px 13px;border-radius:12px;
+  background:var(--brass-glow);color:var(--kayi-deep);font-family:var(--font-display);
+  font-size:15px;font-weight:800;letter-spacing:.06em;
+}
+.sancak-steps{display:flex;align-items:center;gap:8px;flex:1}
+.sancak-pill{
+  flex:1;min-width:118px;padding:7px 10px;border-radius:12px;text-align:center;
+  background:rgba(255,255,255,.09);border:1.5px solid rgba(255,255,255,.18);
+  color:#CBE6EC;font-size:12.5px;font-weight:700;white-space:nowrap;transition:.22s;
+}
+.sancak-pill.active{
+  background:var(--felt);color:var(--kayi-deep);border-color:var(--brass-glow);
+  box-shadow:0 0 16px rgba(245,198,93,.5);transform:translateY(-2px);
+}
+.sancak-pill.done{
+  background:rgba(46,125,79,.36);color:#C7F9DC;border-color:#5CE096;
+}
+
+/* ÖZEL YAZI EFEKTİ: ALTIN TUĞRA KABARTMA & KAYI TURKUAZ GÖLGE */
+.epic-title{
+  font-family:var(--font-display);font-weight:800;line-height:1.08;color:var(--kayi-deep);
+  text-shadow:0 2px 0 #fff, 0 4px 12px rgba(15,92,117,.16);
+}
+.epic-title em{
+  font-style:italic;
+  background:linear-gradient(120deg, var(--kayi-blue), var(--kayi-turq), var(--brass));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.woven-border{
+  height:9px;width:220px;margin:10px 0 14px;border-radius:999px;
+  background:repeating-linear-gradient(90deg, var(--kayi-blue) 0 18px, var(--brass-glow) 18px 26px, var(--crimson) 26px 40px, var(--brass-glow) 40px 48px);
+}
+
+/* Altın Madalyon Seslendirme Butonu */
+.kayi-tts{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:40px;height:40px;min-width:40px;border-radius:50%;flex-shrink:0;
+  background:radial-gradient(circle at 35% 30%, var(--brass-glow), var(--brass));color:var(--oak-dark);
+  border:2.5px solid var(--kayi-deep);box-shadow:0 4px 0 var(--kayi-deep);font-size:17px;transition:.15s;
+}
+.kayi-tts:hover{transform:scale(1.1) rotate(-6deg)}
+.kayi-tts:active{transform:translateY(2px);box-shadow:none}
+.kayi-tts.sm{width:32px;height:32px;min-width:32px;font-size:14px;border-width:2px;box-shadow:0 3px 0 var(--kayi-deep)}
+.kayi-tts.speaking{background:var(--kayi-turq);color:#fff;animation:kayiPulse .55s infinite alternate}
+@keyframes kayiPulse{to{transform:scale(1.14);box-shadow:0 0 0 9px rgba(27,142,166,.24)}}
+
+/* Ana Sayfa */
+.sogut-shell{position:relative;z-index:15;max-width:1180px;margin:0 auto;padding:12px 16px 56px}
+.sogut-view{display:none;animation:tentOpen .42s cubic-bezier(.2,.85,.25,1)}
+.sogut-view.active{display:block}
+@keyframes tentOpen{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* Butonlar */
+.btn-kayi{
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  padding:14px 28px;border-radius:16px;font-family:var(--font-display);font-size:20px;font-weight:800;
+  background:linear-gradient(135deg, var(--kayi-blue), var(--kayi-deep));color:#FAF5EC;
+  border:2.5px solid var(--brass-glow);box-shadow:0 10px 24px rgba(9,55,71,.28);
+  text-decoration:none;transition:.18s;
+}
+.btn-kayi:hover{transform:translateY(-2px);filter:brightness(1.09)}
+.btn-brass{
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  padding:12px 24px;border-radius:14px;font-family:var(--font-display);font-size:18px;font-weight:800;
+  background:linear-gradient(135deg, var(--brass-glow), var(--brass));color:var(--oak-dark);
+  border:2px solid var(--oak-dark);box-shadow:0 6px 18px rgba(212,148,42,.28);
+  text-decoration:none;transition:.16s;
+}
+.btn-brass:hover{transform:translateY(-2px);filter:brightness(1.06)}
+.btn-felt{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:9px 16px;border-radius:12px;font-size:14px;font-weight:700;
+  background:#fff;border:2px solid var(--line);color:var(--kayi-deep);transition:.15s;
+}
+.btn-felt:hover{border-color:var(--kayi-blue);background:var(--kayi-soft)}
+
+/* Ortak Görev Paneli & Yönerge */
+.otag-panel{
+  background:rgba(255,255,255,.95);border:2px solid var(--line);border-radius:28px;
+  box-shadow:var(--shadow);padding:clamp(16px,2.8vw,28px);
+}
+.bey-guide{
+  display:flex;align-items:center;gap:12px;margin-bottom:16px;
+  padding:12px 16px;border-radius:18px;
+  background:linear-gradient(90deg, var(--kayi-soft), #fff);
+  border:1.5px solid #B6DFE7;border-left:5px solid var(--kayi-blue);
+}
+.bey-guide p{flex:1;font-size:15.5px;font-weight:600;line-height:1.48;color:var(--kayi-deep)}
+.fb-banner{
+  margin-top:14px;padding:13px 18px;border-radius:16px;font-size:15px;font-weight:700;
+  display:none;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  animation:tentOpen .25s ease;
+}
+.fb-banner.show{display:flex}
+.fb-banner.ok{background:var(--meadow-soft);border:2px solid var(--meadow);color:#0E4F2C}
+.fb-banner.err{background:var(--crimson-soft);border:2px solid var(--crimson);color:#85141B}
+.fb-banner.info{background:var(--brass-soft);border:2px solid var(--brass);color:#754C05}
+
+/* Gerçek Fotoğraf Yedeği */
+.kayi-fb{
+  width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:12px;text-align:center;color:#FAF5EC;
+  background:linear-gradient(145deg, var(--kayi-blue), var(--oak-dark));
+}
+
+/* ==================== GİRİŞ EKRANI: KAPAK VİDEO ÇERÇEVESİ + TARİHSEL VİTRİN ==================== */
+.cover-hero{
+  background:var(--paper);border:2.5px solid var(--line);border-radius:30px;
+  box-shadow:var(--shadow);padding:clamp(20px,3.6vw,36px);
+  display:grid;grid-template-columns:1fr 1.05fr;gap:26px;align-items:center;
+}
+.kayi-tag{
+  display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;
+  background:var(--kayi-deep);color:var(--brass-glow);font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;
+}
+.hero-speech{display:flex;align-items:flex-start;gap:12px;margin:12px 0 18px}
+.hero-speech p{font-size:15.5px;line-height:1.65;color:#3E332B;font-weight:600}
+
+/* KAPAK SAYFASINA ÖZEL GÖRSEL ŞOV VİDEO ÇERÇEVESİ */
+.cover-cinema-frame{
+  background:linear-gradient(145deg, var(--oak-dark), var(--kayi-deep));
+  padding:12px;border-radius:24px;border:3px solid var(--brass);
+  box-shadow:0 18px 40px rgba(9,55,71,.24);
+}
+.cinema-head{
+  display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;padding:0 4px;
+  color:var(--brass-glow);font-size:12px;font-weight:800;letter-spacing:.07em;
+}
+.cover-video-screen{
+  position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;
+  border:2px solid rgba(245,198,93,.45);background:#071F29;
+}
+.cover-video-screen video{width:100%;height:100%;object-fit:cover;display:block}
+.cover-video-fb{
+  position:absolute;inset:0;display:none;flex-direction:column;justify-content:space-between;
+  padding:14px;background:linear-gradient(145deg, #093747, #3F2212);color:#FAF5EC;
+}
+.cover-video-fb.active{display:flex}
+.cv-slide-img{
+  height:145px;border-radius:12px;overflow:hidden;border:1.5px solid rgba(245,198,93,.45);margin:6px 0;position:relative;
+}
+.cv-slide-img img{width:100%;height:100%;object-fit:cover;display:block}
+.cover-thumbs{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px;
+}
+.ct-mini{
+  position:relative;height:58px;border-radius:10px;overflow:hidden;border:1.5px solid rgba(245,198,93,.45);background:var(--kayi-deep);
+}
+.ct-mini img{width:100%;height:100%;object-fit:cover;display:block}
+.ct-cap{
+  position:absolute;inset:auto 0 0 0;background:rgba(9,55,71,.82);color:#fff;
+  font-size:9.5px;font-weight:700;padding:2px 4px;text-align:center;
+}
+
+/* Öğrenci Onurlandırma Bannerı — Asya Nabieva */
+.kayi-honor{
+  margin-top:20px;display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;
+  padding:14px 24px;border-radius:20px;text-decoration:none;
+  background:linear-gradient(90deg, var(--kayi-deep), var(--kayi-blue), var(--oak), var(--kayi-deep));
+  background-size:240% 100%;border:2.5px solid var(--brass-glow);color:#FAF5EC;
+  font-family:var(--font-display);font-size:18px;font-weight:800;
+  box-shadow:0 12px 26px rgba(9,55,71,.2);animation:kayiShine 7s ease infinite;transition:.18s;
+}
+.kayi-honor:hover{transform:translateY(-3px);box-shadow:0 16px 32px rgba(212,148,42,.3)}
+.kh-badge{background:var(--brass-glow);color:var(--kayi-deep);font-family:var(--font-body);font-size:11.5px;font-weight:800;padding:4px 12px;border-radius:999px}
+@keyframes kayiShine{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+
+/* ==================== AŞAMA 1: DOMANİÇ–SÖĞÜT YAYLAK/KIŞLAK KERVAN ROTASI ==================== */
+.caravan-grid{display:grid;grid-template-columns:1.08fr .92fr;gap:20px;align-items:start}
+.map-canvas-box{
+  position:relative;border-radius:22px;overflow:hidden;border:2.5px solid var(--kayi-deep);
+  background:#E5F4F1;box-shadow:var(--shadow);
+}
+#migrationCanvas{width:100%;height:340px;display:block;cursor:pointer}
+.caravan-deck{display:flex;flex-direction:column;gap:14px}
+.stop-photo-card{
+  border-radius:20px;overflow:hidden;border:2px solid var(--line);background:var(--kayi-deep);
+}
+.stop-photo-card img{width:100%;height:155px;object-fit:cover;display:block}
+.stop-question-box{
+  background:var(--felt);border:2px solid var(--line);border-radius:18px;padding:16px;
+}
+.route-choices{display:flex;flex-direction:column;gap:9px;margin-top:12px}
+.route-btn{
+  padding:12px 15px;border-radius:14px;text-align:left;background:#fff;
+  border:2px solid var(--kayi-blue);color:var(--kayi-deep);font-size:15px;font-weight:700;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;transition:.15s;
+}
+.route-btn:hover{background:var(--kayi-soft);transform:translateX(4px)}
+
+/* ==================== AŞAMA 2: 3D KAYI OTAĞI KURMA ATÖLYESİ (PARÇA–BÜTÜN & İYELİK) ==================== */
+.otag3d-stage{
+  position:relative;width:100%;height:330px;border-radius:22px;overflow:hidden;
+  border:2.5px solid var(--kayi-deep);
+  background:linear-gradient(180deg, #8BD3EB 0%, #DEF3FA 56%, #7CB368 56%, #457D44 100%);
+  margin-bottom:16px;
+}
+#three-otag{width:100%;height:100%;display:block;cursor:grab}
+#three-otag:active{cursor:grabbing}
+.otag-hud{
+  position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;
+  pointer-events:none;flex-wrap:wrap;gap:8px;
+}
+.oh-pill{
+  background:rgba(9,55,71,.86);color:var(--brass-glow);padding:6px 13px;border-radius:999px;
+  font-size:12.5px;font-weight:700;border:1px solid rgba(245,198,93,.45);pointer-events:auto;
+}
+.build-bench{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+.part-col{
+  background:var(--felt);border:2px solid var(--line);border-radius:20px;padding:14px;
+  display:flex;flex-direction:column;gap:10px;
+}
+.otag-card{
+  display:flex;align-items:center;gap:10px;padding:11px 13px;border-radius:14px;
+  background:#fff;border:2px solid var(--line);text-align:left;font-size:14.5px;font-weight:700;
+  color:var(--ink);transition:.15s;
+}
+.otag-card:hover:not(.built){border-color:var(--kayi-turq);transform:translateY(-2px)}
+.otag-card.selected{background:var(--brass-soft);border-color:var(--brass);box-shadow:0 0 0 3px rgba(212,148,42,.22)}
+.otag-card.built{background:var(--meadow-soft);border-color:var(--meadow);color:#0E4F2C;opacity:.88;cursor:default}
+
+/* ==================== AŞAMA 3: YÖRÜK ŞENLİĞİ OKÇULUK ARENASI (EŞ ANLAMLI HEDEFLER) ==================== */
+.archery-box{
+  border:2.5px solid var(--oak-dark);border-radius:22px;overflow:hidden;background:#3A5E3B;
+}
+.archery-hud{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  padding:12px 16px;background:var(--kayi-deep);color:#fff;
+}
+.target-word-banner{
+  display:inline-flex;align-items:center;gap:10px;background:var(--brass-glow);color:var(--oak-dark);
+  padding:5px 16px;border-radius:999px;font-family:var(--font-display);font-size:20px;font-weight:800;
+}
+#archeryCanvas{width:100%;height:340px;display:block;cursor:crosshair;touch-action:none}
+.bow-bar{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:12px 16px;
+  background:#fff;border-top:2px solid var(--line);
+}
+.shoot-btn{
+  padding:12px 10px;border-radius:14px;background:var(--felt);border:2px solid var(--oak);
+  box-shadow:0 4px 0 var(--oak);font-family:var(--font-display);font-size:19px;font-weight:800;
+  color:var(--oak-dark);transition:.13s;
+}
+.shoot-btn:hover{background:var(--brass-soft);transform:translateY(-2px)}
+.shoot-btn:active{transform:translateY(3px);box-shadow:none}
+
+/* ==================== AŞAMA 4: BEYLİKTEN DEVLETE KRONOLOJİ KALKANI (GEÇİŞ İFADELERİ) ==================== */
+.shield-timeline{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px;
+}
+.tl-shield{
+  min-height:155px;border-radius:18px 18px 40px 40px;padding:12px 10px;text-align:center;
+  background:var(--felt);border:2.5px dashed var(--kayi-blue);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;transition:.25s;
+}
+.tl-shield.locked{
+  border-style:solid;border-color:var(--meadow);background:var(--meadow-soft);
+}
+.tl-conn{
+  font-size:11.5px;font-weight:800;padding:3px 10px;border-radius:999px;
+  background:var(--kayi-deep);color:var(--brass-glow);
+}
+.era-cards-pool{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.era-photo-card{
+  background:#fff;border:2.5px solid var(--line);border-radius:18px;overflow:hidden;
+  box-shadow:0 6px 16px rgba(9,55,71,.08);display:flex;flex-direction:column;transition:.16s;text-align:left;
+}
+.era-photo-card:hover:not(:disabled){border-color:var(--brass);transform:translateY(-3px)}
+.era-photo-card:disabled{opacity:.3;pointer-events:none}
+.ep-img{height:108px;background:var(--kayi-deep);overflow:hidden;position:relative}
+.ep-img img{width:100%;height:100%;object-fit:cover;display:block}
+.ep-body{padding:10px;display:flex;align-items:center;justify-content:space-between;gap:6px;flex:1}
+
+/* ==================== AŞAMA 5: SÖĞÜT YÖRÜK ŞENLİĞİ KEŞİF SAHNESİ (DİYALOG & SORU KALIPLARI) ==================== */
+.festival-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:20px;align-items:start}
+.festival-scene-box{
+  position:relative;border-radius:22px;overflow:hidden;border:2.5px solid var(--brass);
+  background:linear-gradient(180deg, #0D3547 0%, #1C5C6E 54%, #3B6B46 54%, #254A2E 100%);
+  padding:16px;min-height:335px;display:flex;flex-direction:column;justify-content:space-between;
+}
+.fest-hotspots{
+  display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:auto 0;
+}
+.fest-spot{
+  position:relative;padding:12px;border-radius:18px;text-align:center;color:#fff;
+  background:rgba(9,55,71,.78);border:2px solid var(--brass-glow);
+  display:flex;flex-direction:column;align-items:center;gap:5px;transition:.2s;
+}
+.fest-spot:hover{transform:scale(1.04);background:rgba(27,142,166,.55)}
+.fest-spot.lit{background:rgba(46,125,79,.85);border-color:#8AFCE9}
+.fest-spot.active-sp{box-shadow:0 0 0 4px rgba(245,198,93,.55);background:rgba(184,45,53,.78)}
+.fest-thumb{width:100%;height:78px;border-radius:10px;overflow:hidden;border:1.5px solid rgba(255,255,255,.3);background:#072430}
+.fest-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+
+.dialog-tent{
+  background:var(--felt);border:2px solid var(--line);border-radius:22px;padding:18px;
+  display:flex;flex-direction:column;gap:14px;
+}
+.char-bubble{
+  background:#fff;border:2px solid var(--kayi-blue);border-radius:18px;padding:14px 16px;
+  display:flex;align-items:center;gap:12px;
+}
+.reply-stack{display:flex;flex-direction:column;gap:10px}
+.reply-btn{
+  padding:13px 15px;border-radius:14px;text-align:left;background:#fff;border:2px solid var(--line);
+  font-size:15px;font-weight:700;color:var(--kayi-deep);
+  display:flex;align-items:center;justify-content:space-between;gap:8px;transition:.15s;
+}
+.reply-btn:hover:not(:disabled){border-color:var(--kayi-blue);background:var(--kayi-soft);transform:translateX(4px)}
+.reply-btn:disabled{opacity:.42;cursor:not-allowed}
+
+/* ==================== FİNAL: SÖĞÜT KURULUŞ MEŞALESİ KUTLAMASI ==================== */
+.sogut-finale{
+  background:linear-gradient(150deg, var(--kayi-deep) 0%, #154F61 55%, var(--oak-dark) 100%);
+  color:#FAF5EC;border:3px solid var(--brass-glow);border-radius:30px;
+  padding:clamp(22px,4.2vw,42px);text-align:center;box-shadow:var(--shadow);
+}
+.torch-box{
+  max-width:420px;margin:18px auto;padding:18px;border-radius:22px;
+  background:rgba(255,255,255,.08);border:2px solid rgba(245,198,93,.45);
+}
+.torch-em{font-size:68px;display:inline-block;transition:transform .4s}
+.torch-em.burning{transform:scale(1.2);filter:drop-shadow(0 0 22px #F5C65D)}
+.sogut-album{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:22px 0;
+}
+.sa-card{
+  background:#fff;border:2px solid var(--brass-glow);border-radius:16px;overflow:hidden;color:var(--kayi-deep);
+}
+.sa-card img{width:100%;height:105px;object-fit:cover;display:block}
+.sa-card strong{display:block;padding:7px 6px;font-family:var(--font-display);font-size:14.5px}
+
+/* Konfeti */
+#confetti-layer{position:fixed;inset:0;pointer-events:none;z-index:220;overflow:hidden}
+.cf-k{position:absolute;top:-18px;width:11px;height:15px;border-radius:3px;animation:cfFall var(--d) linear forwards}
+@keyframes cfFall{to{transform:translate(var(--x),108vh) rotate(var(--r));opacity:.85}}
+
+@media(max-width:940px){
+  .fixed-logo{height:38px}
+  .banner-nav-wrap{padding:64px 12px 6px}
+  .cover-hero,.caravan-grid,.build-bench,.festival-grid{grid-template-columns:1fr}
+  .shield-timeline,.era-cards-pool,.sogut-album{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:580px){
+  .ot-btn span.c-txt{display:none}
+  .cover-thumbs{grid-template-columns:repeat(2,1fr)}
+  .bow-bar,.fest-hotspots{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+
+<div class="kayi-pattern" aria-hidden="true"></div>
+<div id="confetti-layer" aria-hidden="true"></div>
+
+<!-- Sabit Sol Üst Logo -->
+<div class="fixed-logo-wrap">
+  <img src="orjinal.svg" alt="Ülkem Yanımda Logo" class="fixed-logo" onerror="this.style.display='none'">
+</div>
+
+<!-- Sağ Üst Otağ Kontrol Barı (Tam Ekran + Ses + Giriş) -->
+<div class="otag-tools" role="toolbar" aria-label="Oyun Kontrolleri">
+  <button class="ot-btn" id="fullBtn" title="Tam Ekran Aç / Kapat" aria-label="Tam Ekran">⛶ <span class="c-txt">Tam Ekran</span></button>
+  <button class="ot-btn" id="muteBtn" title="Sesi Aç / Kapat" aria-label="Ses">🔊 <span class="c-txt">Ses</span></button>
+  <button class="ot-btn" id="homeBtn" title="Otağ Girişi" aria-label="Giriş">👑 <span class="c-txt">Giriş</span></button>
+</div>
+
+<!-- KAYI SANCAK KEMERİ NAVİGASYONU -->
+<div class="banner-nav-wrap">
+  <nav class="kayi-belt" aria-label="Söğüt Kuruluş Etapları">
+    <span class="kayi-emblem">IYI · BİLECİK 01</span>
+    <div class="sancak-steps">
+      <span class="sancak-pill" data-s="1">1. Göç Rotası</span>
+      <span class="sancak-pill" data-s="2">2. 3D Kayı Otağı</span>
+      <span class="sancak-pill" data-s="3">3. Yörük Okçuluğu</span>
+      <span class="sancak-pill" data-s="4">4. Tarih Kalkanı</span>
+      <span class="sancak-pill" data-s="5">5. Yörük Şenliği</span>
+    </div>
+  </nav>
+</div>
+
+<main class="sogut-shell">
+
+  <!-- ==================== GİRİŞ EKRANI (KAPAK VİDEO ÇERÇEVELİ) ==================== -->
+  <section class="sogut-view active" id="sv-intro">
+    <div class="cover-hero">
+      <div>
+        <span class="kayi-tag">👑 ÜLKEM YANIMDA · BİLECİK KURULUŞ MİRASI</span>
+        <h1 class="epic-title" style="font-size:clamp(32px,4.6vw,54px);margin-top:12px">
+          Kuruluşun Beşiği: <em>Söğüt, Ertuğrul Gazi ve Osman Gazi</em>
+        </h1>
+        <div class="woven-border"></div>
+
+        <div class="hero-speech">
+          <button class="kayi-tts" data-audio="giris_merhaba" data-text="Kuruluşun beşiği Söğüt'e hoş geldin! Kayı Boyu'nun yurt edindiği ve Osmanlı Devleti'nin temellerinin atıldığı Söğüt, Ertuğrul Gazi Türbesi ve Osman Gazi'nin mirasıyla tarihin en önemli duraklarından biridir. Her yıl düzenlenen Ertuğrul Gazi'yi Anma ve Yörük Şenlikleri, bir beylikten cihan imparatorluğuna uzanan bu köklü kuruluş kültürünü günümüze taşır. Önce kapaktaki tarihsel video ve şenlik kesitlerini izleyebilir, ardından beş hareketli görevde Söğüt yolculuğuna çıkabilirsin!" aria-label="Girişi dinle">🔊</button>
+          <p>
+            <strong>Kayı Boyu</strong>’nun yurt edindiği ve Osmanlı Devleti’nin temellerinin atıldığı <strong>Söğüt</strong>, <strong>Ertuğrul Gazi Türbesi</strong> ve <strong>Osman Gazi</strong>’nin mirasıyla tarihin en önemli duraklarından biridir. Her yıl düzenlenen <strong>Ertuğrul Gazi’yi Anma ve Yörük Şenlikleri</strong>, bir beylikten cihan imparatorluğuna uzanan bu köklü kuruluş kültürünü günümüze taşır.
+          </p>
+        </div>
+
+        <button class="btn-kayi" id="startBtn">⛺ Söğüt Yolculuğuna Başla ▶</button>
+      </div>
+
+      <!-- KAPAK SAYFASI GÖRSEL ŞOV VİDEO ÇERÇEVESİ -->
+      <div class="cover-cinema-frame">
+        <div class="cinema-head">
+          <span>🎬 TARİHSEL SÜREÇ & SÖĞÜT YÖRÜK ŞENLİKLERİ</span>
+          <span style="color:#CBE6EC">BİLECİK · SÖĞÜT</span>
+        </div>
+
+        <div class="cover-video-screen">
+          <video id="coverVideo" controls playsinline preload="metadata" poster="gorseller/1/sogut-kapak.jpg">
+            <source src="videolar/1/sogut-kurulus-senlik.mp4" type="video/mp4">
+          </video>
+          <div class="cover-video-fb" id="coverVideoFb">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <span style="font-size:12px;font-weight:800;color:var(--brass-glow)">🎞️ SÖĞÜT KURULUŞ & ŞENLİK GÖSTERİMİ</span>
+              <button class="kayi-tts sm" id="cvSlideTts" aria-label="Slaytı dinle">🔊</button>
+            </div>
+            <div class="cv-slide-img" id="cvSlideImg"></div>
+            <p id="cvSlideTxt" style="font-size:12.5px;line-height:1.45;color:#FAF5EC"></p>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px">
+              <button class="btn-felt" id="cvPrev" style="padding:4px 10px;font-size:11.5px">◀ Önceki</button>
+              <span id="cvNum" style="font-size:12px;font-weight:700">1 / 3</span>
+              <button class="btn-brass" id="cvNext" style="padding:4px 12px;font-size:12px">Sonraki ▶</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="cover-thumbs">
+          <div class="ct-mini">
+            <img src="gorseller/1/ertugrul-gazi-turbesi.jpg" alt="Ertuğrul Gazi Türbesi" onerror="this.style.display='none'">
+            <span class="ct-cap">Ertuğrul Gazi</span>
+          </div>
+          <div class="ct-mini">
+            <img src="gorseller/1/kayi-otagi.jpg" alt="Kayı Otağı" onerror="this.style.display='none'">
+            <span class="ct-cap">Kayı Otağı</span>
+          </div>
+          <div class="ct-mini">
+            <img src="gorseller/1/osman-gazi-kurulus.jpg" alt="Osman Gazi Kuruluş" onerror="this.style.display='none'">
+            <span class="ct-cap">Osman Gazi</span>
+          </div>
+          <div class="ct-mini">
+            <img src="gorseller/1/yoruk-senlikleri.jpg" alt="Söğüt Yörük Şenlikleri" onerror="this.style.display='none'">
+            <span class="ct-cap">Yörük Şenliği</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Öğrenci Onurlandırma Bannerı: Asya Nabieva -->
+    <a class="kayi-honor" href="https://drive.google.com/file/d/1Uw9u-AaN_GZadeP9yzn_Vro4BwgAT_fd/view?usp=drive_link" target="_blank" rel="noopener noreferrer">
+      <span class="kh-badge">⭐ ÖĞRENCİ ÇALIŞMASI</span>
+      <span>Asya Nabieva'nın çalışmasının tamamına ulaşmak için tıklayınız.</span>
+      <span aria-hidden="true">↗</span>
+    </a>
+  </section>
+
+  <!-- ==================== AŞAMA 1: DOMANİÇ–SÖĞÜT GÖÇ ROTASI (YAYLAK / KIŞLAK & ZIT ANLAM) ==================== -->
+  <section class="sogut-view" id="sv-1">
+    <div class="otag-panel">
+      <div class="bey-guide">
+        <button class="kayi-tts" data-audio="a1_yonerge" data-text="Birinci durak, Kayı Boyu göç rotası! Ertuğrul Gazi önderliğinde Kayı Boyu yazın serin yaylaklara, kışın ılık Söğüt kışlağına göç ederdi. Her duraktaki cümleyi dinle ve altı çizili kelimenin zıt anlamlısını seçerek kervanı Söğüt'e ulaştır!" aria-label="Yönergeyi dinle">🔊</button>
+        <p><strong>1. ETAP · DOMANİÇ–SÖĞÜT GÖÇ ROTASI (ZIT ANLAMLI SÖZCÜKLER):</strong> Kayı kervanı 4 duraktan geçerek Söğüt’e ulaşıyor! Altı çizili sözcüğün <strong>zıt (karşıt) anlamlısını</strong> seç, kervanı haritada ilerlet!</p>
+      </div>
+
+      <div class="caravan-grid">
+        <div class="map-canvas-box">
+          <canvas id="migrationCanvas" width="660" height="340" aria-label="Domaniç ve Söğüt kervan göç haritası"></canvas>
+        </div>
+
+        <div class="caravan-deck">
+          <div class="stop-photo-card">
+            <img id="migImg" src="gorseller/1/kayi-gocu.jpg" alt="Kayı Boyu Göçü" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+            <div class="kayi-fb" style="display:none;height:155px"><span id="migFbEm" style="font-size:40px">🐎</span><strong id="migFbTitle"></strong></div>
+          </div>
+
+          <div class="stop-question-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+              <strong id="migStepTag" style="color:var(--kayi-blue);font-size:13.5px">KONAK 1 / 4</strong>
+              <button class="kayi-tts sm" id="migTts" aria-label="Cümleyi dinle">🔊</button>
+            </div>
+            <p id="migSentence" style="font-family:var(--font-display);font-size:21px;color:var(--kayi-deep);margin-top:6px;line-height:1.4"></p>
+            <div class="route-choices" id="migChoices"></div>
+          </div>
+
+          <div class="fb-banner" id="fb1"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== AŞAMA 2: 3D KAYI OTAĞI KURMA ATÖLYESİ (PARÇA–BÜTÜN & İŞLEV EŞLEŞTİRME) ==================== -->
+  <section class="sogut-view" id="sv-2">
+    <div class="otag-panel">
+      <div class="bey-guide">
+        <button class="kayi-tts" data-audio="a2_yonerge" data-text="İkinci etap, üç boyutlu Kayı Otağı kurulumu! Söğüt çimenliğine geleneksel Yörük çadırımızı birlikte kuracağız. Soldan bir otağ parçası seç, sağdan onun görevini anlatan Türkçe açıklamayla eşleştir! Her doğru eşleşmede üç boyutlu otağımız adım adım yükselecek!" aria-label="Yönergeyi dinle">🔊</button>
+        <p><strong>2. ETAP · 3D KAYI OTAĞI KURULUMU (PARÇA–BÜTÜN & İŞLEV EŞLEŞTİRME):</strong> Soldaki <strong>Otağ Parçasını</strong> seçip sağdaki doğru <strong>Türkçe açıklamasıyla</strong> eşleştir; 3D Yörük Otağı gözlerinin önünde kurulsun!</p>
+      </div>
+
+      <div class="otag3d-stage">
+        <canvas id="three-otag" aria-label="3D Kurulan Kayı Otağı ve Yörük Sancağı"></canvas>
+        <div class="otag-hud">
+          <span class="oh-pill" id="otagPartsPill">⛺ Kurulan Otağ Parçası: 0 / 4</span>
+          <span class="oh-pill" style="color:#fff">✋ 3D Otağı Döndürmek İçin Sürükle</span>
+        </div>
+      </div>
+
+      <div class="build-bench">
+        <div class="part-col">
+          <strong class="fd" style="font-size:17px;color:var(--kayi-deep)">🪵 1. Adım — Otağ Parçasını Seç:</strong>
+          <div id="otagLeftCol" style="display:flex;flex-direction:column;gap:9px"></div>
+        </div>
+        <div class="part-col">
+          <strong class="fd" style="font-size:17px;color:var(--oak)">📜 2. Adım — Görevini Eşleştir:</strong>
+          <div id="otagRightCol" style="display:flex;flex-direction:column;gap:9px"></div>
+        </div>
+      </div>
+
+      <div class="fb-banner" id="fb2"></div>
+    </div>
+  </section>
+
+  <!-- ==================== AŞAMA 3: YÖRÜK ŞENLİĞİ OKÇULUK ARENASI (EŞ ANLAMLI HEDEFLER) ==================== -->
+  <section class="sogut-view" id="sv-3">
+    <div class="otag-panel">
+      <div class="bey-guide">
+        <button class="kayi-tts" data-audio="a3_yonerge" data-text="Üçüncü etap, Söğüt Yörük Şenliği Okçuluk Meydanı! Üstteki altın bayrakta bir kelime göreceksin: yurt, sancak, otağ, yiğit gibi. Çimenlikte hareket eden hedeflerden bu kelimenin eş anlamlısını bul! Doğrudan hedefin üzerine dokunarak veya alttaki ok düğmesine basarak okunu fırlat!" aria-label="Yönergeyi dinle">🔊</button>
+        <p><strong>3. ETAP · YÖRÜK OKÇULUĞU (EŞ ANLAMLI SÖZCÜKLER):</strong> Altın bayraktaki sözcüğün <strong>eş anlamlısını</strong> taşıyan hareketli saman hedefe dokun (veya alttaki ok düğmesine bas) ve tam on ikiden vur!</p>
+      </div>
+
+      <div class="archery-box">
+        <div class="archery-hud">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+            <span style="font-size:13px;font-weight:700;color:#CBE6EC">🎯 EŞ ANLAMLISINI VUR:</span>
+            <span class="target-word-banner" id="archWordBanner">YURT</span>
+            <button class="kayi-tts sm" id="archWordTts" aria-label="Hedef sözcüğü dinle">🔊</button>
+          </div>
+          <span id="archScorePill" style="font-weight:800;color:var(--brass-glow);font-size:14px">🏹 İsabet: 0 / 5</span>
+        </div>
+
+        <canvas id="archeryCanvas" width="880" height="340" aria-label="Söğüt Yörük Şenliği okçuluk sahası"></canvas>
+        <div class="bow-bar" id="bowBar"></div>
+      </div>
+
+      <div class="fb-banner" id="fb3"></div>
+    </div>
+  </section>
+
+  <!-- ==================== AŞAMA 4: BEYLİKTEN DEVLETE KRONOLOJİ KALKANI (GEÇİŞ İFADELERİ) ==================== -->
+  <section class="sogut-view" id="sv-4">
+    <div class="otag-panel">
+      <div class="bey-guide">
+        <button class="kayi-tts" data-audio="a4_yonerge" data-text="Dördüncü etap, Beylikten Cihan İmparatorluğuna Tarih Kalkanı! Aşağıdaki dört tarihi kartı zaman sırasına göre diz: önce, sonra, ardından ve günümüzde! Sıradaki doğru olaya dokunup kalkanlara yerleştir!" aria-label="Yönergeyi dinle">🔊</button>
+        <p><strong>4. ETAP · TARİH KALKANI (OLAY AKIŞI & ZAMAN GEÇİŞLERİ):</strong> Bir beylikten cihan imparatorluğuna uzanan yolu <strong>Önce → Sonra → Ardından → Günümüzde</strong> sırasıyla kalkanlara diz!</p>
+      </div>
+
+      <div class="shield-timeline" id="shieldTimeline"></div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px">
+        <strong style="font-size:14px;color:var(--muted)">👇 Sıradaki tarihi olaya dokun:</strong>
+        <button class="btn-felt" id="resetTimelineBtn" style="padding:6px 14px;font-size:13px">↺ Sırayı Temizle</button>
+      </div>
+
+      <div class="era-cards-pool" id="eraCardsPool"></div>
+      <div class="fb-banner" id="fb4"></div>
+    </div>
+  </section>
+
+  <!-- ==================== AŞAMA 5: SÖĞÜT YÖRÜK ŞENLİĞİ KEŞİF SAHNESİ (İLETİŞİM & SORU-CEVAP) ==================== -->
+  <section class="sogut-view" id="sv-5">
+    <div class="otag-panel">
+      <div class="bey-guide">
+        <button class="kayi-tts" data-audio="a5_yonerge" data-text="Beşinci ve final etabı, Söğüt Ertuğrul Gazi'yi Anma ve Yörük Şenlikleri! Soldaki şenlik meydanında dört canlı durağa tek tek dokun. Her durakta bir Yörük veya ziyaretçi seninle konuşacak; ona en uygun, saygılı ve doğru Türkçe karşılığı seçip şenlik meşalesini yak!" aria-label="Yönergeyi dinle">🔊</button>
+        <p><strong>5. ETAP · SÖĞÜT YÖRÜK ŞENLİĞİ MEYDANI (DİYALOG & İLETİŞİM):</strong> Meydandaki <strong>4 şenlik durağına</strong> dokun! Karakterin sözünü dinle ve en uygun Türkçe karşılığı seçerek tüm meşaleleri yak!</p>
+      </div>
+
+      <div class="festival-grid">
+        <div class="festival-scene-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;color:var(--brass-glow);font-size:13px;font-weight:800;margin-bottom:10px">
+            <span>🔥 SÖĞÜT ŞENLİK MEYDANI</span>
+            <span id="festCountPill">Meşale: 0 / 4</span>
+          </div>
+          <div class="fest-hotspots" id="festHotspots"></div>
+        </div>
+
+        <div class="dialog-tent">
+          <div class="char-bubble">
+            <span id="charAvatar" style="font-size:44px">🧕</span>
+            <div style="flex:1">
+              <strong id="charName" style="color:var(--kayi-blue);font-size:14px;display:block">Bir şenlik durağı seç...</strong>
+              <p id="charLine" style="font-family:var(--font-display);font-size:20px;color:var(--ink);margin-top:3px">Soldaki 4 duraktan birine dokunup şenliği keşfet!</p>
+            </div>
+            <button class="kayi-tts sm" id="charTts" aria-label="Karakterin sözünü dinle">🔊</button>
+          </div>
+
+          <div class="reply-stack" id="replyStack"></div>
+          <div class="fb-banner" id="fb5"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== FİNAL: SÖĞÜT KURULUŞ MEŞALESİ KUTLAMASI ==================== -->
+  <section class="sogut-view" id="sv-final">
+    <div class="sogut-finale">
+      <span class="kh-badge" style="display:inline-block;margin-bottom:10px;font-size:13px">IYI · SÖĞÜT YOLCULUĞU TAMAMLANDI!</span>
+      <h2 class="epic-title" style="font-size:clamp(30px,4.8vw,52px);color:#FAF5EC;text-shadow:none;margin-bottom:8px">
+        Kuruluşun Beşiği <em>Söğüt’ün Gönüllü Elçisi</em> Oldun!
+      </h2>
+      <div style="display:inline-flex;align-items:center;gap:12px;max-width:720px">
+        <button class="kayi-tts" data-audio="final_tebrik" data-text="Tebrikler! Kayı Boyu göç rotasını tamamladın, üç boyutlu Kayı Otağını kurdun, Yörük okçuluğunda eş anlamlı hedefleri tam on ikiden vurdun, beylikten devlete tarih kalkanını dizdin ve Söğüt Yörük Şenliği'nde tüm meşaleleri yaktın! Şimdi kuruluş meşalesini yakıp Bilecik haritasına dönebilirsin!" aria-label="Tebriği dinle">🔊</button>
+        <p style="color:#D8EEF2;font-size:15.5px;text-align:left">
+          Ertuğrul Gazi’den Osman Gazi’ye ve günümüz Yörük Şenliklerine uzanan kuruluş kültürünü beş özgün etapta başarıyla tamamladın!
+        </p>
+      </div>
+
+      <div class="torch-box">
+        <div class="torch-em" id="torchEm">🔥</div>
+        <button class="btn-brass" id="lightTorchBtn" style="margin-top:10px;width:100%">🔥 Söğüt Kuruluş Meşalesini Yak!</button>
+      </div>
+
+      <div class="sogut-album">
+        <div class="sa-card">
+          <img src="gorseller/1/ertugrul-gazi-turbesi.jpg" alt="Ertuğrul Gazi Türbesi" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="kayi-fb" style="display:none;height:105px"><span style="font-size:32px">🏛️</span></div>
+          <strong>Ertuğrul Gazi Türbesi</strong>
+        </div>
+        <div class="sa-card">
+          <img src="gorseller/1/kayi-otagi.jpg" alt="Kayı Otağı" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="kayi-fb" style="display:none;height:105px"><span style="font-size:32px">⛺</span></div>
+          <strong>Kayı Boyu Otağı</strong>
+        </div>
+        <div class="sa-card">
+          <img src="gorseller/1/osman-gazi-kurulus.jpg" alt="Osman Gazi Kuruluş" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="kayi-fb" style="display:none;height:105px"><span style="font-size:32px">👑</span></div>
+          <strong>Osman Gazi Mirası</strong>
+        </div>
+        <div class="sa-card">
+          <img src="gorseller/1/yoruk-senlikleri.jpg" alt="Yörük Şenlikleri" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="kayi-fb" style="display:none;height:105px"><span style="font-size:32px">🏹</span></div>
+          <strong>Söğüt Yörük Şenliği</strong>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+        <a class="btn-brass" href="https://memleketim.github.io/11/index.html">🗺️ Bilecik Haritasına Dön</a>
+        <button class="btn-felt" id="replayBtn">🔄 Yolculuğu Tekrarla</button>
+      </div>
+    </div>
+
+    <a class="kayi-honor" href="https://drive.google.com/file/d/1Uw9u-AaN_GZadeP9yzn_Vro4BwgAT_fd/view?usp=drive_link" target="_blank" rel="noopener noreferrer">
+      <span class="kh-badge">⭐ ÖĞRENCİ ÇALIŞMASI</span>
+      <span>Asya Nabieva'nın çalışmasının tamamına ulaşmak için tıklayınız.</span>
+      <span aria-hidden="true">↗</span>
+    </a>
+  </section>
+
+</main>
+
+<script>
+(() => {
+'use strict';
+
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i = a.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+/* =========================================================
+   1. HİBRİT SES MOTORU (MP3 ÖNCELİKLİ -> AI TTS YEDEK + MEHTER/OK SFX)
+   ========================================================= */
+let muted = false, curAudio = null, activeTts = null, trVoice = null, ac = null;
+
+function initVoices(){
+  try{
+    const list = window.speechSynthesis ? speechSynthesis.getVoices() : [];
+    trVoice = list.find(v => /^tr/i.test(v.lang)) || null;
+  }catch(e){}
+}
+if('speechSynthesis' in window){ initVoices(); speechSynthesis.onvoiceschanged = initVoices; }
+
+function getAC(){
+  try{
+    if(!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+    if(ac.state === 'suspended') ac.resume();
+  }catch(e){}
+  return ac;
+}
+function playTone(f, d, dur, type='sine', vol=0.12, slide=null){
+  if(muted) return;
+  const ctx = getAC(); if(!ctx) return;
+  try{
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, ctx.currentTime + d);
+    if(slide) o.frequency.exponentialRampToValueAtTime(slide, ctx.currentTime + d + dur);
+    o.connect(g); g.connect(ctx.destination);
+    const t = ctx.currentTime + d;
+    g.gain.setValueAtTime(0.001, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.start(t); o.stop(t + dur + 0.04);
+  }catch(e){}
+}
+
+const sfx = {
+  drum(){ playTone(125, 0, .18, 'triangle', .22, 62); playTone(250, .02, .08, 'sine', .08); },
+  bow(){ playTone(320, 0, .14, 'sawtooth', .06, 980); },
+  hit(){ playTone(190, 0, .1, 'square', .09, 95); playTone(784, .05, .18, 'triangle', .12); },
+  wood(){ playTone(360, 0, .09, 'triangle', .12, 220); playTone(620, .05, .12, 'sine', .1); },
+  ok(){ [523,659,784,1046].forEach((f,i)=>playTone(f, i*.07, .24, 'triangle', .13)); },
+  err(){ playTone(250, 0, .14, 'triangle', .1); playTone(190, .1, .2, 'triangle', .09); },
+  fanfare(){
+    // Coşkulu kuruluş davul + pirinç fanfarı
+    playTone(130, 0, .2, 'triangle', .18, 65);
+    [523,659,784,1046,1318].forEach((f,i)=>playTone(f, .06 + i*.08, .4, 'triangle', .14));
+  }
+};
+
+function stopVoice(){
+  if(curAudio){ try{ curAudio.pause(); curAudio.currentTime = 0; }catch(e){} curAudio = null; }
+  try{ if('speechSynthesis' in window) speechSynthesis.cancel(); }catch(e){}
+  if(activeTts){ activeTts.classList.remove('speaking'); activeTts = null; }
+}
+function speakAI(txt, btn){
+  if(muted || !txt) return;
+  try{
+    if('speechSynthesis' in window){
+      const u = new SpeechSynthesisUtterance(txt);
+      u.lang = 'tr-TR'; if(trVoice) u.voice = trVoice;
+      u.rate = 0.88; u.pitch = 1.04;
+      u.onend = u.onerror = () => { if(btn) btn.classList.remove('speaking'); };
+      if(btn){ btn.classList.add('speaking'); activeTts = btn; }
+      speechSynthesis.speak(u);
+    }
+  }catch(e){ if(btn) btn.classList.remove('speaking'); }
+}
+function playVoice(key, txt, btn=null){
+  stopVoice();
+  if(muted) return;
+  getAC();
+  if(!key){ speakAI(txt, btn); return; }
+  try{
+    const a = new Audio(`sesler/1/${key}.mp3`);
+    curAudio = a;
+    if(btn){ btn.classList.add('speaking'); activeTts = btn; }
+    let fbDone = false;
+    const fb = () => { if(fbDone) return; fbDone = true; curAudio = null; speakAI(txt, btn); };
+    a.onerror = fb;
+    a.onended = () => { if(btn) btn.classList.remove('speaking'); curAudio = null; };
+    const p = a.play();
+    if(p && p.catch) p.catch(fb);
+  }catch(e){ speakAI(txt, btn); }
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('.kayi-tts');
+  if(!b) return;
+  e.stopPropagation();
+  playVoice(b.dataset.audio || '', b.dataset.text || '', b);
+});
+
+/* Tam Ekran + Ses */
+const muteBtn = document.getElementById('muteBtn');
+muteBtn.addEventListener('click', () => {
+  muted = !muted;
+  if(muted) stopVoice();
+  muteBtn.classList.toggle('muted', muted);
+  muteBtn.innerHTML = muted ? '🔇 <span class="c-txt">Kapalı</span>' : '🔊 <span class="c-txt">Ses</span>';
+});
+
+const fullBtn = document.getElementById('fullBtn');
+const canFS = !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
+if(!canFS) fullBtn.style.display = 'none';
+fullBtn.addEventListener('click', () => {
+  sfx.drum();
+  try{
+    const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+    if(!fsEl){
+      const req = document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen;
+      if(req) req.call(document.documentElement).catch?.(()=>{});
+    } else {
+      const exit = document.exitFullscreen || document.webkitExitFullscreen;
+      if(exit) exit.call(document).catch?.(()=>{});
+    }
+  }catch(e){}
+});
+document.addEventListener('fullscreenchange', () => {
+  const isFS = !!document.fullscreenElement;
+  fullBtn.innerHTML = isFS ? '🗗 <span class="c-txt">Çık</span>' : '⛶ <span class="c-txt">Tam Ekran</span>';
+});
+
+/* =========================================================
+   2. KAPAK VİDEO ÇERÇEVESİ & YEDEK TARİHSEL SLAYT GÖSTERİSİ
+   ========================================================= */
+const COVER_SLIDES = [
+  { img:'gorseller/1/ertugrul-gazi-turbesi.jpg', txt:'Kayı Boyu’nun lideri Ertuğrul Gazi’nin Söğüt’teki türbesi, kuruluşun ruhunu asırlardır yaşatır.' },
+  { img:'gorseller/1/osman-gazi-kurulus.jpg', txt:'1299 yılında Osman Gazi önderliğinde Söğüt’te atılan tohumlar, üç kıtaya uzanan bir cihan devletine dönüştü.' },
+  { img:'gorseller/1/yoruk-senlikleri.jpg', txt:'Her yıl eylül ayında düzenlenen Ertuğrul Gazi’yi Anma ve Yörük Şenlikleri, bu köklü mirası binlerce misafirle kutlar.' }
+];
+let cvIdx = 0;
+
+(function initCoverVideo(){
+  const v = document.getElementById('coverVideo');
+  const fb = document.getElementById('coverVideoFb');
+  const showFb = () => { v.style.display='none'; fb.classList.add('active'); renderCoverSlide(); };
+  v.addEventListener('error', showFb, true);
+  const src = v.querySelector('source'); if(src) src.addEventListener('error', showFb);
+  setTimeout(() => { if(v.networkState === 3 || (v.readyState === 0 && v.error)) showFb(); }, 1100);
+})();
+
+function renderCoverSlide(){
+  const sl = COVER_SLIDES[cvIdx];
+  document.getElementById('cvSlideImg').innerHTML = `
+    <img src="${sl.img}" alt="Söğüt Tarihsel Görsel" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+    <div class="kayi-fb" style="display:none"><span style="font-size:38px">👑</span><strong>Söğüt · Kuruluşun Beşiği</strong></div>
+  `;
+  document.getElementById('cvSlideTxt').textContent = sl.txt;
+  document.getElementById('cvNum').textContent = `${cvIdx+1} / ${COVER_SLIDES.length}`;
+  const tb = document.getElementById('cvSlideTts');
+  tb.dataset.audio = `kapak_slayt${cvIdx+1}`;
+  tb.dataset.text = sl.txt;
+}
+document.getElementById('cvPrev').addEventListener('click', () => { sfx.wood(); cvIdx = (cvIdx - 1 + COVER_SLIDES.length)%COVER_SLIDES.length; renderCoverSlide(); });
+document.getElementById('cvNext').addEventListener('click', () => { sfx.wood(); cvIdx = (cvIdx + 1)%COVER_SLIDES.length; renderCoverSlide(); });
+
+/* =========================================================
+   3. EKRAN GEZİNME, SANCAK KEMERİ & KONFETİ
+   ========================================================= */
+const doneSogut = {1:false, 2:false, 3:false, 4:false, 5:false};
+let curStage = 0;
+
+function goView(id){
+  stopVoice();
+  try{ const v = document.getElementById('coverVideo'); if(v && !v.paused) v.pause(); }catch(e){}
+  document.querySelectorAll('.sogut-view').forEach(v => v.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({ top:0, behavior:'smooth' });
+
+  const m = id.match(/sv-(\d)/);
+  curStage = m ? +m[1] : 0;
+  document.querySelectorAll('.sancak-pill').forEach(p => {
+    const n = +p.dataset.s;
+    p.classList.toggle('active', n === curStage);
+    p.classList.toggle('done', !!doneSogut[n]);
+  });
+
+  if(id === 'sv-1') initStage1();
+  if(id === 'sv-2'){ initStage2(); setTimeout(initThreeOtag, 80); }
+  if(id === 'sv-3') initStage3();
+  if(id === 'sv-4') initStage4();
+  if(id === 'sv-5') initStage5();
+  if(id === 'sv-final') initFinal();
+}
+
+function setFB(id, type, html, audioKey='', txt=''){
+  const el = document.getElementById(id);
+  el.className = `fb-banner show ${type}`;
+  el.innerHTML = `<span>${html}</span>`;
+  if(txt) playVoice(audioKey, txt);
+}
+
+function confetti(n=65){
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const layer = document.getElementById('confetti-layer');
+  const cols = ['#0F5C75','#1B8EA6','#F5C65D','#D4942A','#B82D35','#2E7D4F'];
+  for(let i=0;i<n;i++){
+    const d = document.createElement('div');
+    d.className = 'cf-k';
+    d.style.left = Math.random()*100 + 'vw';
+    d.style.background = cols[i % cols.length];
+    d.style.setProperty('--d', (1.7 + Math.random()*1.5) + 's');
+    d.style.setProperty('--x', (Math.random()*220 - 110) + 'px');
+    d.style.setProperty('--r', (Math.random()*720 - 360) + 'deg');
+    d.style.animationDelay = (Math.random()*0.35) + 's';
+    layer.appendChild(d);
+    setTimeout(() => d.remove(), 3600);
+  }
+}
+
+document.getElementById('startBtn').addEventListener('click', () => { sfx.drum(); goView('sv-1'); });
+document.getElementById('homeBtn').addEventListener('click', () => { sfx.wood(); goView('sv-intro'); });
+
+/* =========================================================
+   4. AŞAMA 1 — DOMANİÇ–SÖĞÜT GÖÇ ROTASI (ZIT ANLAMLI SÖZCÜKLER)
+   ========================================================= */
+const MIG_WAYPOINTS = [
+  { x:95, y:255, label:'Domaniç (Yaylak)' },
+  { x:245, y:165, label:'Orman Geçidi' },
+  { x:405, y:215, label:'Sakarya Vadisi' },
+  { x:555, y:115, label:'Söğüt (Kışlak)' }
+];
+const MIG_TASKS = [
+  {
+    img:'gorseller/1/kayi-gocu.jpg', emoji:'⛰️', title:'Domaniç Yaylağı',
+    sentence:'Kayı Boyu <u>yaz</u> aylarında serin Domaniç yaylasında konaklardı. ("yaz" kelimesinin zıt anlamlısı nedir?)',
+    correct:'kış', opts:['kış', 'bahar', 'bulut'], audio:'a1_m1'
+  },
+  {
+    img:'gorseller/1/kayi-otagi.jpg', emoji:'🌲', title:'Yörük Göç Yolu',
+    sentence:'Kervan <u>yüksek</u> dağ geçitlerinden geçerek vadiye indi. ("yüksek" kelimesinin zıt anlamlısı nedir?)',
+    correct:'alçak', opts:['geniş', 'alçak', 'hızlı'], audio:'a1_m2'
+  },
+  {
+    img:'gorseller/1/osman-gazi-kurulus.jpg', emoji:'👑', title:'Beylikten Devlete',
+    sentence:'Söğüt’te kurulan <u>küçük</u> beylik zamanla cihan imparatorluğuna dönüştü. ("küçük" kelimesinin zıt anlamlısı nedir?)',
+    correct:'büyük', opts:['uzak', 'eski', 'büyük'], audio:'a1_m3'
+  },
+  {
+    img:'gorseller/1/ertugrul-gazi-turbesi.jpg', emoji:'🏛️', title:'Söğüt Kışlağı',
+    sentence:'Ertuğrul Gazi’nin kurduğu bu <u>eski</u> gelenek bugün şenliklerle yaşatılıyor. ("eski" kelimesinin zıt anlamlısı nedir?)',
+    correct:'yeni', opts:['yeni', 'ağır', 'soğuk'], audio:'a1_m4'
+  }
+];
+let migIdx = 0, migBusy = false, caravanPt = { x:95, y:255 }, migAnimStarted = false;
+
+function initStage1(){
+  loadMigTask();
+  if(!migAnimStarted){
+    migAnimStarted = true;
+    animateMigration();
+  }
+}
+
+function loadMigTask(){
+  migBusy = false;
+  if(migIdx >= MIG_TASKS.length) return;
+  const t = MIG_TASKS[migIdx];
+  document.getElementById('migStepTag').textContent = `KONAK ${migIdx+1} / ${MIG_TASKS.length} · ${t.title}`;
+  const img = document.getElementById('migImg');
+  img.style.display = 'block';
+  img.nextElementSibling.style.display = 'none';
+  img.src = t.img;
+  document.getElementById('migFbEm').textContent = t.emoji;
+  document.getElementById('migFbTitle').textContent = t.title;
+  document.getElementById('migSentence').innerHTML = t.sentence;
+  const tb = document.getElementById('migTts');
+  tb.dataset.audio = t.audio;
+  tb.dataset.text = t.sentence.replace(/<[^>]+>/g,'');
+
+  const mixed = shuffle(t.opts);
+  const box = document.getElementById('migChoices');
+  box.innerHTML = mixed.map(o => `<button class="route-btn" data-o="${o}"><span>🐎 ${o}</span><span>➔</span></button>`).join('');
+  box.querySelectorAll('.route-btn').forEach(btn => btn.addEventListener('click', () => {
+    if(migBusy) return;
+    if(btn.dataset.o === t.correct){
+      migBusy = true;
+      sfx.drum();
+      setTimeout(() => sfx.ok(), 120);
+      migIdx++;
+      if(migIdx >= MIG_TASKS.length){
+        doneSogut[1] = true;
+        document.querySelector('.sancak-pill[data-s="1"]').classList.add('done');
+        confetti(65);
+        setFB('fb1', 'ok',
+          '⛺ Kayı kervanı Söğüt’e ulaştı! Tüm zıt anlamlı sözcükleri doğru buldun! <button class="btn-brass" style="padding:8px 18px;font-size:15px" id="toS2">3D Kayı Otağına Geç ▶</button>',
+          'a1_tamam', 'Harika! Yaz kış, yüksek alçak, küçük büyük ve eski yeni zıt anlamlı sözcükleriyle Kayı kervanını Söğüt\'e ulaştırdın. Şimdi üç boyutlu Kayı Otağını kurabilirsin!');
+        document.getElementById('toS2').addEventListener('click', () => { sfx.drum(); goView('sv-2'); });
+      } else {
+        setFB('fb1', 'ok', `🐎 Doğru zıt anlam: "${t.correct}"! Kervan sıradaki konağa ilerliyor...`, '', `Doğru! ${t.correct}.`);
+        setTimeout(() => loadMigTask(), 1550);
+      }
+    } else {
+      sfx.err();
+      setFB('fb1', 'err', '🧭 Altı çizili sözcüğün tam tersi (karşıt anlamlısı) hangisidir? Tekrar düşün!', 'tekrar_dene', 'Tekrar dene! Altı çizili kelimenin tam zıddını seç.');
+    }
+  }));
+  document.getElementById('fb1').className = 'fb-banner';
+}
+
+function animateMigration(){
+  requestAnimationFrame(animateMigration);
+  if(curStage !== 1) return;
+  const c = document.getElementById('migrationCanvas');
+  const ctx = c.getContext('2d');
+  const W = c.width, H = c.height;
+
+  const targetWp = MIG_WAYPOINTS[Math.min(migIdx, MIG_WAYPOINTS.length - 1)];
+  caravanPt.x += (targetWp.x - caravanPt.x) * 0.06;
+  caravanPt.y += (targetWp.y - caravanPt.y) * 0.06;
+
+  // Parşömen Anadolu Haritası Zemini
+  const bg = ctx.createLinearGradient(0, 0, W, H);
+  bg.addColorStop(0, '#E1F2EE'); bg.addColorStop(1, '#F6ECD8');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+  // Dağ tepeleri & çamlar
+  ctx.fillStyle = '#B8DEC8';
+  ctx.beginPath(); ctx.moveTo(0,220); ctx.lineTo(130,110); ctx.lineTo(270,220); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(220,240); ctx.lineTo(360,120); ctx.lineTo(500,240); ctx.closePath(); ctx.fill();
+
+  // Sakarya Nehri kıvrımı
+  ctx.strokeStyle = '#6CC2D9'; ctx.lineWidth = 14; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(310, 0); ctx.quadraticCurveTo(460, 170, 350, H); ctx.stroke();
+
+  // Göç Yolu Çizgisi
+  ctx.strokeStyle = '#6E3E22'; ctx.lineWidth = 4; ctx.setLineDash([10, 8]);
+  ctx.beginPath();
+  MIG_WAYPOINTS.forEach((wp, i) => { if(i===0) ctx.moveTo(wp.x, wp.y); else ctx.lineTo(wp.x, wp.y); });
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Durak Noktaları
+  MIG_WAYPOINTS.forEach((wp, i) => {
+    const done = i < migIdx;
+    const isNow = i === migIdx;
+    ctx.beginPath(); ctx.arc(wp.x, wp.y, isNow ? 18 : 14, 0, Math.PI*2);
+    ctx.fillStyle = done ? '#2E7D4F' : (isNow ? '#D4942A' : '#FFFFFF');
+    ctx.fill();
+    ctx.lineWidth = 3; ctx.strokeStyle = '#093747'; ctx.stroke();
+
+    ctx.fillStyle = '#093747'; ctx.font = 'bold 13px Raleway, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(wp.label, wp.x, wp.y + 32);
+  });
+
+  // Hareketli Kayı Kervanı
+  const bob = Math.sin(Date.now()*0.015)*2.5;
+  ctx.font = '34px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('🐎', caravanPt.x, caravanPt.y - 22 + bob);
+}
+
+/* =========================================================
+   5. AŞAMA 2 — 3D KAYI OTAĞI KURMA ATÖLYESİ (THREE.JS + EŞLEŞTİRME)
+   ========================================================= */
+let otag3dReady = false, otagGrp, otagMeshes = [], campFlame;
+function initThreeOtag(){
+  if(otag3dReady || !window.THREE) return;
+  try{
+    const canvas = document.getElementById('three-otag');
+    const w = canvas.parentElement.clientWidth || 760;
+    const h = 330;
+    const renderer = new THREE.WebGLRenderer({ canvas, alpha:true, antialias:true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(w, h);
+
+    const scene = new THREE.Scene();
+    const cam = new THREE.PerspectiveCamera(42, w/h, 0.1, 60);
+    cam.position.set(0, 2.7, 7.6);
+    cam.lookAt(0, 0.5, 0);
+
+    scene.add(new THREE.AmbientLight(0xffffff, 0.85));
+    const sun = new THREE.DirectionalLight(0xfff1c9, 1.2);
+    sun.position.set(5, 9, 6);
+    scene.add(sun);
+
+    otagGrp = new THREE.Group();
+
+    // Söğüt Yeşil Yayla Zemini
+    const ground = new THREE.Mesh(
+      new THREE.CylinderGeometry(4.4, 4.6, 0.3, 36),
+      new THREE.MeshStandardMaterial({ color:0x4E8E52, roughness:0.85 })
+    );
+    ground.position.y = -0.95; otagGrp.add(ground);
+
+    // 4 Aşamalı 3D Otağ Parçaları (Her eşleşmede biri yükselip yerine oturur!)
+    // 0: Ahşap İskelet Direkleri
+    const gWood = new THREE.Group();
+    const woodMat = new THREE.MeshStandardMaterial({ color:0x7B4622, roughness:0.8 });
+    for(let i=0;i<10;i++){
+      const a = (i/10)*Math.PI*2;
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 1.5, 8), woodMat);
+      pole.position.set(Math.cos(a)*1.7, -0.05, Math.sin(a)*1.7);
+      gWood.add(pole);
+    }
+    gWood.scale.set(0.001, 0.001, 0.001);
+    otagGrp.add(gWood);
+
+    // 1: Beyaz Keçe Otağ Gövdesi & Turkuaz Kilim Şeridi
+    const gFelt = new THREE.Group();
+    const feltBody = new THREE.Mesh(
+      new THREE.CylinderGeometry(1.78, 1.88, 1.4, 28),
+      new THREE.MeshStandardMaterial({ color:0xFAF3E3, roughness:0.85 })
+    );
+    feltBody.position.y = -0.08; gFelt.add(feltBody);
+    const turqBand = new THREE.Mesh(
+      new THREE.CylinderGeometry(1.81, 1.84, 0.32, 28),
+      new THREE.MeshStandardMaterial({ color:0x0F5C75, roughness:0.6 })
+    );
+    turqBand.position.y = 0.28; gFelt.add(turqBand);
+    const door = new THREE.Mesh(
+      new THREE.BoxGeometry(0.66, 1.05, 0.12),
+      new THREE.MeshStandardMaterial({ color:0x6E3E22 })
+    );
+    door.position.set(0, -0.25, 1.84); gFelt.add(door);
+    gFelt.scale.set(0.001, 0.001, 0.001);
+    otagGrp.add(gFelt);
+
+    // 2: Kubbeli Otağ Tepeliği (Tündük)
+    const gRoof = new THREE.Group();
+    const roofCone = new THREE.Mesh(
+      new THREE.ConeGeometry(1.94, 1.32, 28),
+      new THREE.MeshStandardMaterial({ color:0xF4E7CC, roughness:0.8 })
+    );
+    roofCone.position.y = 1.26; gRoof.add(roofCone);
+    const crownRing = new THREE.Mesh(
+      new THREE.TorusGeometry(0.36, 0.06, 8, 20),
+      new THREE.MeshStandardMaterial({ color:0xD4942A, metalness:0.65, roughness:0.3 })
+    );
+    crownRing.rotation.x = Math.PI/2; crownRing.position.y = 1.82; gRoof.add(crownRing);
+    gRoof.scale.set(0.001, 0.001, 0.001);
+    otagGrp.add(gRoof);
+
+    // 3: Kayı Turkuaz Sancağı & Otağ Ateşi
+    const gBanner = new THREE.Group();
+    const flagPole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 3.2, 10), woodMat);
+    flagPole.position.set(2.4, 0.78, 0.6); gBanner.add(flagPole);
+    const flagCloth = new THREE.Mesh(
+      new THREE.BoxGeometry(1.05, 0.65, 0.05),
+      new THREE.MeshStandardMaterial({ color:0x1B8EA6, roughness:0.5 })
+    );
+    flagCloth.position.set(2.94, 1.98, 0.6); gBanner.add(flagCloth);
+    // Otağ Ateşi (Önde)
+    const fireBase = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.08, 8, 14), new THREE.MeshStandardMaterial({ color:0x5A4C43 }));
+    fireBase.rotation.x = Math.PI/2; fireBase.position.set(-2.1, -0.76, 1.1); gBanner.add(fireBase);
+    campFlame = new THREE.Mesh(
+      new THREE.ConeGeometry(0.24, 0.65, 10),
+      new THREE.MeshBasicMaterial({ color:0xFF7B00 })
+    );
+    campFlame.position.set(-2.1, -0.45, 1.1); gBanner.add(campFlame);
+    gBanner.scale.set(0.001, 0.001, 0.001);
+    otagGrp.add(gBanner);
+
+    otagMeshes = [gWood, gFelt, gRoof, gBanner];
+    scene.add(otagGrp);
+
+    let drag = false, px = 0;
+    canvas.addEventListener('pointerdown', e => { drag = true; px = e.clientX; });
+    window.addEventListener('pointerup', () => drag = false);
+    window.addEventListener('pointermove', e => {
+      if(!drag) return;
+      otagGrp.rotation.y += (e.clientX - px)*0.014;
+      px = e.clientX;
+    });
+
+    function animOtag(){
+      requestAnimationFrame(animOtag);
+      if(!drag) otagGrp.rotation.y += 0.0045;
+      if(campFlame){
+        const fl = 0.85 + Math.sin(Date.now()*0.018)*0.18;
+        campFlame.scale.set(1, fl, 1);
+      }
+      otagMeshes.forEach((grp, idx) => {
+        const target = otagBuilt.has(idx) ? 1 : 0.001;
+        const s = grp.scale.x + (target - grp.scale.x)*0.1;
+        grp.scale.set(s, s, s);
+      });
+      renderer.render(scene, cam);
+    }
+    animOtag();
+    otag3dReady = true;
+  }catch(e){}
+}
+
+const OTAG_PARTS = [
+  { id:0, part:'🪵 Ahşap İskelet Direkleri', role:'Otağın rüzgâra karşı dimdik ayakta durmasını sağlayan sağlam çatı iskeleti.', audio:'a2_o1' },
+  { id:1, part:'🧶 Yün Keçe Örtüsü', role:'Yazın içeriyi serin, kışın ise sıcacık tutan geleneksel el yapımı yün örtü.', audio:'a2_o2' },
+  { id:2, part:'⭕ Kubbeli Tepe Penceresi (Tündük)', role:'Otağın tepesinden gün ışığı alan ve ocak dumanını dışarı çıkaran çember.', audio:'a2_o3' },
+  { id:3, part:'🚩 Turkuaz Kayı Sancağı ve Ocak', role:'Otağın önünde Kayı Boyu’nun birliğini simgeleyen sancak ve şenlik ateşi.', audio:'a2_o4' }
+];
+let selOtagL = null, otagBuilt = new Set(), otagRightOrder = [];
+
+function initStage2(){
+  if(!otagRightOrder.length) otagRightOrder = shuffle([0, 1, 2, 3]);
+  renderOtagMatch();
+}
+
+function renderOtagMatch(){
+  document.getElementById('otagPartsPill').textContent = `⛺ Kurulan Otağ Parçası: ${otagBuilt.size} / ${OTAG_PARTS.length}`;
+  const lCol = document.getElementById('otagLeftCol');
+  const rCol = document.getElementById('otagRightCol');
+
+  lCol.innerHTML = OTAG_PARTS.map(p => `
+    <div class="otag-card ${otagBuilt.has(p.id)?'built':''} ${selOtagL===p.id?'selected':''}" data-ol="${p.id}" role="button" tabindex="0">
+      <span style="flex:1">${otagBuilt.has(p.id)?'✅ ':''}${p.part}</span>
+      <button class="kayi-tts sm" data-audio="${p.audio}" data-text="${p.part}" aria-label="Parçayı dinle">🔊</button>
+    </div>
+  `).join('');
+
+  rCol.innerHTML = otagRightOrder.map(id => {
+    const p = OTAG_PARTS[id];
+    return `
+      <div class="otag-card ${otagBuilt.has(id)?'built':''}" data-or="${id}" role="button" tabindex="0">
+        <span style="flex:1">${otagBuilt.has(id)?'✨ ':''}${p.role}</span>
+        <button class="kayi-tts sm" data-audio="a2_r${id+1}" data-text="${p.role}" aria-label="Görevi dinle">🔊</button>
+      </div>
+    `;
+  }).join('');
+
+  lCol.querySelectorAll('.otag-card').forEach(el => el.addEventListener('click', e => {
+    if(e.target.closest('.kayi-tts')) return;
+    const id = +el.dataset.ol;
+    if(otagBuilt.has(id)) return;
+    sfx.wood(); selOtagL = id; renderOtagMatch();
+  }));
+
+  rCol.querySelectorAll('.otag-card').forEach(el => el.addEventListener('click', e => {
+    if(e.target.closest('.kayi-tts')) return;
+    const rid = +el.dataset.or;
+    if(otagBuilt.has(rid)) return;
+    if(selOtagL === null){
+      setFB('fb2', 'info', '👈 Önce soldan bir Otağ Parçası seç, sonra sağdaki göreviyle eşleştir!', '', 'Önce soldaki bir parçayı seç.');
+      return;
+    }
+    if(selOtagL === rid){
+      sfx.wood();
+      setTimeout(() => sfx.ok(), 120);
+      otagBuilt.add(rid);
+      const item = OTAG_PARTS[rid];
+      selOtagL = null;
+      renderOtagMatch();
+      if(otagBuilt.size === OTAG_PARTS.length){
+        doneSogut[2] = true;
+        document.querySelector('.sancak-pill[data-s="2"]').classList.add('done');
+        confetti(70);
+        setFB('fb2', 'ok',
+          '⛺ 3D Kayı Otağı ve sancağı Söğüt çimenliğinde yükseldi! <button class="btn-brass" style="padding:8px 18px;font-size:15px" id="toS3">Yörük Okçuluğuna Geç ▶</button>',
+          'a2_tamam', 'Muhteşem! Tüm parçaları işlevleriyle eşleştirip üç boyutlu Kayı Otağını ve sancağını Söğüt\'te kurdun. Şimdi Yörük okçuluğuna geçebilirsin!');
+        document.getElementById('toS3').addEventListener('click', () => { sfx.bow(); goView('sv-3'); });
+      } else {
+        setFB('fb2', 'ok', `⛺ Yerleşti! ${item.part} kuruldu.`, '', `Harika! ${item.part} kuruldu.`);
+      }
+    } else {
+      sfx.err();
+      setFB('fb2', 'err', '🪵 Bu görev başka bir otağ parçasına ait! Açıklamayı tekrar oku ve eşleştir.', 'tekrar_dene', 'Tekrar dene! Seçtiğin parçanın görevini dikkatlice bul.');
+    }
+  }));
+}
+
+/* =========================================================
+   6. AŞAMA 3 — YÖRÜK ŞENLİĞİ OKÇULUK ARENASI (EŞ ANLAMLI HEDEFLER)
+   ========================================================= */
+const ARCHERY_ROUNDS = [
+  { word:'YURT', correct:'vatan', opts:['vatan', 'ırmak', 'bulut'], audio:'a3_w1' },
+  { word:'SANCAK', correct:'bayrak', opts:['kalkan', 'bayrak', 'ekmek'], audio:'a3_w2' },
+  { word:'OTAĞ', correct:'çadır', opts:['köprü', 'çadır', 'gemi'], audio:'a3_w3' },
+  { word:'MİLLET', correct:'ulus', opts:['ulus', 'orman', 'dağ'], audio:'a3_w4' },
+  { word:'YİĞİT', correct:'kahraman', opts:['rüzgâr', 'taş', 'kahraman'], audio:'a3_w5' }
+];
+let archIdx = 0, archTargets = [], arrowAnim = null, archAnimStarted = false, archBusy = false;
+
+function initStage3(){
+  loadArcheryRound();
+  if(!archAnimStarted){
+    archAnimStarted = true;
+    setupArcheryCanvas();
+    animateArchery();
+  }
+}
+
+function loadArcheryRound(){
+  archBusy = false;
+  arrowAnim = null;
+  document.getElementById('archScorePill').textContent = `🏹 İsabet: ${archIdx} / ${ARCHERY_ROUNDS.length}`;
+  if(archIdx >= ARCHERY_ROUNDS.length) return;
+  const r = ARCHERY_ROUNDS[archIdx];
+  document.getElementById('archWordBanner').textContent = r.word;
+  const tb = document.getElementById('archWordTts');
+  tb.dataset.audio = r.audio;
+  tb.dataset.text = `${r.word} kelimesinin eş anlamlısını vur!`;
+
+  const mixed = shuffle(r.opts);
+  const ys = [82, 168, 254];
+  archTargets = mixed.map((w, i) => ({
+    word:w,
+    x: 220 + i*200,
+    y: ys[i],
+    vx: (i%2===0 ? 1 : -1) * (1.2 + i*0.25),
+    hit:false
+  }));
+
+  const bar = document.getElementById('bowBar');
+  bar.innerHTML = mixed.map((w, i) => `<button class="shoot-btn" data-ti="${i}">🏹 ${w}</button>`).join('');
+  bar.querySelectorAll('.shoot-btn').forEach(btn => btn.addEventListener('click', () => {
+    fireArrowAt(+btn.dataset.ti);
+  }));
+  document.getElementById('fb3').className = 'fb-banner';
+}
+
+function setupArcheryCanvas(){
+  const c = document.getElementById('archeryCanvas');
+  c.addEventListener('pointerdown', e => {
+    if(archBusy || archIdx >= ARCHERY_ROUNDS.length) return;
+    const r = c.getBoundingClientRect();
+    const x = (e.clientX - r.left)*(c.width/r.width);
+    const y = (e.clientY - r.top)*(c.height/r.height);
+    let best = -1, bestD = 95;
+    archTargets.forEach((t, i) => {
+      const d = Math.hypot(t.x - x, t.y - y);
+      if(d < bestD){ bestD = d; best = i; }
+    });
+    if(best >= 0) fireArrowAt(best);
+  });
+}
+
+function fireArrowAt(tIdx){
+  if(archBusy || archIdx >= ARCHERY_ROUNDS.length) return;
+  archBusy = true;
+  sfx.bow();
+  const target = archTargets[tIdx];
+  arrowAnim = { tIdx, sx:440, sy:325, tx:target.x, ty:target.y, t:0 };
+}
+
+function animateArchery(){
+  requestAnimationFrame(animateArchery);
+  if(curStage !== 3) return;
+  const c = document.getElementById('archeryCanvas');
+  const ctx = c.getContext('2d');
+  const W = c.width, H = c.height;
+
+  // Söğüt Yayla Çimenliği
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, '#BDE7F5'); g.addColorStop(0.28, '#E7F6F2');
+  g.addColorStop(0.28, '#4E8C54'); g.addColorStop(1, '#2D5E34');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+  // Arka planda Yörük otağı siluetleri
+  ctx.fillStyle = '#FAF3E3';
+  [120, 760].forEach(ox => {
+    ctx.beginPath(); ctx.moveTo(ox-46, 95); ctx.lineTo(ox, 54); ctx.lineTo(ox+46, 95); ctx.closePath(); ctx.fill();
+  });
+
+  // Hareketli Saman Hedefler
+  archTargets.forEach(t => {
+    if(!arrowAnim){
+      t.x += t.vx;
+      if(t.x < 120 || t.x > W - 120) t.vx *= -1;
+    }
+    // Hedef Halkaları
+    ctx.beginPath(); ctx.arc(t.x, t.y, 44, 0, Math.PI*2); ctx.fillStyle = '#E8C58E'; ctx.fill();
+    ctx.lineWidth = 4; ctx.strokeStyle = '#6E3E22'; ctx.stroke();
+    ctx.beginPath(); ctx.arc(t.x, t.y, 30, 0, Math.PI*2); ctx.fillStyle = '#0F5C75'; ctx.fill();
+    ctx.beginPath(); ctx.arc(t.x, t.y, 16, 0, Math.PI*2); ctx.fillStyle = '#B82D35'; ctx.fill();
+
+    // Kelime bandı
+    ctx.fillStyle = 'rgba(255,255,255,0.96)';
+    ctx.strokeStyle = '#1F1A17'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.roundRect(t.x - 62, t.y - 16, 124, 32, 16); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#093747'; ctx.font = 'bold 17px Alegreya, serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(t.word, t.x, t.y);
+  });
+
+  // Altta Geleneksel Türk Yayı
+  ctx.save(); ctx.translate(440, 324);
+  ctx.strokeStyle = '#F5C65D'; ctx.lineWidth = 6;
+  ctx.beginPath(); ctx.arc(0, 14, 42, Math.PI*1.15, Math.PI*1.85); ctx.stroke();
+  ctx.restore();
+
+  // Uçan Ok Fiziği
+  if(arrowAnim){
+    arrowAnim.t = Math.min(1, arrowAnim.t + 0.08);
+    const k = arrowAnim.t;
+    const ax = arrowAnim.sx + (arrowAnim.tx - arrowAnim.sx)*k;
+    const ay = arrowAnim.sy + (arrowAnim.ty - arrowAnim.sy)*k;
+    const ang = Math.atan2(arrowAnim.ty - arrowAnim.sy, arrowAnim.tx - arrowAnim.sx);
+
+    ctx.save(); ctx.translate(ax, ay); ctx.rotate(ang);
+    ctx.strokeStyle = '#FAF5EC'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(-26, 0); ctx.lineTo(14, 0); ctx.stroke();
+    ctx.fillStyle = '#F5C65D';
+    ctx.beginPath(); ctx.moveTo(18, 0); ctx.lineTo(8, -6); ctx.lineTo(8, 6); ctx.closePath(); ctx.fill();
+    ctx.restore();
+
+    if(k >= 1){
+      const picked = archTargets[arrowAnim.tIdx];
+      const round = ARCHERY_ROUNDS[archIdx];
+      arrowAnim = null;
+      if(picked.word === round.correct){
+        sfx.hit();
+        archIdx++;
+        document.getElementById('archScorePill').textContent = `🏹 İsabet: ${archIdx} / ${ARCHERY_ROUNDS.length}`;
+        if(archIdx >= ARCHERY_ROUNDS.length){
+          doneSogut[3] = true;
+          document.querySelector('.sancak-pill[data-s="3"]').classList.add('done');
+          confetti(70);
+          setFB('fb3', 'ok',
+            '🏹 Tam On İkiden! 5 eş anlamlı hedefi de tek atışta vurdun! <button class="btn-brass" style="padding:8px 18px;font-size:15px" id="toS4">Tarih Kalkanına Geç ▶</button>',
+            'a3_tamam', 'Tebrikler usta okçu! Yurt vatan, sancak bayrak, otağ çadır, millet ulus ve yiğit kahraman eş anlamlı hedeflerini tam on ikiden vurdun. Dördüncü etaba geçebilirsin!');
+          document.getElementById('toS4').addEventListener('click', () => { sfx.drum(); goView('sv-4'); });
+        } else {
+          setFB('fb3', 'ok', `🎯 Tam isabet! "${round.word}" = "${round.correct}"! Yeni hedef geliyor...`, '', `Tam isabet! ${round.word}, ${round.correct} demektir!`);
+          setTimeout(() => loadArcheryRound(), 1450);
+        }
+      } else {
+        sfx.err();
+        archBusy = false;
+        setFB('fb3', 'err', `🏹 "${picked.word}", "${round.word}" sözcüğünün eş anlamlısı değil! Tekrar nişan al!`, 'tekrar_dene', 'Tekrar dene! Aynı anlama gelen hedefi vur.');
+      }
+    }
+  }
+}
+
+/* =========================================================
+   7. AŞAMA 4 — BEYLİKTEN DEVLETE TARİH KALKANI (KRONOLOJİ)
+   ========================================================= */
+const ERA_CARDS = [
+  { id:0, conn:'1. ÖNCE', title:'Kayı Boyu’nun Söğüt’e Yerleşmesi', img:'gorseller/1/kayi-gocu.jpg', em:'🐎', audio:'a4_e1' },
+  { id:1, conn:'2. SONRA', title:'Ertuğrul Gazi’nin Söğüt’ü Yurt Tutması', img:'gorseller/1/ertugrul-gazi-turbesi.jpg', em:'🏛️', audio:'a4_e2' },
+  { id:2, conn:'3. ARDINDAN', title:'1299’da Osman Gazi’nin Beyliği Kurması', img:'gorseller/1/osman-gazi-kurulus.jpg', em:'👑', audio:'a4_e3' },
+  { id:3, conn:'4. GÜNÜMÜZDE', title:'Söğüt Ertuğrul Gazi ve Yörük Şenlikleri', img:'gorseller/1/yoruk-senlikleri.jpg', em:'🎉', audio:'a4_e4' }
+];
+let tlPlaced = [], tlPoolOrder = [];
+
+function initStage4(){
+  tlPlaced = [];
+  do { tlPoolOrder = shuffle([0, 1, 2, 3]); } while(tlPoolOrder[0]===0 && tlPoolOrder[1]===1);
+  renderTimeline();
+  document.getElementById('fb4').className = 'fb-banner';
+}
+
+function renderTimeline(){
+  document.getElementById('shieldTimeline').innerHTML = ERA_CARDS.map((e, i) => {
+    const pid = tlPlaced[i];
+    const obj = pid !== undefined ? ERA_CARDS[pid] : null;
+    return `
+      <div class="tl-shield ${obj?'locked':''}">
+        <span class="tl-conn">${e.conn}</span>
+        ${obj
+          ? `<span style="font-size:32px">${obj.em}</span><strong class="fd" style="font-size:15.5px;color:#0E4F2C">${obj.title}</strong>`
+          : `<span style="font-size:13px;color:var(--muted)">Sıradaki olayı seç...</span>`
+        }
+      </div>
+    `;
+  }).join('');
+
+  const pool = document.getElementById('eraCardsPool');
+  pool.innerHTML = tlPoolOrder.map(id => {
+    const e = ERA_CARDS[id];
+    const used = tlPlaced.includes(id);
+    return `
+      <button class="era-photo-card" data-eid="${id}" ${used?'disabled':''}>
+        <div class="ep-img">
+          <img src="${e.img}" alt="${e.title}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="kayi-fb" style="display:none"><span style="font-size:38px">${e.em}</span></div>
+        </div>
+        <div class="ep-body">
+          <strong style="font-size:13.5px;color:var(--kayi-deep);line-height:1.35">${e.title}</strong>
+          <span class="kayi-tts sm" data-audio="${e.audio}" data-text="${e.title}" role="button" tabindex="0" aria-label="Olayı dinle">🔊</span>
+        </div>
+      </button>
+    `;
+  }).join('');
+
+  pool.querySelectorAll('.era-photo-card').forEach(btn => btn.addEventListener('click', e => {
+    if(e.target.closest('.kayi-tts')) return;
+    const eid = +btn.dataset.eid;
+    if(tlPlaced.includes(eid)) return;
+    const expected = tlPlaced.length;
+    if(eid === expected){
+      sfx.ok();
+      tlPlaced.push(eid);
+      renderTimeline();
+      if(tlPlaced.length === ERA_CARDS.length){
+        doneSogut[4] = true;
+        document.querySelector('.sancak-pill[data-s="4"]').classList.add('done');
+        confetti(70);
+        setFB('fb4', 'ok',
+          '🛡️ Beylikten cihan devletine uzanan tarih kalkanı tamamlandı! <button class="btn-brass" style="padding:8px 18px;font-size:15px" id="toS5">Yörük Şenliğine Geç ▶</button>',
+          'a4_tamam', 'Harika! Kayı Boyu\'nun yerleşmesinden günümüz Yörük Şenliklerine kadar tarihsel akışı kusursuz sıraladın. Şimdi son etap olan Söğüt Yörük Şenliği\'ne geçebilirsin!');
+        document.getElementById('toS5').addEventListener('click', () => { sfx.drum(); goView('sv-5'); });
+      } else {
+        setFB('fb4', 'ok', `🛡️ Doğru sıra: ${ERA_CARDS[eid].conn} — ${ERA_CARDS[eid].title}!`, '', `Doğru! ${ERA_CARDS[eid].title}.`);
+      }
+    } else {
+      sfx.err();
+      setFB('fb4', 'err', '⏳ Henüz o olayın sırası değil! En eski olaydan günümüze doğru sırayla seç!', 'tekrar_dene', 'Tekrar dene! Tarihsel sıraya göre önce hangi olay yaşandı?');
+    }
+  }));
+}
+document.getElementById('resetTimelineBtn').addEventListener('click', () => { sfx.wood(); tlPlaced = []; renderTimeline(); });
+
+/* =========================================================
+   8. AŞAMA 5 — SÖĞÜT YÖRÜK ŞENLİĞİ MEYDANI (DİYALOG & İLETİŞİM)
+   ========================================================= */
+const FEST_SPOTS = [
+  {
+    id:0, name:'Ertuğrul Gazi Türbesi', img:'gorseller/1/ertugrul-gazi-turbesi.jpg',
+    avatar:'💂‍♂️', char:'Alp Nöbetçisi',
+    line:'“Söğüt’e, kuruluşun beşiğine hoş geldiniz genç misafir!”',
+    correct:'Hoş bulduk, bu güzel mirası görmek bizi çok mutlu etti!',
+    opts:[
+      'Hoş bulduk, bu güzel mirası görmek bizi çok mutlu etti!',
+      'Görüşürüz, hemen gidiyoruz!',
+      'Hava yarın karlı olacak.'
+    ],
+    audio:'a5_f1'
+  },
+  {
+    id:1, name:'Yörük Otağı', img:'gorseller/1/kayi-otagi.jpg',
+    avatar:'🧕', char:'Yörük Hanımı',
+    line:'“Şenlikte ikram ettiğimiz sıcak Yörük pilavı ve ayranı beğendiniz mi?”',
+    correct:'Evet, çok lezzetliydi! Ellerinize sağlık!',
+    opts:[
+      'Biletleri yarın alacağız.',
+      'Evet, çok lezzetliydi! Ellerinize sağlık!',
+      'Kırmızı kalemim nerede?'
+    ],
+    audio:'a5_f2'
+  },
+  {
+    id:2, name:'Şenlik Sahnesi', img:'gorseller/1/yoruk-senlikleri.jpg',
+    avatar:'🥁', char:'Şenlik Sunucusu',
+    line:'“Ertuğrul Gazi’yi Anma ve Yörük Şenlikleri hangi ilçede düzenleniyor?”',
+    correct:'Bilecik ilimizin tarihi Söğüt ilçesinde düzenleniyor!',
+    opts:[
+      'Denizin ortasındaki bir adada düzenleniyor.',
+      'Yalnızca kış ortasında düzenleniyor.',
+      'Bilecik ilimizin tarihi Söğüt ilçesinde düzenleniyor!'
+    ],
+    audio:'a5_f3'
+  },
+  {
+    id:3, name:'Kuruluş Sancağı', img:'gorseller/1/osman-gazi-kurulus.jpg',
+    avatar:'👴', char:'Bilge Dede',
+    line:'“Osmanlı Devleti’nin temellerini atan büyük liderlerimiz kimlerdir?”',
+    correct:'Ertuğrul Gazi ve oğlu Osman Gazi’dir!',
+    opts:[
+      'Ertuğrul Gazi ve oğlu Osman Gazi’dir!',
+      'Sadece eski gemi kaptanlarıdır.',
+      'Bu sorunun cevabı yok.'
+    ],
+    audio:'a5_f4'
+  }
+];
+let festLit = new Set(), activeFestId = null;
+
+function initStage5(){
+  renderFestSpots();
+}
+
+function renderFestSpots(){
+  document.getElementById('festCountPill').textContent = `Meşale: ${festLit.size} / ${FEST_SPOTS.length}`;
+  const box = document.getElementById('festHotspots');
+  box.innerHTML = FEST_SPOTS.map(sp => `
+    <button class="fest-spot ${festLit.has(sp.id)?'lit':''} ${activeFestId===sp.id?'active-sp':''}" data-sp="${sp.id}">
+      <div class="fest-thumb">
+        <img src="${sp.img}" alt="${sp.name}" onerror="this.style.display='none';this.parentElement.innerHTML='<div style=\\'display:grid;place-items:center;height:100%;font-size:32px\\'>${sp.avatar}</div>'">
+      </div>
+      <strong class="fd" style="font-size:15px">${festLit.has(sp.id)?'🔥 ':''}${sp.name}</strong>
+    </button>
+  `).join('');
+
+  box.querySelectorAll('.fest-spot').forEach(btn => btn.addEventListener('click', () => {
+    const id = +btn.dataset.sp;
+    sfx.drum();
+    openFestSpot(id);
+  }));
+}
+
+function openFestSpot(id){
+  activeFestId = id;
+  renderFestSpots();
+  const sp = FEST_SPOTS[id];
+  document.getElementById('charAvatar').textContent = sp.avatar;
+  document.getElementById('charName').textContent = `${sp.char} · ${sp.name}`;
+  document.getElementById('charLine').textContent = sp.line;
+  const tb = document.getElementById('charTts');
+  tb.dataset.audio = sp.audio;
+  tb.dataset.text = sp.line.replace(/[“”]/g,'');
+
+  const mixed = shuffle(sp.opts);
+  const stack = document.getElementById('replyStack');
+  stack.innerHTML = mixed.map(o => `
+    <button class="reply-btn" data-o="${o}" ${festLit.has(id)?'disabled':''}>
+      <span>💬 ${o}</span><span>➔</span>
+    </button>
+  `).join('');
+
+  stack.querySelectorAll('.reply-btn').forEach(btn => btn.addEventListener('click', () => {
+    if(festLit.has(id)) return;
+    if(btn.dataset.o === sp.correct){
+      sfx.ok();
+      festLit.add(id);
+      renderFestSpots();
+      stack.querySelectorAll('button').forEach(x => x.disabled = true);
+
+      if(festLit.size === FEST_SPOTS.length){
+        doneSogut[5] = true;
+        document.querySelector('.sancak-pill[data-s="5"]').classList.add('done');
+        confetti(100);
+        sfx.fanfare();
+        setFB('fb5', 'ok',
+          '🔥 Söğüt Yörük Şenliği’nin 4 meşalesi de yandı! <button class="btn-kayi" style="padding:9px 20px;font-size:16px" id="toFinal">🔥 Kutlama Ekranına Geç ▶</button>',
+          'a5_tamam', 'Tebrikler! Söğüt Yörük Şenliği meydanındaki dört durağın hepsinde nazik ve doğru Türkçe iletişim kurup meşaleleri yaktın. Kutlama ekranına geçebilirsin!');
+        document.getElementById('toFinal').addEventListener('click', () => { sfx.fanfare(); goView('sv-final'); });
+      } else {
+        setFB('fb5', 'ok', `🔥 Meşale yandı! Çok güzel karşılık verdin. Şimdi şenlikteki diğer durağa dokun!`, '', 'Harika! Şimdi diğer şenlik durağına dokun.');
+      }
+    } else {
+      sfx.err();
+      setFB('fb5', 'err', '💬 Bu cevap karakterin sözüne tam uymadı! Tekrar dinleyip en saygılı ve doğru karşılığı seç.', 'tekrar_dene', 'Tekrar dene! En uygun cevabı seç.');
+    }
+  }));
+  playVoice(sp.audio, sp.line.replace(/[“”]/g,''));
+}
+
+/* =========================================================
+   9. FİNAL — SÖĞÜT KURULUŞ MEŞALESİ & TEKRAR OYNA
+   ========================================================= */
+let torchLit = false;
+function initFinal(){
+  torchLit = false;
+  document.getElementById('torchEm').classList.remove('burning');
+  document.getElementById('lightTorchBtn').textContent = '🔥 Söğüt Kuruluş Meşalesini Yak!';
+  confetti(95);
+  sfx.fanfare();
+}
+
+document.getElementById('lightTorchBtn').addEventListener('click', () => {
+  torchLit = !torchLit;
+  document.getElementById('torchEm').classList.toggle('burning', torchLit);
+  if(torchLit){
+    sfx.fanfare();
+    confetti(115);
+    document.getElementById('lightTorchBtn').textContent = '✨ Kuruluş Meşalesi Parlıyor — Yaşasın Söğüt!';
+    playVoice('final_mesale', 'Söğüt kuruluş meşalesi parlıyor! Bir beylikten cihan imparatorluğuna uzanan mirası keşfettin!');
+  } else {
+    document.getElementById('lightTorchBtn').textContent = '🔥 Söğüt Kuruluş Meşalesini Yak!';
+  }
+});
+
+document.getElementById('replayBtn').addEventListener('click', () => {
+  sfx.drum();
+  Object.keys(doneSogut).forEach(k => doneSogut[k] = false);
+  migIdx = 0; caravanPt = { x:95, y:255 };
+  selOtagL = null; otagBuilt.clear(); otagRightOrder = [];
+  archIdx = 0;
+  tlPlaced = [];
+  festLit.clear(); activeFestId = null;
+  goView('sv-intro');
+});
+
+})();
+</script>
+</body>
+</html>
