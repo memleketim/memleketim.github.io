@@ -1,0 +1,1597 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Ulubey Kanyonu ve Taşyaran Vadisi — 3D Kanyon Balonu Gezisi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@600;700;800;900&family=Geologica:wght@700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+<style>
+:root{
+  /* KIZIL KANYON KUMTAŞI, CAM TERAS TURKUAZI & GÜNEŞ ALTINI — YÜKSEK KONTRAST */
+  --canyon-dark:#1B110E;
+  --canyon-mid:#2B1B15;
+  --sand-light:#FFF9F2;
+  --paper:#FFFFFF;
+  --ink:#1B110E;            /* Açık zeminde >15:1 kontrast */
+  --ink-2:#3B271F;          /* Açık zeminde >10:1 kontrast */
+  --muted:#63483C;
+  --ochre:#B84214;          /* Kızıl kanyon kiremiti (beyaz yazıyla net) */
+  --ochre-dark:#8C2D09;
+  --ochre-soft:#FDE8DD;
+  --turq:#0B6B7A;           /* Cam teras & dere turkuazı (beyaz yazıyla net) */
+  --turq-glow:#5CE1EC;      /* Yalnızca koyu zemin üzerinde */
+  --turq-soft:#DAF4F7;
+  --sun:#FFCA3A;            /* Yalnızca koyu yazı ile veya koyu zemin üzerinde */
+  --sun-soft:#FFF5D1;
+  --ok:#0D6E48;
+  --ok-soft:#D5F5E7;
+  --err:#A61B26;
+  --err-soft:#FDE4E6;
+  --line:#E6D2BE;
+  --shadow:0 20px 54px rgba(27,17,14,.42);
+  --font-display:'Geologica', system-ui, sans-serif;
+  --font-body:'Figtree', system-ui, -apple-system, sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{
+  width:100%;height:100%;overflow:hidden;
+  background:var(--canyon-dark);color:var(--sand-light);
+  font-family:var(--font-body);user-select:none;
+}
+button,a,input{font-family:inherit}
+button{cursor:pointer;border:none;background:none;color:inherit}
+button:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+h1,h2,h3,h4,.fd{font-family:var(--font-display)}
+
+/* 3D Kanyon & Vadi Dünyası (Tam Ekran) */
+#canyonCanvas{
+  position:fixed;inset:0;width:100%;height:100%;display:block;z-index:1;
+  touch-action:none;
+}
+
+/* Sabit Sol Üst Logo — Tıklamayı engellemez */
+.fixed-logo-wrap{
+  position:fixed;top:12px;left:14px;z-index:260;pointer-events:none;display:flex;align-items:center;
+}
+.fixed-logo{
+  height:50px;width:auto;max-width:138px;object-fit:contain;
+  filter:drop-shadow(0 4px 12px rgba(0,0,0,.5));pointer-events:auto;
+}
+
+/* Sağ Üst Kontrol Barı (Tam Ekran + Ortam + Ses + Kapak) */
+.sky-tools{
+  position:fixed;top:12px;right:14px;z-index:250;
+  display:flex;align-items:center;gap:6px;padding:6px 9px;border-radius:999px;
+  background:rgba(27,17,14,.9);backdrop-filter:blur(12px);
+  border:2px solid var(--sun);box-shadow:0 8px 24px rgba(0,0,0,.38);
+}
+.st-btn{
+  padding:7px 12px;border-radius:999px;font-size:13px;font-weight:800;color:#FFF9F2;
+  display:inline-flex;align-items:center;gap:5px;transition:.16s;white-space:nowrap;
+}
+.st-btn:hover{background:rgba(255,202,58,.24);color:#fff}
+.st-btn.muted{background:rgba(166,27,38,.58);color:#FFD8DC}
+
+/* Büyük Seslendirme Butonu */
+.say-btn{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:46px;height:46px;min-width:46px;border-radius:14px;flex-shrink:0;
+  background:var(--sun);color:var(--ink);
+  border:2.5px solid var(--ink);box-shadow:0 4px 0 var(--ink);
+  font-size:20px;transition:.14s;
+}
+.say-btn:hover{transform:scale(1.08);background:#FFD866}
+.say-btn:active{transform:translateY(2px);box-shadow:none}
+.say-btn.sm{width:38px;height:38px;min-width:38px;font-size:16px;border-radius:11px;box-shadow:0 3px 0 var(--ink)}
+.say-btn.speaking{background:var(--turq-glow);color:var(--ink);animation:echoPulse .5s infinite alternate}
+@keyframes echoPulse{to{transform:scale(1.13)}}
+
+/* ==================== GİRİŞ KAPAĞI: KANYON SİNEMASI & BALON KALKIŞI ==================== */
+#coverScreen{
+  position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;padding:74px 16px 24px;
+  overflow-y:auto;
+  background:radial-gradient(circle at 20% 15%, rgba(184,66,20,.52), rgba(27,17,14,.84) 68%);
+  backdrop-filter:blur(5px);
+  transition:opacity .5s ease, visibility .5s ease;
+}
+#coverScreen.hidden{opacity:0;visibility:hidden;pointer-events:none}
+
+.cover-grid{
+  max-width:1080px;width:100%;
+  background:rgba(27,17,14,.88);border:2.5px solid var(--sun);border-radius:30px;
+  padding:clamp(18px,3.2vw,32px);box-shadow:var(--shadow);
+  display:grid;grid-template-columns:1.05fr .95fr;gap:24px;align-items:center;
+}
+.canyon-pill{
+  display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;
+  background:var(--turq);color:#FFFFFF;font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;
+}
+/* ÖZEL YAZI EFEKTİ: KATMANLI KANYON KAYASI KABARTMASI */
+.hero-headline{
+  font-family:var(--font-display);font-weight:900;font-size:clamp(32px,4.5vw,50px);
+  line-height:1.06;color:#FFFFFF;margin:12px 0;
+  text-shadow:0 4px 0 var(--ochre-dark), 0 8px 18px rgba(0,0,0,.5);
+}
+.hero-headline span{
+  color:var(--sun);
+  text-shadow:0 4px 0 #7D3A00, 0 8px 18px rgba(0,0,0,.45);
+}
+.cover-lead{display:flex;align-items:flex-start;gap:12px;margin:10px 0 14px}
+.cover-lead p{font-size:18px;line-height:1.5;color:#FFF4E8;font-weight:700}
+
+.cover-guide-box{
+  display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:16px;
+  background:rgba(92,225,236,.14);border:2px solid var(--turq-glow);margin-bottom:18px;
+}
+.cover-guide-box p{font-size:15px;font-weight:700;color:#E6FCFE;line-height:1.4}
+
+.btn-launch{
+  display:inline-flex;align-items:center;justify-content:center;gap:12px;width:100%;
+  padding:17px 28px;border-radius:999px;font-family:var(--font-display);font-size:22px;font-weight:900;
+  background:linear-gradient(135deg, var(--sun), #F59E0B);color:var(--ink);
+  border:3px solid #FFFFFF;box-shadow:0 10px 26px rgba(255,202,58,.38);
+  text-decoration:none;transition:.16s;
+}
+.btn-launch:hover{transform:translateY(-3px) scale(1.02);filter:brightness(1.05)}
+
+/* ÖZEL KONTROLLÜ KANYON TANITIM VİDEOSU ÇERÇEVESİ */
+.video-cabinet{
+  background:#120B08;border:3px solid var(--sun);border-radius:22px;overflow:hidden;
+  box-shadow:0 16px 36px rgba(0,0,0,.5);
+}
+.vc-head{
+  display:flex;justify-content:space-between;align-items:center;padding:8px 14px;
+  background:#1E130E;color:var(--sun);font-size:12.5px;font-weight:800;letter-spacing:.05em;
+}
+.vc-screen{position:relative;aspect-ratio:16/9;background:#090504}
+.vc-screen video{width:100%;height:100%;object-fit:cover;display:block}
+.vc-big-play{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  background:rgba(27,17,14,.35);cursor:pointer;transition:opacity .25s;
+}
+.vc-big-play.hidden{opacity:0;pointer-events:none}
+.vc-play-btn-big{
+  width:76px;height:76px;border-radius:50%;background:var(--ochre);color:#fff;
+  border:3px solid var(--sun);box-shadow:0 10px 28px rgba(0,0,0,.5);
+  display:grid;place-items:center;font-size:32px;padding-left:5px;transition:transform .16s;
+}
+.vc-play-btn-big:hover{transform:scale(1.1);background:#D44E19}
+.vc-fallback{
+  position:absolute;inset:0;display:none;flex-direction:column;justify-content:space-between;
+  padding:14px;background:linear-gradient(145deg, #4A1F10, #120B08);color:#FFF9F2;
+}
+.vc-fallback.active{display:flex}
+.vc-fb-pic{height:142px;border-radius:12px;overflow:hidden;border:2px solid rgba(255,202,58,.45);margin:6px 0}
+.vc-fb-pic img{width:100%;height:100%;object-fit:cover;display:block}
+.vc-controls{
+  display:flex;align-items:center;gap:8px;padding:9px 12px;background:#1A100C;
+  border-top:1.5px solid rgba(255,202,58,.25);
+}
+.v-ic{
+  width:36px;height:36px;min-width:36px;border-radius:10px;
+  background:rgba(255,255,255,.12);border:1.5px solid var(--sun);color:var(--sun);
+  font-size:16px;display:inline-grid;place-items:center;transition:.14s;
+}
+.v-ic:hover{background:var(--ochre);color:#fff}
+.v-seek{flex:1;accent-color:var(--sun);height:7px;cursor:pointer}
+.v-time{font-size:12px;font-weight:800;color:#F2D5B8;min-width:74px;text-align:center}
+
+/* Öğrenci Onurlandırma Bannerı: Sinem Boyar Çetinkaya */
+.sinem-banner{
+  margin-top:16px;max-width:1080px;width:100%;
+  display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;
+  padding:13px 22px;border-radius:999px;text-decoration:none;
+  background:rgba(27,17,14,.92);border:2.5px solid var(--sun);color:#FFFFFF;
+  font-family:var(--font-display);font-size:17px;font-weight:800;
+  box-shadow:0 10px 26px rgba(0,0,0,.4);transition:.16s;
+}
+.sinem-banner:hover{transform:translateY(-2px);background:var(--ochre)}
+.sb-chip{background:var(--sun);color:var(--ink);font-family:var(--font-body);font-size:12px;font-weight:900;padding:4px 12px;border-radius:999px}
+
+/* ==================== CANLI 3D BALON GEZİNTİ HUD (BÜYÜK YAZILAR!) ==================== */
+#flightHud{position:fixed;inset:0;z-index:60;pointer-events:none;display:none}
+#flightHud.active{display:block}
+
+.hud-guide-bar{
+  position:fixed;top:68px;left:50%;transform:translateX(-50%);
+  max-width:min(760px, 94vw);width:max-content;pointer-events:auto;
+  background:rgba(27,17,14,.92);backdrop-filter:blur(10px);
+  border:2.5px solid var(--sun);border-radius:22px;
+  padding:10px 16px;box-shadow:0 12px 30px rgba(0,0,0,.42);
+  display:flex;align-items:center;gap:12px;
+}
+.hud-y-tag{
+  padding:5px 12px;border-radius:10px;font-size:12.5px;font-weight:900;
+  background:var(--sun);color:var(--ink);white-space:nowrap;
+}
+.hud-y-text{font-family:var(--font-display);font-size:clamp(15px,2vw,19px);font-weight:800;color:#FFFFFF;line-height:1.3}
+
+/* Sol Alt — Büyük Dokunmatik Balon Yön Kolu */
+.joy-pad{
+  position:fixed;left:18px;bottom:20px;width:134px;height:134px;border-radius:50%;
+  pointer-events:auto;touch-action:none;
+  background:rgba(27,17,14,.62);border:3px solid var(--sun);backdrop-filter:blur(6px);
+  display:flex;align-items:center;justify-content:center;box-shadow:0 10px 26px rgba(0,0,0,.4);
+}
+.joy-stick{
+  width:56px;height:56px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%, #FFF2B2, var(--sun));
+  border:3px solid var(--ink);pointer-events:none;
+}
+.joy-tip{
+  position:fixed;left:18px;bottom:160px;pointer-events:none;
+  background:rgba(27,17,14,.82);color:#FFE8C2;padding:5px 12px;border-radius:10px;
+  font-size:12.5px;font-weight:700;border:1px solid rgba(255,202,58,.4);
+}
+
+/* Sağ Alt — Hedefe Süzül + İncele + 4 Durak İlerlemesi */
+.right-dock{
+  position:fixed;right:18px;bottom:20px;display:flex;flex-direction:column;align-items:flex-end;gap:10px;
+  pointer-events:auto;
+}
+.stop-open-btn{
+  padding:14px 24px;border-radius:999px;font-family:var(--font-display);font-size:20px;font-weight:900;
+  background:linear-gradient(135deg, var(--sun), #F59E0B);color:var(--ink);
+  border:3px solid #FFFFFF;box-shadow:0 10px 26px rgba(255,202,58,.45);
+  display:none;align-items:center;gap:8px;animation:pulseBtn .75s infinite alternate;
+}
+.stop-open-btn.show{display:inline-flex}
+@keyframes pulseBtn{to{transform:scale(1.06)}}
+
+.autofly-btn{
+  padding:11px 18px;border-radius:999px;font-family:var(--font-display);font-size:15px;font-weight:800;
+  background:rgba(11,107,122,.92);color:#FFFFFF;border:2.5px solid var(--turq-glow);
+  box-shadow:0 8px 20px rgba(0,0,0,.35);display:inline-flex;align-items:center;gap:8px;transition:.14s;
+}
+.autofly-btn:hover,.autofly-btn.active{background:var(--turq-glow);color:var(--ink)}
+
+.stops-pill-row{
+  display:flex;gap:6px;background:rgba(27,17,14,.86);padding:6px 10px;border-radius:999px;
+  border:2px solid rgba(255,202,58,.4);
+}
+.sp-dot{padding:4px 10px;border-radius:999px;font-size:12px;font-weight:800;color:#C8B3A2}
+.sp-dot.now{background:var(--sun);color:var(--ink)}
+.sp-dot.done{background:var(--ok);color:#fff}
+
+/* ==================== DURAK ETKİNLİK PENCERELERİ (BÜYÜK YAZILAR & FARKLI MEKANİKLER!) ==================== */
+.activity-modal-bg{
+  position:fixed;inset:0;z-index:180;background:rgba(20,12,9,.74);backdrop-filter:blur(6px);
+  display:none;align-items:center;justify-content:center;padding:14px;overflow-y:auto;
+}
+.activity-modal-bg.open{display:flex;animation:modalIn .3s ease}
+@keyframes modalIn{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:none}}
+
+.act-card{
+  background:var(--paper);color:var(--ink);border:4px solid var(--ink);
+  border-radius:30px;max-width:780px;width:100%;padding:clamp(18px,3vw,28px);
+  box-shadow:0 24px 60px rgba(0,0,0,.5);max-height:92vh;overflow-y:auto;
+}
+.act-head{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;
+}
+.act-badge{
+  padding:5px 14px;border-radius:999px;font-size:13px;font-weight:900;
+  background:var(--ochre);color:#FFFFFF;
+}
+.act-title{font-family:var(--font-display);font-size:clamp(24px,3.2vw,34px);font-weight:900;color:var(--ink);margin-bottom:10px}
+.act-photo{
+  width:100%;height:205px;border-radius:20px;overflow:hidden;border:3px solid var(--ink);
+  margin-bottom:14px;background:var(--canyon-mid);
+}
+.act-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.act-info-strip{
+  display:flex;align-items:center;gap:12px;background:var(--sun-soft);
+  border:2.5px solid var(--ink);border-radius:18px;padding:12px 16px;margin-bottom:16px;
+}
+.act-info-strip p{font-size:18px;font-weight:800;color:var(--ink);line-height:1.4}
+
+.act-fb{
+  margin-top:14px;padding:13px 18px;border-radius:16px;font-size:17px;font-weight:800;
+  display:none;border:2.5px solid var(--ink);
+}
+.act-fb.show{display:block}
+.act-fb.ok{background:var(--ok-soft);color:#084C31;border-color:var(--ok)}
+.act-fb.err{background:var(--err-soft);color:#82101A;border-color:var(--err)}
+
+/* MEKANİK 1: CAM TERAS KELİME-ANLAM EŞLEŞTİRME */
+.match-two-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.m-col{display:flex;flex-direction:column;gap:10px}
+.m-tile{
+  padding:14px 16px;border-radius:16px;background:var(--sand-light);border:2.5px solid var(--ink);
+  font-size:18px;font-weight:800;color:var(--ink);text-align:left;
+  box-shadow:0 4px 0 var(--ink);display:flex;align-items:center;justify-content:space-between;gap:8px;transition:.14s;
+}
+.m-tile:hover:not(.matched){background:var(--turq-soft);transform:translateY(-2px)}
+.m-tile.selected{background:var(--sun);box-shadow:0 0 0 4px rgba(184,66,20,.28)}
+.m-tile.matched{background:var(--ok-soft);border-color:var(--ok);color:var(--ok);box-shadow:none;cursor:default}
+
+/* MEKANİK 2: PEPOUZA KAYA HECELERİNİ BİRLEŞTİRME */
+.syl-slots{
+  display:flex;justify-content:center;gap:10px;flex-wrap:wrap;padding:14px;
+  border-radius:18px;background:var(--ochre-soft);border:2.5px dashed var(--ochre);margin-bottom:14px;
+}
+.syl-slot{
+  min-width:94px;height:58px;border-radius:14px;background:#fff;border:2.5px solid var(--ink);
+  display:inline-grid;place-items:center;font-family:var(--font-display);font-size:24px;font-weight:900;color:var(--ochre);
+}
+.syl-slot.filled{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.syl-bank{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+.rock-syl-btn{
+  padding:14px 24px;border-radius:18px;background:#FFFFFF;border:3px solid var(--ink);
+  box-shadow:0 5px 0 var(--ink);font-family:var(--font-display);font-size:24px;font-weight:900;
+  color:var(--ink);transition:.13s;
+}
+.rock-syl-btn:hover:not(:disabled){background:var(--sun-soft);transform:translateY(-3px)}
+.rock-syl-btn:disabled{opacity:.3;box-shadow:none;pointer-events:none}
+
+/* MEKANİK 3: TAŞYARAN VADİSİ SU & RÜZGÂR KAYA OYMA + CÜMLE KURMA */
+.carve-canvas-box{
+  position:relative;border-radius:20px;overflow:hidden;border:3px solid var(--ink);
+  background:#3D2014;margin-bottom:14px;
+}
+#tasyaranCanvas{width:100%;height:210px;display:block;touch-action:none}
+.carve-tools-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.nature-tool-btn{
+  padding:15px 12px;border-radius:18px;font-family:var(--font-display);font-size:19px;font-weight:900;
+  color:#FFFFFF;border:3px solid var(--ink);box-shadow:0 5px 0 var(--ink);
+  user-select:none;touch-action:none;transition:.12s;
+}
+.nt-water{background:var(--turq)}
+.nt-wind{background:var(--ochre)}
+.nature-tool-btn:active,.nature-tool-btn.active{transform:translateY(3px);box-shadow:none;filter:brightness(1.12)}
+.tasyaran-sentence{
+  background:var(--turq-soft);border:2.5px solid var(--turq);border-radius:16px;padding:14px 16px;
+  font-size:19px;font-weight:800;color:var(--ink);line-height:1.5;text-align:center;
+}
+.word-chips-3{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:12px}
+.w3-btn{
+  padding:12px 22px;border-radius:999px;background:#fff;border:3px solid var(--ink);
+  box-shadow:0 4px 0 var(--ink);font-family:var(--font-display);font-size:20px;font-weight:900;color:var(--ink);
+}
+.w3-btn:hover:not(:disabled){background:var(--sun);transform:translateY(-2px)}
+.w3-btn:disabled{opacity:.35;box-shadow:none;pointer-events:none}
+
+/* ==================== KAPANIŞ: 3D GÜN BATIMI CAM TERAS PANORAMASI ==================== */
+#finaleDock{
+  position:fixed;inset:0;z-index:190;display:none;pointer-events:none;
+  flex-direction:column;justify-content:flex-end;align-items:center;padding:74px 16px 18px;
+}
+#finaleDock.open{display:flex;animation:modalIn .5s ease}
+.finale-bar{
+  pointer-events:auto;max-width:1020px;width:100%;
+  background:rgba(27,17,14,.9);backdrop-filter:blur(14px);
+  border:3px solid var(--sun);border-radius:28px;padding:20px 24px;
+  box-shadow:0 20px 54px rgba(0,0,0,.55);
+}
+.finale-strip-photos{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0;
+}
+.fsp-card{
+  border-radius:14px;overflow:hidden;border:2px solid var(--sun);background:#fff;color:var(--ink);text-align:center;
+}
+.fsp-card img{width:100%;height:78px;object-fit:cover;display:block}
+.fsp-card strong{display:block;padding:4px;font-size:12.5px}
+
+/* Konfeti */
+#confetti-layer{position:fixed;inset:0;pointer-events:none;z-index:255;overflow:hidden}
+.cf-k{position:absolute;top:-18px;width:12px;height:16px;border-radius:4px;animation:cfFall var(--d) linear forwards}
+@keyframes cfFall{to{transform:translate(var(--x),108vh) rotate(var(--r));opacity:.85}}
+
+@media(max-width:880px){
+  .fixed-logo{height:38px}
+  .cover-grid,.match-two-cols{grid-template-columns:1fr}
+  .hud-guide-bar{top:62px;padding:8px 12px}
+  .hud-y-tag{display:none}
+  .joy-pad{width:114px;height:114px;left:12px;bottom:14px}
+  .joy-tip,.stops-pill-row{display:none}
+  .right-dock{right:12px;bottom:14px}
+  .finale-strip-photos{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:560px){
+  .st-btn span.t-txt{display:none}
+  .carve-tools-row{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<canvas id="canyonCanvas" aria-label="Ulubey Kanyonu ve Taşyaran Vadisi 3D Balon Gezisi"></canvas>
+<div id="confetti-layer" aria-hidden="true"></div>
+
+<!-- Sabit Sol Üst Logo -->
+<div class="fixed-logo-wrap">
+  <img src="orjinal.svg" alt="Ülkem Yanımda Logo" class="fixed-logo" onerror="this.style.display='none'">
+</div>
+
+<!-- Sağ Üst Kontrol Barı (Tam Ekran + Ortam Sesi + Ses + Kapak) -->
+<div class="sky-tools" role="toolbar" aria-label="Oyun Kontrolleri">
+  <button class="st-btn" id="fullBtn" title="Tam Ekran Aç / Kapat" aria-label="Tam Ekran">⛶ <span class="t-txt">Tam Ekran</span></button>
+  <button class="st-btn" id="ambBtn" title="Kanyon Rüzgâr & Su Sesi" aria-label="Ortam Sesi">🌬️ <span class="t-txt">Ortam</span></button>
+  <button class="st-btn" id="muteBtn" title="Tüm Sesleri Aç / Kapat" aria-label="Ses">🔊 <span class="t-txt">Ses</span></button>
+  <button class="st-btn" id="homeBtn" title="Kapak Ekranı" aria-label="Kapak">🎈 <span class="t-txt">Kapak</span></button>
+</div>
+
+<!-- ==================== GİRİŞ KAPAĞI: KANYON TANITIM VİDEOSU + BALON KALKIŞI ==================== -->
+<section id="coverScreen">
+  <div class="cover-grid">
+    <div>
+      <span class="canyon-pill">🏜️ UŞAK 02 · 3D BALON GEZİSİ</span>
+      <h1 class="hero-headline">
+        Ulubey Kanyonu ve <span>Taşyaran Vadisi</span>
+      </h1>
+      <div class="cover-lead">
+        <button class="say-btn" data-audio="giris_merhaba" data-text="Ulubey Kanyonu ve Taşyaran Vadisi gezisine hoş geldin! Ulubey Kanyonu dünyanın en büyük kanyonlarından biridir. Cam terası, antik su kanalları ve Pepouza kalıntıları çok ünlüdür. Taşyaran Vadisi'nde ise su ve rüzgâr kayaları sanat eseri gibi oymuştur. Önce kısa tanıtım videomuzu izle, sonra sıcak hava balonuyla 3 boyutlu kanyonda süzül!" aria-label="Girişi dinle">🔊</button>
+        <p>
+          Dünyanın en büyük kanyonlarından <strong>Ulubey Kanyonu</strong>, <strong>Cam Teras</strong> ve <strong>Taşyaran Vadisi</strong>’ni 3D sıcak hava balonuyla gezmeye hazır mısın?
+        </p>
+      </div>
+
+      <div class="cover-guide-box">
+        <button class="say-btn sm" data-audio="kapak_yonerge" data-text="Nasıl oynanır? Yön tuşları veya sol alttaki kolla balonu uçur. Ekranı sürükleyip kanyona bak. İstersen Hedefe Süzül düğmesine bas!" aria-label="Yönergeyi dinle">🔊</button>
+        <p><strong>📣 YÖNERGE:</strong> 🕹️ Kolu sürükle veya ⌨️ yön tuşlarıyla balonu uçur. İstersen <strong>🧭 Hedefe Süzül</strong> düğmesine bas!</p>
+      </div>
+
+      <button class="btn-launch" id="startBtn">🎈 3D Balonla Kanyona Uç ▶</button>
+    </div>
+
+    <!-- ÖZEL KONTROLLÜ KISA TANITIM VİDEOSU EKRANI -->
+    <div class="video-cabinet" id="videoCabinet">
+      <div class="vc-head">
+        <span>🎬 ULUBEY KANYONU & TAŞYARAN TANITIM VİDEOSU</span>
+        <span>UŞAK</span>
+      </div>
+      <div class="vc-screen">
+        <video id="introVideo" playsinline preload="metadata" poster="gorseller/2/ulubey-kanyonu.jpg">
+          <source src="videolar/2/ulubey-tasyaran.mp4" type="video/mp4">
+        </video>
+        <div class="vc-big-play" id="vcBigPlay" role="button" tabindex="0" aria-label="Videoyu Oynat">
+          <div class="vc-play-btn-big">▶</div>
+        </div>
+        <div class="vc-fallback" id="vcFallback">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span style="font-size:12.5px;font-weight:800;color:var(--sun)">📷 KANYON & VADİ TANITIM ALBÜMÜ</span>
+            <button class="say-btn sm" id="vcFbTts" aria-label="Slaytı dinle">🔊</button>
+          </div>
+          <div class="vc-fb-pic" id="vcFbPic"></div>
+          <p id="vcFbTxt" style="font-size:14px;font-weight:700;line-height:1.4"></p>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px">
+            <button class="st-btn" id="vcPrev" style="border:1.5px solid var(--sun);padding:4px 10px">◀ Önceki</button>
+            <span id="vcNum" style="font-size:12.5px;font-weight:800;color:var(--sun)">1 / 3</span>
+            <button class="st-btn" id="vcNext" style="border:1.5px solid var(--sun);padding:4px 10px">Sonraki ▶</button>
+          </div>
+        </div>
+      </div>
+      <div class="vc-controls" id="vcControls">
+        <button class="v-ic" id="vPlayBtn" title="Başlat / Durdur" aria-label="Başlat veya Durdur">▶</button>
+        <input type="range" class="v-seek" id="vSeek" min="0" max="100" value="0" aria-label="Video ilerleme">
+        <span class="v-time" id="vTime">00:00 / 00:00</span>
+        <button class="v-ic" id="vMuteBtn" title="Video Sesi" aria-label="Video Sesi">🔊</button>
+        <button class="v-ic" id="vFsBtn" title="Video Tam Ekran" aria-label="Video Tam Ekran">⛶</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Öğrenci Onurlandırma Bannerı: Sinem Boyar Çetinkaya -->
+  <a class="sinem-banner" href="https://drive.google.com/file/d/1vtN2QxayVGwFg6Uyxiqmw-b7bpeqi8cH/view?usp=drive_link" target="_blank" rel="noopener noreferrer">
+    <span class="sb-chip">⭐ ÖĞRENCİ ÇALIŞMASI</span>
+    <span>Sinem Boyar Çetinkaya'nın çalışmasının tamamına ulaşmak için tıklayınız.</span>
+    <span aria-hidden="true">↗</span>
+  </a>
+</section>
+
+<!-- ==================== CANLI 3D BALON GEZİNTİ HUD ==================== -->
+<div id="flightHud">
+  <div class="hud-guide-bar">
+    <span class="hud-y-tag">📣 YÖNERGE</span>
+    <span class="hud-y-text" id="hudGuideText">Balonu uçur ve parlayan 3D Cam Terasa git!</span>
+    <button class="say-btn sm" id="hudGuideTts" aria-label="Yönergeyi dinle">🔊</button>
+  </div>
+
+  <div class="joy-tip">🕹️ Sürükle · ⌨️ Yön Tuşları · 🖱️ Ekranı çevir</div>
+  <div class="joy-pad" id="joyPad" aria-label="Balon yön kolu">
+    <div class="joy-stick" id="joyStick"></div>
+  </div>
+
+  <div class="right-dock">
+    <button class="stop-open-btn" id="stopOpenBtn">✨ Durağı Aç</button>
+    <button class="autofly-btn" id="autoFlyBtn">🧭 Hedefe Süzül</button>
+    <div class="stops-pill-row">
+      <span class="sp-dot now" id="sp0">1. Cam Teras</span>
+      <span class="sp-dot" id="sp1">2. Pepouza</span>
+      <span class="sp-dot" id="sp2">3. Taşyaran</span>
+      <span class="sp-dot" id="sp3">4. Rüzgâr Halkası</span>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== DURAK ETKİNLİK MODALI (3 FARKLI MEKANİK!) ==================== -->
+<div class="activity-modal-bg" id="actModalBg" role="dialog" aria-modal="true">
+  <div class="act-card" id="actCardContent"></div>
+</div>
+
+<!-- ==================== KAPANIŞ: 3D GÜN BATIMI CAM TERAS PANORAMASI ==================== -->
+<section id="finaleDock">
+  <div class="finale-bar">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap">
+      <div style="display:flex;align-items:center;gap:12px">
+        <button class="say-btn" data-audio="final_tebrik" data-text="Tebrikler Kanyon Kaşifi! Ulubey Kanyonu Cam Terasında kelimeleri eşleştirdin. Pepouza antik kentinde kaya hecelerini birleştirdin. Taşyaran Vadisi'nde su ve rüzgârla kayaları oydun ve gökyüzündeki altın halkalardan geçtin! Harika bir Uşak gezisi oldu!" aria-label="Tebriği dinle">🔊</button>
+        <div>
+          <span class="canyon-pill" style="font-size:11.5px;padding:3px 10px">🌅 3D KANYON GÜN BATIMI</span>
+          <h2 class="fd" style="font-size:clamp(24px,3.6vw,36px);color:var(--sun);margin-top:4px">Harikasın Kanyon Kaşifi!</h2>
+        </div>
+      </div>
+      <button class="st-btn" id="echoCheerBtn" style="border:2px solid var(--turq-glow);background:var(--turq);padding:9px 16px;font-size:14px">📣 Kanyon Yankısı Yap!</button>
+    </div>
+
+    <div class="finale-strip-photos">
+      <div class="fsp-card"><img src="gorseller/2/ulubey-kanyonu.jpg" alt="Ulubey Kanyonu" onerror="this.style.display='none'"><strong>Ulubey Kanyonu</strong></div>
+      <div class="fsp-card"><img src="gorseller/2/cam-teras.jpg" alt="Cam Teras" onerror="this.style.display='none'"><strong>Cam Teras</strong></div>
+      <div class="fsp-card"><img src="gorseller/2/pepouza-antik.jpg" alt="Pepouza Antik Kenti" onerror="this.style.display='none'"><strong>Pepouza Kalıntıları</strong></div>
+      <div class="fsp-card"><img src="gorseller/2/tasyaran-vadisi.jpg" alt="Taşyaran Vadisi" onerror="this.style.display='none'"><strong>Taşyaran Vadisi</strong></div>
+    </div>
+
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+      <a class="sinem-banner" style="margin:0;width:auto;padding:9px 16px;font-size:14px" href="https://drive.google.com/file/d/1vtN2QxayVGwFg6Uyxiqmw-b7bpeqi8cH/view?usp=drive_link" target="_blank" rel="noopener noreferrer">
+        <span class="sb-chip">⭐ ÖĞRENCİ ÇALIŞMASI</span>
+        <span>Sinem Boyar Çetinkaya'nın çalışmasına git ↗</span>
+      </a>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <a class="btn-launch" href="https://memleketim.github.io/64/index.html" style="width:auto;padding:11px 22px;font-size:17px">🗺️ Uşak Haritasına Dön</a>
+        <button class="st-btn" id="replayBtn" style="border:2px solid #fff;padding:10px 18px">🔄 Yeniden Uç</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+(() => {
+'use strict';
+
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i = a.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+/* =========================================================
+   1. HİBRİT SES MOTORU (MP3 -> AI TTS + KANYON ORTAM & YANKI SFX)
+   ========================================================= */
+let muted = false, ambOn = true;
+let curVoice = null, activeSay = null, trVoice = null, ac = null;
+let curAmbAudio = null, windNoiseNode = null;
+
+function initVoices(){
+  try{
+    const list = window.speechSynthesis ? speechSynthesis.getVoices() : [];
+    trVoice = list.find(v => /^tr/i.test(v.lang)) || null;
+  }catch(e){}
+}
+if('speechSynthesis' in window){ initVoices(); speechSynthesis.onvoiceschanged = initVoices; }
+
+function getAC(){
+  try{
+    if(!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+    if(ac.state === 'suspended') ac.resume();
+  }catch(e){}
+  return ac;
+}
+function playTone(f, d, dur, type='sine', vol=0.13, slide=null){
+  if(muted) return;
+  const ctx = getAC(); if(!ctx) return;
+  try{
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, ctx.currentTime + d);
+    if(slide) o.frequency.exponentialRampToValueAtTime(slide, ctx.currentTime + d + dur);
+    o.connect(g); g.connect(ctx.destination);
+    const t = ctx.currentTime + d;
+    g.gain.setValueAtTime(0.001, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.start(t); o.stop(t + dur + 0.04);
+  }catch(e){}
+}
+
+const sfx = {
+  burner(){ playTone(160, 0, .14, 'sawtooth', .05, 240); },
+  ring(){ [587, 880, 1174].forEach((f,i)=>playTone(f, i*.06, .28, 'sine', .14)); },
+  echo(){
+    [523, 659, 784].forEach((f,i) => {
+      playTone(f, i*.08, .22, 'triangle', .14);
+      playTone(f, .45 + i*.08, .22, 'sine', .07);
+      playTone(f, .9 + i*.08, .22, 'sine', .03);
+    });
+  },
+  carveWater(){ playTone(380 + Math.random()*220, 0, .08, 'sine', .08, 760); },
+  carveWind(){ playTone(260 + Math.random()*120, 0, .1, 'triangle', .06, 480); },
+  ok(){ [523,659,784,1046].forEach((f,i)=>playTone(f, i*.07, .24, 'triangle', .13)); },
+  err(){ playTone(260, 0, .14, 'triangle', .1); playTone(190, .1, .2, 'triangle', .09); },
+  fanfare(){ [523,659,784,1046,1318,1568].forEach((f,i)=>playTone(f, i*.08, .44, 'triangle', .14)); }
+};
+
+function stopAmbient(){
+  if(curAmbAudio){ try{ curAmbAudio.pause(); }catch(e){} curAmbAudio = null; }
+  if(windNoiseNode){ try{ windNoiseNode.stop(); }catch(e){} windNoiseNode = null; }
+}
+function startSynthWind(){
+  if(muted || !ambOn) return;
+  const ctx = getAC(); if(!ctx) return;
+  try{
+    const sz = ctx.sampleRate * 2;
+    const buf = ctx.createBuffer(1, sz, ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for(let i=0;i<sz;i++) d[i] = (Math.random()*2 - 1)*0.4;
+    const src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
+    const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 480;
+    const g = ctx.createGain(); g.gain.value = 0.032;
+    src.connect(f); f.connect(g); g.connect(ctx.destination);
+    src.start(); windNoiseNode = src;
+  }catch(e){}
+}
+function startAmbient(){
+  stopAmbient();
+  if(muted || !ambOn) return;
+  try{
+    const a = new Audio('sesler/2/ortam_kanyon_ruzgar.mp3');
+    a.loop = true; a.volume = 0.28; curAmbAudio = a;
+    let fell = false;
+    const fb = () => { if(fell) return; fell = true; curAmbAudio = null; startSynthWind(); };
+    a.onerror = fb;
+    const p = a.play(); if(p && p.catch) p.catch(fb);
+  }catch(e){ startSynthWind(); }
+}
+
+function stopVoice(){
+  if(curVoice){ try{ curVoice.pause(); curVoice.currentTime = 0; }catch(e){} curVoice = null; }
+  try{ if('speechSynthesis' in window) speechSynthesis.cancel(); }catch(e){}
+  if(activeSay){ activeSay.classList.remove('speaking'); activeSay = null; }
+}
+function speakAI(txt, btn){
+  if(muted || !txt) return;
+  try{
+    if('speechSynthesis' in window){
+      const u = new SpeechSynthesisUtterance(txt);
+      u.lang = 'tr-TR'; if(trVoice) u.voice = trVoice;
+      u.rate = 0.87; u.pitch = 1.05;
+      u.onend = u.onerror = () => { if(btn) btn.classList.remove('speaking'); };
+      if(btn){ btn.classList.add('speaking'); activeSay = btn; }
+      speechSynthesis.speak(u);
+    }
+  }catch(e){ if(btn) btn.classList.remove('speaking'); }
+}
+function playVoice(key, txt, btn=null){
+  stopVoice();
+  if(muted) return;
+  getAC();
+  if(!key){ speakAI(txt, btn); return; }
+  try{
+    const a = new Audio(`sesler/2/${key}.mp3`);
+    curVoice = a;
+    if(btn){ btn.classList.add('speaking'); activeSay = btn; }
+    let fbDone = false;
+    const fb = () => { if(fbDone) return; fbDone = true; curVoice = null; speakAI(txt, btn); };
+    a.onerror = fb;
+    a.onended = () => { if(btn) btn.classList.remove('speaking'); curVoice = null; };
+    const p = a.play(); if(p && p.catch) p.catch(fb);
+  }catch(e){ speakAI(txt, btn); }
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('.say-btn');
+  if(!b) return;
+  e.stopPropagation();
+  playVoice(b.dataset.audio || '', b.dataset.text || '', b);
+});
+
+const muteBtn = document.getElementById('muteBtn');
+muteBtn.addEventListener('click', () => {
+  muted = !muted;
+  if(muted){ stopVoice(); stopAmbient(); }
+  else if(gameStarted && ambOn) startAmbient();
+  muteBtn.classList.toggle('muted', muted);
+  muteBtn.innerHTML = muted ? '🔇 <span class="t-txt">Kapalı</span>' : '🔊 <span class="t-txt">Ses</span>';
+});
+const ambBtn = document.getElementById('ambBtn');
+ambBtn.addEventListener('click', () => {
+  ambOn = !ambOn;
+  if(!ambOn) stopAmbient(); else if(!muted && gameStarted) startAmbient();
+  ambBtn.classList.toggle('muted', !ambOn);
+  ambBtn.innerHTML = ambOn ? '🌬️ <span class="t-txt">Ortam</span>' : '🌬️ <span class="t-txt">Sessiz</span>';
+});
+const fullBtn = document.getElementById('fullBtn');
+const canFS = !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
+if(!canFS) fullBtn.style.display = 'none';
+fullBtn.addEventListener('click', () => {
+  try{
+    const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+    if(!fsEl){ (document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen)?.call(document.documentElement)?.catch?.(()=>{}); }
+    else { (document.exitFullscreen || document.webkitExitFullscreen)?.call(document)?.catch?.(()=>{}); }
+  }catch(e){}
+});
+document.addEventListener('fullscreenchange', () => {
+  fullBtn.innerHTML = document.fullscreenElement ? '🗗 <span class="t-txt">Çık</span>' : '⛶ <span class="t-txt">Tam Ekran</span>';
+});
+
+/* =========================================================
+   2. KAPAK ÖZEL KONTROLLÜ TANITIM VİDEOSU (+ YEDEK SLAYT)
+   ========================================================= */
+const VC_SLIDES = [
+  { img:'gorseller/2/ulubey-kanyonu.jpg', txt:'Ulubey Kanyonu, dünyanın en büyük kanyon sistemlerinden biridir.' },
+  { img:'gorseller/2/cam-teras.jpg', txt:'Cam Teras, kanyonun metrelerce üstünde gökyüzünde yürüyormuş hissi verir.' },
+  { img:'gorseller/2/tasyaran-vadisi.jpg', txt:'Taşyaran Vadisi, suyun ve rüzgârın kayaları oymasıyla oluşmuş harika bir doğa alanıdır.' }
+];
+let vcFbIdx = 0;
+
+(function initCoverVideo(){
+  const vid = document.getElementById('introVideo');
+  const bigPlay = document.getElementById('vcBigPlay');
+  const playBtn = document.getElementById('vPlayBtn');
+  const seek = document.getElementById('vSeek');
+  const timeEl = document.getElementById('vTime');
+  const vMute = document.getElementById('vMuteBtn');
+  const vFs = document.getElementById('vFsBtn');
+  const cab = document.getElementById('videoCabinet');
+  const fb = document.getElementById('vcFallback');
+  const ctrls = document.getElementById('vcControls');
+
+  const fmt = s => isFinite(s) ? `${String(Math.floor(s/60)).padStart(2,'0')}:${String(Math.floor(s%60)).padStart(2,'0')}` : '00:00';
+  const toggle = () => { if(fb.classList.contains('active')) return; if(vid.paused) vid.play().catch(()=>{}); else vid.pause(); };
+
+  playBtn.addEventListener('click', toggle);
+  bigPlay.addEventListener('click', toggle);
+  vid.addEventListener('click', toggle);
+  vid.addEventListener('play', () => { playBtn.textContent='⏸'; bigPlay.classList.add('hidden'); });
+  vid.addEventListener('pause', () => { playBtn.textContent='▶'; bigPlay.classList.remove('hidden'); });
+  vid.addEventListener('timeupdate', () => {
+    if(vid.duration){ seek.value = (vid.currentTime/vid.duration)*100; timeEl.textContent = `${fmt(vid.currentTime)} / ${fmt(vid.duration)}`; }
+  });
+  seek.addEventListener('input', () => { if(vid.duration) vid.currentTime = (seek.value/100)*vid.duration; });
+  vMute.addEventListener('click', () => { vid.muted = !vid.muted; vMute.textContent = vid.muted ? '🔇' : '🔊'; });
+  vFs.addEventListener('click', () => {
+    try{
+      if(document.fullscreenElement) document.exitFullscreen?.();
+      else if(cab.requestFullscreen) cab.requestFullscreen().catch(()=>{});
+      else if(vid.webkitEnterFullscreen) vid.webkitEnterFullscreen();
+    }catch(e){}
+  });
+
+  const showFb = () => { vid.style.display='none'; bigPlay.classList.add('hidden'); ctrls.style.display='none'; fb.classList.add('active'); renderVcSlide(); };
+  vid.addEventListener('error', showFb, true);
+  const src = vid.querySelector('source'); if(src) src.addEventListener('error', showFb);
+  setTimeout(() => { if(vid.networkState === 3 || (vid.readyState === 0 && vid.error)) showFb(); }, 1100);
+})();
+
+function renderVcSlide(){
+  const sl = VC_SLIDES[vcFbIdx];
+  document.getElementById('vcFbPic').innerHTML = `
+    <img src="${sl.img}" alt="Ulubey ve Taşyaran" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+    <div style="display:none;width:100%;height:100%;align-items:center;justify-content:center;background:#5E2410;font-size:44px">🏜️</div>
+  `;
+  document.getElementById('vcFbTxt').textContent = sl.txt;
+  document.getElementById('vcNum').textContent = `${vcFbIdx+1} / ${VC_SLIDES.length}`;
+  const tb = document.getElementById('vcFbTts');
+  tb.dataset.audio = `kapak_slayt${vcFbIdx+1}`; tb.dataset.text = sl.txt;
+}
+document.getElementById('vcPrev').addEventListener('click', () => { sfx.burner(); vcFbIdx = (vcFbIdx - 1 + VC_SLIDES.length)%VC_SLIDES.length; renderVcSlide(); });
+document.getElementById('vcNext').addEventListener('click', () => { sfx.burner(); vcFbIdx = (vcFbIdx + 1)%VC_SLIDES.length; renderVcSlide(); });
+
+/* =========================================================
+   3. 3D ULUBEY KANYONU + CAM TERAS + PEPOUZA + TAŞYARAN VADİSİ (THREE.JS)
+   ========================================================= */
+let gameStarted = false, modalOpen = false, autoFly = false;
+/* phase: 'terrace' -> 'pepouza' -> 'tasyaran' -> 'rings' -> 'finale' */
+let phase = 'terrace';
+let ringsPassed = 0;
+
+const STOPS = {
+  terrace:  { x: 0,    z: 18,   btn:'🪟 Cam Terası İncele' },
+  pepouza:  { x: -3.2, z: 2,    btn:'🏛️ Pepouza’ya İn' },
+  tasyaran: { x: 2.2,  z: -16,  btn:'💧 Taşyaran Kayasını Oy' }
+};
+const RING_COORDS = [
+  { x: -2.0, z: -22, y: 5.0, fact:'Ulubey Kanyonu 75 kilometreyi aşan dev bir doğa harikasıdır!', audio:'halka_1' },
+  { x: 2.2,  z: -28, y: 5.4, fact:'Taşyaran Vadisi kışın buz tutan şelaleleriyle de çok ünlüdür!', audio:'halka_2' },
+  { x: 0.0,  z: -34, y: 5.8, fact:'Uşak’ın doğasını hep birlikte temiz tutarak koruyoruz!', audio:'halka_3' }
+];
+
+let scene, camera, renderer;
+let balloonGrp, balloonFlame, guideCone, beaconGrp;
+let skyColorCur, skyColorTarget, fogCur, fogTarget, sunLight;
+let ringMeshes = [], creekMesh;
+
+const pilot = { x:0, z:32, y:4.6, yaw:Math.PI };
+let camYaw = 0, camPitch = 0.28;
+const keys = { w:0, s:0, a:0, d:0 };
+const joy = { x:0, y:0 };
+
+function initThreeCanyon(){
+  if(!window.THREE) return;
+  const canvas = document.getElementById('canyonCanvas');
+  renderer = new THREE.WebGLRenderer({ canvas, antialias:true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+
+  scene = new THREE.Scene();
+  skyColorCur = new THREE.Color(0x96D7F5);
+  skyColorTarget = new THREE.Color(0x96D7F5);
+  fogCur = new THREE.Color(0xE8C8A9);
+  fogTarget = new THREE.Color(0xE8C8A9);
+  scene.background = skyColorCur;
+  scene.fog = new THREE.FogExp2(0xE8C8A9, 0.011);
+
+  camera = new THREE.PerspectiveCamera(54, window.innerWidth/window.innerHeight, 0.1, 160);
+
+  scene.add(new THREE.AmbientLight(0xfff1dc, 0.78));
+  sunLight = new THREE.DirectionalLight(0xffe0a3, 1.35);
+  sunLight.position.set(16, 26, 18);
+  scene.add(sunLight);
+
+  // Kanyon Tabanı + Turkuaz Ulubey / Banaz Deresi
+  const floor = new THREE.Mesh(
+    new THREE.PlaneGeometry(60, 120),
+    new THREE.MeshStandardMaterial({ color:0x9B5C34, roughness:0.92 })
+  );
+  floor.rotation.x = -Math.PI/2; floor.position.set(0, 0, -4); scene.add(floor);
+
+  creekMesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(5.8, 115),
+    new THREE.MeshStandardMaterial({ color:0x158CA1, roughness:0.18, metalness:0.35 })
+  );
+  creekMesh.rotation.x = -Math.PI/2; creekMesh.position.set(0, 0.08, -4); scene.add(creekMesh);
+
+  // === 1) KATMANLI KIZIL ULUBEY KANYONU YAMAÇLARI (z: +38 .. -10) ===
+  const sand1 = new THREE.MeshStandardMaterial({ color:0xC25B2B, roughness:0.88 });
+  const sand2 = new THREE.MeshStandardMaterial({ color:0x9E421B, roughness:0.9 });
+  const sand3 = new THREE.MeshStandardMaterial({ color:0xDF8E4F, roughness:0.85 });
+
+  for(let z = 38; z >= -10; z -= 4.6){
+    const hL = 11 + Math.sin(z*0.25)*2.8;
+    const hR = 11.5 + Math.cos(z*0.22)*2.8;
+    // Alt + Orta + Üst katmanlı kanyon terasları
+    [-1, 1].forEach(side => {
+      const h = side < 0 ? hL : hR;
+      const base = new THREE.Mesh(new THREE.BoxGeometry(9, h*0.45, 5.6), sand2);
+      base.position.set(side*12.5, h*0.22, z); scene.add(base);
+      const mid = new THREE.Mesh(new THREE.BoxGeometry(9, h*0.35, 5.4), sand1);
+      mid.position.set(side*14.2, h*0.62, z); scene.add(mid);
+      const top = new THREE.Mesh(new THREE.BoxGeometry(10, h*0.25, 5.4), sand3);
+      top.position.set(side*15.8, h*0.92, z); scene.add(top);
+    });
+  }
+
+  // === 2) İKONİK 3D ULUBEY CAM TERASI (z = 18, Sağ Yamaçtan Boşluğa Uzanan!) ===
+  const glassMat = new THREE.MeshStandardMaterial({
+    color:0x7FE9F5, emissive:0x0B6B7A, emissiveIntensity:0.28,
+    transparent:true, opacity:0.62, roughness:0.08, metalness:0.5
+  });
+  const steelMat = new THREE.MeshStandardMaterial({ color:0xE2E8F0, metalness:0.75, roughness:0.25 });
+  const terraceGrp = new THREE.Group();
+  const deck = new THREE.Mesh(new THREE.BoxGeometry(8.5, 0.25, 4.4), glassMat);
+  deck.position.set(5.2, 7.6, 18); terraceGrp.add(deck);
+  // Çelik korkuluklar ve destek kolları
+  const rail1 = new THREE.Mesh(new THREE.BoxGeometry(8.5, 0.75, 0.12), steelMat);
+  rail1.position.set(5.2, 8.1, 15.85); terraceGrp.add(rail1);
+  const rail2 = new THREE.Mesh(new THREE.BoxGeometry(8.5, 0.75, 0.12), steelMat);
+  rail2.position.set(5.2, 8.1, 20.15); terraceGrp.add(rail2);
+  const strut = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.24, 6.5, 10), steelMat);
+  strut.rotation.z = -0.85; strut.position.set(7.2, 5.4, 18); terraceGrp.add(strut);
+  scene.add(terraceGrp);
+
+  // === 3) PEPOUZA ANTİK KAYA KEMERLERİ & SU KANALI (z = 2, Sol Yamaç) ===
+  const ruinMat = new THREE.MeshStandardMaterial({ color:0xE3D3B8, roughness:0.85 });
+  for(let k=0; k<3; k++){
+    const arch = new THREE.Mesh(new THREE.TorusGeometry(1.5, 0.35, 8, 16, Math.PI), ruinMat);
+    arch.rotation.y = Math.PI/2;
+    arch.position.set(-7.6, 2.2, -1 + k*3.2);
+    scene.add(arch);
+  }
+  const canal = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.4, 9.5), ruinMat);
+  canal.position.set(-7.6, 4.0, 2.2); scene.add(canal);
+
+  // === 4) TAŞYARAN VADİSİ ÇİZGİLİ YUVARLAK KAYALARI (z: -12 .. -40) ===
+  const stripeCols = [0xD98B4C, 0x8E563B, 0xE8C89E, 0x6E5D54, 0xC46B3B];
+  for(let z = -12; z >= -40; z -= 4.4){
+    [-1, 1].forEach(side => {
+      const rock = new THREE.Mesh(
+        new THREE.CylinderGeometry(3.6, 4.4, 9.5, 14),
+        new THREE.MeshStandardMaterial({ color: stripeCols[Math.abs(Math.round(z)) % stripeCols.length], roughness:0.7 })
+      );
+      rock.scale.set(1.1, 1, 1.35);
+      rock.position.set(side * (9.5 + Math.sin(z*0.3)*1.4), 4.4, z);
+      scene.add(rock);
+    });
+  }
+
+  // === 5) 3D SICAK HAVA BALONU (OYUNCU ARACI!) ===
+  balloonGrp = new THREE.Group();
+  // Renkli dilimli balon kubbesi
+  const envGeo = new THREE.SphereGeometry(1.75, 24, 18);
+  const envMat = new THREE.MeshStandardMaterial({ color:0xE04F26, roughness:0.5 });
+  const env = new THREE.Mesh(envGeo, envMat);
+  env.scale.set(1, 1.18, 1); env.position.y = 2.6;
+  balloonGrp.add(env);
+
+  // Altın-Turkuaz dekor şeritleri
+  const band1 = new THREE.Mesh(new THREE.TorusGeometry(1.72, 0.14, 10, 28), new THREE.MeshStandardMaterial({ color:0xFFCA3A }));
+  band1.rotation.x = Math.PI/2; band1.position.y = 2.7; balloonGrp.add(band1);
+  const band2 = new THREE.Mesh(new THREE.TorusGeometry(1.52, 0.12, 10, 28), new THREE.MeshStandardMaterial({ color:0x0B6B7A }));
+  band2.rotation.x = Math.PI/2; band2.position.y = 1.95; balloonGrp.add(band2);
+
+  // Sepet & Halatlar
+  const basket = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.78, 0.95), new THREE.MeshStandardMaterial({ color:0x8C5226, roughness:0.85 }));
+  basket.position.y = -0.35; balloonGrp.add(basket);
+  const ropeMat = new THREE.MeshBasicMaterial({ color:0xE6D2BE });
+  [[-0.4,-0.4],[0.4,-0.4],[-0.4,0.4],[0.4,0.4]].forEach(([rx, rz]) => {
+    const r = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 1.2, 6), ropeMat);
+    r.position.set(rx, 0.45, rz); balloonGrp.add(r);
+  });
+
+  // Balon Alevi
+  balloonFlame = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.55, 8), new THREE.MeshBasicMaterial({ color:0xFFCA3A }));
+  balloonFlame.position.y = 0.95; balloonGrp.add(balloonFlame);
+
+  // Yön gösteren altın ok
+  guideCone = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.65, 4), new THREE.MeshBasicMaterial({ color:0x5CE1EC }));
+  guideCone.rotation.x = Math.PI/2; guideCone.position.y = 5.1;
+  balloonGrp.add(guideCone);
+
+  balloonGrp.position.set(pilot.x, pilot.y, pilot.z);
+  scene.add(balloonGrp);
+
+  // === 6) PARLAYAN DURAK HALKASI (BEACON) ===
+  beaconGrp = new THREE.Group();
+  const bTor = new THREE.Mesh(new THREE.TorusGeometry(2.0, 0.14, 10, 32), new THREE.MeshBasicMaterial({ color:0xFFCA3A }));
+  bTor.rotation.x = Math.PI/2; beaconGrp.add(bTor);
+  const bCol = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.5, 1.5, 9, 16, 1, true),
+    new THREE.MeshBasicMaterial({ color:0x5CE1EC, transparent:true, opacity:0.22, side:THREE.DoubleSide })
+  );
+  bCol.position.y = 2.5; beaconGrp.add(bCol);
+  scene.add(beaconGrp);
+  placeBeacon();
+
+  // === 7) 4. AŞAMA: 3 ALTIN RÜZGÂR HALKASI ===
+  ringMeshes = [];
+  RING_COORDS.forEach((rc, i) => {
+    const rm = new THREE.Mesh(
+      new THREE.TorusGeometry(2.3, 0.2, 12, 32),
+      new THREE.MeshStandardMaterial({ color:0xFFCA3A, emissive:0xB84214, emissiveIntensity:0.45, metalness:0.5 })
+    );
+    rm.position.set(rc.x, rc.y, rc.z);
+    rm.visible = false;
+    rm.userData = { idx:i, passed:false };
+    scene.add(rm);
+    ringMeshes.push(rm);
+  });
+
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth/window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  setupFlightControls();
+  animateCanyon();
+}
+
+function placeBeacon(){
+  if(!beaconGrp) return;
+  const st = STOPS[phase];
+  if(st){
+    beaconGrp.visible = true;
+    guideCone.visible = true;
+    beaconGrp.position.set(st.x, 3.8, st.z);
+  } else if(phase === 'rings' && ringsPassed < RING_COORDS.length){
+    beaconGrp.visible = false;
+    guideCone.visible = true;
+  } else {
+    beaconGrp.visible = false;
+    guideCone.visible = false;
+  }
+}
+
+/* =========================================================
+   4. UÇUŞ KONTROLLERİ (MOBİL JOYSTICK + PC KLAVYE + SÜRÜKLE BAKIŞ + OTO-SÜZÜL)
+   ========================================================= */
+function setupFlightControls(){
+  window.addEventListener('keydown', e => {
+    if(!gameStarted || modalOpen || phase === 'finale') return;
+    const k = e.key.toLowerCase();
+    if(k === 'w' || e.key === 'ArrowUp'){ keys.w = 1; autoFly = false; syncAutoFlyBtn(); }
+    if(k === 's' || e.key === 'ArrowDown'){ keys.s = 1; autoFly = false; syncAutoFlyBtn(); }
+    if(k === 'a' || e.key === 'ArrowLeft'){ keys.a = 1; autoFly = false; syncAutoFlyBtn(); }
+    if(k === 'd' || e.key === 'ArrowRight'){ keys.d = 1; autoFly = false; syncAutoFlyBtn(); }
+  });
+  window.addEventListener('keyup', e => {
+    const k = e.key.toLowerCase();
+    if(k === 'w' || e.key === 'ArrowUp') keys.w = 0;
+    if(k === 's' || e.key === 'ArrowDown') keys.s = 0;
+    if(k === 'a' || e.key === 'ArrowLeft') keys.a = 0;
+    if(k === 'd' || e.key === 'ArrowRight') keys.d = 0;
+  });
+
+  const canvas = document.getElementById('canyonCanvas');
+  let drag = false, px = 0, py = 0;
+  canvas.addEventListener('pointerdown', e => { if(!gameStarted || modalOpen) return; drag = true; px = e.clientX; py = e.clientY; });
+  window.addEventListener('pointermove', e => {
+    if(!drag) return;
+    camYaw -= (e.clientX - px)*0.006;
+    camPitch = Math.max(0.12, Math.min(0.75, camPitch + (e.clientY - py)*0.004));
+    px = e.clientX; py = e.clientY;
+  });
+  window.addEventListener('pointerup', () => drag = false);
+
+  const pad = document.getElementById('joyPad');
+  const stick = document.getElementById('joyStick');
+  let jOn = false, jId = null;
+  function updJoy(cx, cy){
+    const r = pad.getBoundingClientRect();
+    const ox = r.left + r.width/2, oy = r.top + r.height/2, maxR = r.width*0.36;
+    let dx = cx - ox, dy = cy - oy;
+    const d = Math.hypot(dx, dy);
+    if(d > maxR){ dx = (dx/d)*maxR; dy = (dy/d)*maxR; }
+    stick.style.transform = `translate(${dx}px, ${dy}px)`;
+    joy.x = dx/maxR; joy.y = dy/maxR;
+    autoFly = false; syncAutoFlyBtn();
+  }
+  pad.addEventListener('pointerdown', e => { e.stopPropagation(); jOn=true; jId=e.pointerId; try{pad.setPointerCapture(e.pointerId);}catch(_){} updJoy(e.clientX, e.clientY); });
+  pad.addEventListener('pointermove', e => { if(jOn && e.pointerId===jId) updJoy(e.clientX, e.clientY); });
+  const endJ = () => { jOn=false; jId=null; joy.x=0; joy.y=0; stick.style.transform='translate(0,0)'; };
+  pad.addEventListener('pointerup', endJ); pad.addEventListener('pointercancel', endJ);
+
+  document.getElementById('autoFlyBtn').addEventListener('click', () => {
+    if(modalOpen || phase === 'finale') return;
+    autoFly = !autoFly;
+    syncAutoFlyBtn();
+  });
+
+  document.getElementById('stopOpenBtn').addEventListener('click', () => openCurrentStopActivity());
+}
+
+function syncAutoFlyBtn(){
+  const b = document.getElementById('autoFlyBtn');
+  b.classList.toggle('active', autoFly);
+  b.textContent = autoFly ? '⏸ Durdur' : '🧭 Hedefe Süzül';
+}
+
+function updateHUD(text, audioKey){
+  document.getElementById('hudGuideText').textContent = text;
+  const tb = document.getElementById('hudGuideTts');
+  tb.dataset.audio = audioKey || ''; tb.dataset.text = text;
+
+  const order = ['terrace', 'pepouza', 'tasyaran', 'rings'];
+  const idx = phase === 'finale' ? 4 : order.indexOf(phase);
+  [0,1,2,3].forEach(i => {
+    const el = document.getElementById(`sp${i}`);
+    el.className = 'sp-dot ' + (i < idx ? 'done' : (i === idx ? 'now' : ''));
+  });
+}
+
+/* =========================================================
+   5. 3D ANİMASYON DÖNGÜSÜ
+   ========================================================= */
+let stopAutoLock = false;
+
+function animateCanyon(){
+  requestAnimationFrame(animateCanyon);
+  const t = Date.now()*0.001;
+
+  skyColorCur.lerp(skyColorTarget, 0.025);
+  fogCur.lerp(fogTarget, 0.025);
+  scene.background = skyColorCur;
+  scene.fog.color.copy(fogCur);
+
+  if(creekMesh) creekMesh.position.y = 0.08 + Math.sin(t*2.4)*0.03;
+  if(beaconGrp && beaconGrp.visible) beaconGrp.rotation.y += 0.024;
+  if(balloonFlame) balloonFlame.scale.set(1, 0.8 + Math.sin(t*16)*0.22, 1);
+
+  let vx = 0, vz = 0;
+  if(gameStarted && !modalOpen && phase !== 'finale'){
+    let ix = (keys.d - keys.a) + joy.x;
+    let iy = (keys.s - keys.w) + joy.y;
+    const len = Math.hypot(ix, iy);
+
+    if(len > 0.08){
+      ix /= Math.max(1, len); iy /= Math.max(1, len);
+      const spd = 0.21;
+      vx = (ix*Math.cos(camYaw) + iy*Math.sin(camYaw))*spd;
+      vz = (-ix*Math.sin(camYaw) + iy*Math.cos(camYaw))*spd;
+    } else if(autoFly){
+      const tg = phase === 'rings' ? RING_COORDS[ringsPassed] : STOPS[phase];
+      if(tg){
+        const dx = tg.x - pilot.x, dz = tg.z - pilot.z;
+        const d = Math.hypot(dx, dz);
+        if(d > 0.8){ vx = (dx/d)*0.21; vz = (dz/d)*0.21; }
+      }
+    }
+
+    pilot.x = Math.max(-5.8, Math.min(5.8, pilot.x + vx));
+    pilot.z = Math.max(-38, Math.min(35, pilot.z + vz));
+    pilot.y = 4.6 + Math.sin(t*2.2)*0.28;
+
+    balloonGrp.position.set(pilot.x, pilot.y, pilot.z);
+    balloonGrp.rotation.z = -vx * 0.45;
+    balloonGrp.rotation.x = vz * 0.45;
+
+    // Hedefe yönlendirme oku
+    const curTarget = phase === 'rings' ? RING_COORDS[ringsPassed] : STOPS[phase];
+    if(curTarget){
+      const ang = Math.atan2(curTarget.x - pilot.x, curTarget.z - pilot.z);
+      guideCone.rotation.set(Math.PI/2, 0, -ang);
+    }
+
+    // Durak yakınlığı (1-3)
+    const st = STOPS[phase];
+    const openBtn = document.getElementById('stopOpenBtn');
+    if(st){
+      const d = Math.hypot(st.x - pilot.x, st.z - pilot.z);
+      if(d < 4.8){
+        openBtn.textContent = st.btn;
+        openBtn.classList.add('show');
+        if(d < 2.5 && !stopAutoLock){
+          stopAutoLock = true;
+          autoFly = false; syncAutoFlyBtn();
+          openCurrentStopActivity();
+        }
+      } else {
+        openBtn.classList.remove('show');
+        stopAutoLock = false;
+      }
+    } else {
+      openBtn.classList.remove('show');
+    }
+
+    // 4. Aşama: 3 Altın Rüzgâr Halkasından Geçiş!
+    if(phase === 'rings' && ringsPassed < RING_COORDS.length){
+      ringMeshes.forEach(rm => { if(rm.visible) rm.rotation.z += 0.025; });
+      const rc = RING_COORDS[ringsPassed];
+      const d = Math.hypot(rc.x - pilot.x, rc.z - pilot.z);
+      if(d < 3.0){
+        sfx.ring();
+        ringMeshes[ringsPassed].visible = false;
+        playVoice(rc.audio, rc.fact);
+        ringsPassed++;
+        confetti(35);
+        if(ringsPassed >= RING_COORDS.length){
+          autoFly = false; syncAutoFlyBtn();
+          updateHUD('🌅 Harika! Tüm rüzgâr halkalarından geçtin!', '');
+          setTimeout(() => launchSunsetFinale(), 1500);
+        } else {
+          ringMeshes[ringsPassed].visible = true;
+          updateHUD(`🎈 Süper! ${ringsPassed}/3 halka tamam. Sıradaki altın halkaya süzül!`, '');
+        }
+      }
+    }
+  }
+
+  // Kamera Konumu
+  if(!gameStarted){
+    camera.position.set(Math.sin(t*0.18)*5, 9.5, 26 + Math.cos(t*0.15)*4);
+    camera.lookAt(0, 4.5, 8);
+  } else if(phase === 'finale'){
+    const ox = Math.sin(t*0.2)*10;
+    camera.position.lerp(new THREE.Vector3(ox, 11.2, 24), 0.03);
+    camera.lookAt(0, 4.2, -6);
+  } else {
+    const dist = 10.2;
+    const cx = pilot.x + Math.sin(camYaw)*Math.cos(camPitch)*dist;
+    const cy = pilot.y + 2.4 + Math.sin(camPitch)*dist;
+    const cz = pilot.z + Math.cos(camYaw)*Math.cos(camPitch)*dist;
+    camera.position.lerp(new THREE.Vector3(cx, cy, cz), 0.12);
+    camera.lookAt(pilot.x, pilot.y + 1.5, pilot.z);
+  }
+
+  renderer.render(scene, camera);
+}
+
+/* =========================================================
+   6. ÜÇ FARKLI DURAK MEKANİĞİ (CAM TERAS · PEPOUZA · TAŞYARAN)
+   ========================================================= */
+function openCurrentStopActivity(){
+  if(modalOpen) return;
+  modalOpen = true;
+  const bg = document.getElementById('actModalBg');
+  bg.classList.add('open');
+
+  if(phase === 'terrace') buildTerraceActivity();
+  else if(phase === 'pepouza') buildPepouzaActivity();
+  else if(phase === 'tasyaran') buildTasyaranActivity();
+}
+
+function closeActivityModal(){
+  document.getElementById('actModalBg').classList.remove('open');
+  modalOpen = false;
+  stopVoice();
+}
+
+/* --- MEKANİK 1: ULUBEY CAM TERAS — 3'LÜ KELİME-ANLAM EŞLEŞTİRME --- */
+function buildTerraceActivity(){
+  const pairs = [
+    { id:0, word:'🏜️ KANYON', def:'Derin ve dik kayalık vadi' },
+    { id:1, word:'🪟 CAM TERAS', def:'Şeffaf camdan seyir balkonu' },
+    { id:2, word:'💧 SU KANALI', def:'Suyu taşıyan taş yol' }
+  ];
+  let selL = null, matched = new Set();
+  const rOrder = shuffle([0, 1, 2]);
+
+  const card = document.getElementById('actCardContent');
+  card.innerHTML = `
+    <div class="act-head">
+      <span class="act-badge">1. DURAK · ULUBEY CAM TERAS</span>
+      <button class="say-btn sm" data-audio="d1_bilgi" data-text="Ulubey Kanyonu dünyanın en büyük kanyonlarından biridir. Cam teras kanyonun metrelerce üstündedir. Soldaki kelimeyi seç, sağdaki kısa anlamıyla eşleştir!" aria-label="Bilgiyi dinle">🔊</button>
+    </div>
+    <h2 class="act-title">🪟 Ulubey Cam Teras Keşfi</h2>
+    <div class="act-photo">
+      <img src="gorseller/2/cam-teras.jpg" alt="Ulubey Kanyonu Cam Teras" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+      <div class="nat-fb" style="display:none"><span style="font-size:48px">🪟</span><strong>Ulubey Cam Teras</strong></div>
+    </div>
+    <div class="act-info-strip">
+      <button class="say-btn sm" data-audio="d1_yonerge" data-text="Soldan bir kelimeye dokun, sağdaki doğru anlamıyla eşleştir!" aria-label="Yönergeyi dinle">🔊</button>
+      <p>Soldaki kelimeyi seç, sağdaki kısa anlamıyla eşleştir!</p>
+    </div>
+    <div class="match-two-cols">
+      <div class="m-col" id="mLeft"></div>
+      <div class="m-col" id="mRight"></div>
+    </div>
+    <div class="act-fb" id="actFb"></div>
+  `;
+
+  function renderM(){
+    const lBox = document.getElementById('mLeft'), rBox = document.getElementById('mRight');
+    lBox.innerHTML = pairs.map(p => `
+      <button class="m-tile ${matched.has(p.id)?'matched':''} ${selL===p.id?'selected':''}" data-l="${p.id}">
+        <span>${matched.has(p.id)?'✅ ':''}${p.word}</span>
+      </button>
+    `).join('');
+    rBox.innerHTML = rOrder.map(id => {
+      const p = pairs[id];
+      return `<button class="m-tile ${matched.has(id)?'matched':''}" data-r="${id}"><span>${matched.has(id)?'✨ ':''}${p.def}</span></button>`;
+    }).join('');
+
+    lBox.querySelectorAll('.m-tile').forEach(b => b.addEventListener('click', () => {
+      const id = +b.dataset.l; if(matched.has(id)) return;
+      sfx.burner(); selL = id; renderM();
+    }));
+    rBox.querySelectorAll('.m-tile').forEach(b => b.addEventListener('click', () => {
+      const rid = +b.dataset.r; if(matched.has(rid)) return;
+      const fb = document.getElementById('actFb');
+      if(selL === null){ fb.className='act-fb show err'; fb.textContent='👈 Önce soldan bir kelime seç!'; return; }
+      if(selL === rid){
+        sfx.ok(); matched.add(rid); selL = null; renderM();
+        if(matched.size === 3){
+          confetti(60);
+          fb.className = 'act-fb show ok';
+          fb.textContent = '🎉 Harika! 3 kelimeyi de eşleştirdin! Şimdi Pepouza Antik Kenti’ne uçuyoruz!';
+          playVoice('d1_tamam', 'Harika! Üç kelimeyi de eşleştirdin! Şimdi Pepouza Antik Kentine uçuyoruz!');
+          setTimeout(() => {
+            closeActivityModal();
+            phase = 'pepouza';
+            placeBeacon();
+            updateHUD('🏛️ Balonla ilerle ve soldaki Pepouza Antik Kenti’ne gel!', 'hud_pepouza');
+          }, 1850);
+        } else {
+          fb.className = 'act-fb show ok';
+          fb.textContent = `✅ Doğru! ${pairs[rid].word} = ${pairs[rid].def}.`;
+        }
+      } else {
+        sfx.err();
+        fb.className = 'act-fb show err';
+        fb.textContent = '💡 Bu anlam başka bir kelimeye ait! Tekrar dene!';
+        playVoice('tekrar_dene', 'Tekrar dene!');
+      }
+    }));
+  }
+  renderM();
+  playVoice('d1_bilgi', 'Ulubey Kanyonu dünyanın en büyük kanyonlarından biridir. Cam teras kanyonun metrelerce üstündedir. Soldaki kelimeyi seç, sağdaki kısa anlamıyla eşleştir!');
+}
+
+/* --- MEKANİK 2: PEPOUZA ANTİK KENTİ — KAYA HECELERİNİ BİRLEŞTİRME --- */
+function buildPepouzaActivity(){
+  const words = [
+    { syls:['KAN', 'YON'], full:'KANYON', clue:'Suyun oyduğu derin ve dik vadi:', audio:'d2_w1' },
+    { syls:['PE', 'PO', 'U', 'ZA'], full:'PEPOUZA', clue:'Ulubey Kanyonu’ndaki antik yerleşimin adı:', audio:'d2_w2' }
+  ];
+  let wi = 0, picked = [], bankOrder = [];
+
+  const card = document.getElementById('actCardContent');
+  card.innerHTML = `
+    <div class="act-head">
+      <span class="act-badge" style="background:var(--turq)">2. DURAK · PEPOUZA & ANTİK KANALLAR</span>
+      <button class="say-btn sm" data-audio="d2_bilgi" data-text="Pepouza, Ulubey Kanyonu'ndaki antik bir yerleşimdir. Burada eski su kanalları ve kaya mağaraları bulunur. Şimdi taş hecelere sırayla dokunup iki kelimeyi birleştir!" aria-label="Bilgiyi dinle">🔊</button>
+    </div>
+    <h2 class="act-title">🏛️ Pepouza Kaya Heceleri</h2>
+    <div class="act-photo">
+      <img src="gorseller/2/pepouza-antik.jpg" alt="Pepouza Antik Kalıntıları" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+      <div class="nat-fb" style="display:none"><span style="font-size:48px">🏛️</span><strong>Pepouza Antik Kenti</strong></div>
+    </div>
+    <div class="act-info-strip">
+      <button class="say-btn sm" id="pepWordTts" aria-label="İpucunu dinle">🔊</button>
+      <p id="pepClueTxt"></p>
+    </div>
+    <div class="syl-slots" id="pepSlots"></div>
+    <div class="syl-bank" id="pepBank"></div>
+    <div class="act-fb" id="actFb"></div>
+  `;
+
+  function loadPepWord(){
+    const w = words[wi];
+    picked = [];
+    do { bankOrder = shuffle(w.syls.map((_,i)=>i)); } while(bankOrder[0]===0 && bankOrder[1]===1);
+    document.getElementById('pepClueTxt').textContent = `(${wi+1}/2) ${w.clue}`;
+    const tb = document.getElementById('pepWordTts');
+    tb.dataset.audio = w.audio; tb.dataset.text = `${w.clue} ${w.full}`;
+    renderPep();
+  }
+
+  function renderPep(){
+    const w = words[wi];
+    document.getElementById('pepSlots').innerHTML = w.syls.map((_, i) => `
+      <span class="syl-slot ${picked[i]!==undefined?'filled':''}">${picked[i]!==undefined ? w.syls[picked[i]] : '?'}</span>
+    `).join('');
+
+    const bank = document.getElementById('pepBank');
+    bank.innerHTML = bankOrder.map(idx => `
+      <button class="rock-syl-btn" data-si="${idx}" ${picked.includes(idx)?'disabled':''}>🪨 ${w.syls[idx]}</button>
+    `).join('');
+
+    bank.querySelectorAll('.rock-syl-btn').forEach(btn => btn.addEventListener('click', () => {
+      const si = +btn.dataset.si;
+      if(picked.includes(si)) return;
+      const expected = picked.length;
+      const fb = document.getElementById('actFb');
+      if(si === expected){
+        sfx.ok(); picked.push(si); renderPep();
+        if(picked.length === w.syls.length){
+          sfx.echo();
+          if(wi < words.length - 1){
+            fb.className = 'act-fb show ok';
+            fb.textContent = `🏔️ Yankılandı: ${w.full}! Şimdi 2. kelime geliyor!`;
+            playVoice('', `${w.full}! Harika!`);
+            setTimeout(() => { wi++; loadPepWord(); fb.className='act-fb'; }, 1500);
+          } else {
+            confetti(60);
+            fb.className = 'act-fb show ok';
+            fb.textContent = '🎉 Harika! KANYON ve PEPOUZA kelimelerini kurdun! Şimdi Taşyaran Vadisi’ne uçuyoruz!';
+            playVoice('d2_tamam', 'Harika! Kanyon ve Pepouza kelimelerini kurdun! Şimdi Taşyaran Vadisine uçuyoruz!');
+            setTimeout(() => {
+              closeActivityModal();
+              phase = 'tasyaran';
+              placeBeacon();
+              updateHUD('💧 Balonla ileri süzül ve çizgili Taşyaran Vadisi’ne gel!', 'hud_tasyaran');
+            }, 1900);
+          }
+        }
+      } else {
+        sfx.err();
+        fb.className = 'act-fb show err';
+        fb.textContent = '🪨 Sıradaki hece bu değil! Kelimeyi dinleyip ilk heceden başla!';
+        playVoice('tekrar_dene', 'Tekrar dene!');
+      }
+    }));
+  }
+  loadPepWord();
+  playVoice('d2_bilgi', 'Pepouza, Ulubey Kanyonundaki antik bir yerleşimdir. Burada eski su kanalları ve kaya mağaraları bulunur. Şimdi taş hecelere sırayla dokunup iki kelimeyi birleştir!');
+}
+
+/* --- MEKANİK 3: TAŞYARAN VADİSİ — CANLI SU & RÜZGÂR KAYA OYMA + CÜMLE TAMAMLAMA --- */
+function buildTasyaranActivity(){
+  let carveProg = 0, waterHold = false, windHold = false, carvedDone = false;
+  let blankStep = 0; // 0: su, 1: rüzgâr, 2: kayaları
+  const needed = ['su', 'rüzgâr', 'kayaları'];
+  const filled = ['___', '___', '___'];
+
+  const card = document.getElementById('actCardContent');
+  card.innerHTML = `
+    <div class="act-head">
+      <span class="act-badge" style="background:var(--ok)">3. DURAK · TAŞYARAN VADİSİ</span>
+      <button class="say-btn sm" data-audio="d3_bilgi" data-text="Taşyaran Vadisi'nde su ve rüzgâr milyonlarca yıl boyunca kayaları oymuştur. Önce Su ve Rüzgâr düğmelerine basılı tutarak kayayı oy, sonra alttaki kısa cümleyi tamamla!" aria-label="Bilgiyi dinle">🔊</button>
+    </div>
+    <h2 class="act-title">💧 Taşyaran Kayalarını Şekillendir!</h2>
+    <div class="act-photo">
+      <img src="gorseller/2/tasyaran-vadisi.jpg" alt="Taşyaran Vadisi Uşak" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+      <div class="nat-fb" style="display:none"><span style="font-size:48px">💧</span><strong>Taşyaran Vadisi</strong></div>
+    </div>
+    <div class="carve-canvas-box">
+      <canvas id="tasyaranCanvas" width="680" height="210"></canvas>
+    </div>
+    <div class="carve-tools-row">
+      <button class="nature-tool-btn nt-water" id="ntWaterBtn">💧 Suyu Akıt (Basılı Tut)</button>
+      <button class="nature-tool-btn nt-wind" id="ntWindBtn">🌬️ Rüzgârı Estir (Basılı Tut)</button>
+    </div>
+    <div id="tasSentenceWrap" style="opacity:.45;pointer-events:none;transition:.3s">
+      <div class="tasyaran-sentence" id="tasSentenceTxt">
+        Taşyaran Vadisi’nde <u style="color:var(--turq)">___</u> ve <u style="color:var(--ochre)">___</u> birleşip <u style="color:var(--ok)">___</u> oymuştur!
+      </div>
+      <div class="word-chips-3" id="tasWordChips"></div>
+    </div>
+    <div class="act-fb" id="actFb"></div>
+  `;
+
+  const wb = document.getElementById('ntWaterBtn'), wn = document.getElementById('ntWindBtn');
+  wb.addEventListener('pointerdown', e => { e.preventDefault(); waterHold = true; wb.classList.add('active'); });
+  wn.addEventListener('pointerdown', e => { e.preventDefault(); windHold = true; wn.classList.add('active'); });
+  const stopTools = () => { waterHold = false; windHold = false; wb.classList.remove('active'); wn.classList.remove('active'); };
+  window.addEventListener('pointerup', stopTools);
+  window.addEventListener('pointercancel', stopTools);
+
+  const chipOrder = shuffle(needed);
+  function renderTasChips(){
+    document.getElementById('tasSentenceTxt').innerHTML =
+      `Taşyaran Vadisi’nde <u style="color:var(--turq)">${filled[0]}</u> ve <u style="color:var(--ochre)">${filled[1]}</u> birleşip <u style="color:var(--ok)">${filled[2]}</u> oymuştur!`;
+    const box = document.getElementById('tasWordChips');
+    box.innerHTML = chipOrder.map(w => `<button class="w3-btn" data-w="${w}" ${filled.includes(w)?'disabled':''}>✨ ${w}</button>`).join('');
+    box.querySelectorAll('.w3-btn').forEach(btn => btn.addEventListener('click', () => {
+      if(!carvedDone) return;
+      const w = btn.dataset.w;
+      const fb = document.getElementById('actFb');
+      // İlk iki boşluk "su" ve "rüzgâr" yer değiştirebilir, 3. boşluk "kayaları"!
+      const valid = (blankStep < 2 && (w === 'su' || w === 'rüzgâr') && !filled.includes(w)) || (blankStep === 2 && w === 'kayaları');
+      if(valid){
+        sfx.ok();
+        filled[blankStep] = w;
+        blankStep++;
+        renderTasChips();
+        if(blankStep >= 3){
+          confetti(70);
+          fb.className = 'act-fb show ok';
+          fb.textContent = '🎉 Harika! Şimdi gökyüzünde 3 altın rüzgâr halkasından geçip gün batımını izleyelim!';
+          playVoice('d3_tamam', 'Harika! Taşyaran Vadisini şekillendirdin ve cümleyi tamamladın! Şimdi gökyüzündeki üç altın rüzgâr halkasından geç!');
+          setTimeout(() => {
+            closeActivityModal();
+            phase = 'rings';
+            ringsPassed = 0;
+            ringMeshes[0].visible = true;
+            skyColorTarget.setHex(0xE88D56);
+            fogTarget.setHex(0xD98B62);
+            placeBeacon();
+            updateHUD('🎈 Harika! Gökyüzündeki 3 altın rüzgâr halkasından süzülerek geç!', 'hud_halkalar');
+          }, 1900);
+        }
+      } else {
+        sfx.err();
+        fb.className = 'act-fb show err';
+        fb.textContent = '💡 Önce kayaları oyan iki doğa gücünü (su ve rüzgâr), en son "kayaları" sözcüğünü seç!';
+        playVoice('tekrar_dene', 'Tekrar dene!');
+      }
+    }));
+  }
+  renderTasChips();
+
+  // Canlı Kaya Oyma Animasyonu
+  function drawCarve(){
+    if(!modalOpen || phase !== 'tasyaran') return;
+    requestAnimationFrame(drawCarve);
+    const c = document.getElementById('tasyaranCanvas');
+    if(!c) return;
+    const ctx = c.getContext('2d');
+    const W = c.width, H = c.height;
+
+    if((waterHold || windHold) && !carvedDone){
+      carveProg = Math.min(100, carveProg + 1.15);
+      if(Math.random() < 0.25) waterHold ? sfx.carveWater() : sfx.carveWind();
+      if(carveProg >= 100){
+        carvedDone = true;
+        sfx.ok();
+        const sw = document.getElementById('tasSentenceWrap');
+        sw.style.opacity = '1'; sw.style.pointerEvents = 'auto';
+        const fb = document.getElementById('actFb');
+        fb.className = 'act-fb show ok';
+        fb.textContent = '✨ Vadi oyuldu! Şimdi aşağıdaki 3 kelimeyle cümleyi tamamla!';
+        playVoice('d3_oyuldu', 'Vadi oyuldu! Şimdi aşağıdaki üç kelimeyle cümleyi tamamla!');
+      }
+    }
+
+    // Katmanlı Taşyaran Kaya Çizgileri
+    const stripes = ['#D98B4C', '#9E4822', '#EED3A7', '#734B36', '#C96A32', '#523426'];
+    const bandH = H / stripes.length;
+    stripes.forEach((col, i) => {
+      ctx.fillStyle = col;
+      ctx.fillRect(0, i*bandH, W, bandH + 2);
+    });
+
+    // Ortadan oyulan kıvrımlı Taşyaran su kanalı (carveProg arttıkça derinleşir ve parlar!)
+    const carveW = 24 + (carveProg / 100) * 180;
+    ctx.fillStyle = '#0F6B7A';
+    ctx.beginPath();
+    ctx.moveTo(W/2 - carveW/2, 0);
+    ctx.bezierCurveTo(W/2 - carveW*0.9, H*0.35, W/2 + carveW*0.3, H*0.65, W/2 - carveW*0.5, H);
+    ctx.lineTo(W/2 + carveW*0.5, H);
+    ctx.bezierCurveTo(W/2 + carveW*0.9, H*0.65, W/2 - carveW*0.3, H*0.35, W/2 + carveW/2, 0);
+    ctx.closePath();
+    ctx.fill();
+
+    // Su parıltısı
+    ctx.strokeStyle = '#7FE9F5'; ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(W/2, 0); ctx.bezierCurveTo(W/2 - 36, H*0.35, W/2 + 36, H*0.65, W/2, H); ctx.stroke();
+
+    // İlerleme etiketi
+    ctx.fillStyle = 'rgba(27,17,14,0.84)';
+    ctx.beginPath(); ctx.roundRect(14, 14, 210, 34, 17); ctx.fill();
+    ctx.fillStyle = '#FFCA3A'; ctx.font = 'bold 15px Figtree, sans-serif';
+    ctx.fillText(`⛰️ Kaya Oyulma: %${Math.round(carveProg)}`, 30, 36);
+  }
+  requestAnimationFrame(drawCarve);
+  playVoice('d3_bilgi', 'Taşyaran Vadisinde su ve rüzgâr milyonlarca yıl boyunca kayaları oymuştur. Önce Su ve Rüzgâr düğmelerine basılı tutarak kayayı oy, sonra alttaki kısa cümleyi tamamla!');
+}
+
+/* =========================================================
+   7. KAPANIŞ, KANYON YANKISI & YENİDEN UÇ
+   ========================================================= */
+function confetti(n=70){
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const layer = document.getElementById('confetti-layer');
+  const cols = ['#FFCA3A','#5CE1EC','#E04F26','#0D6E48','#FFFFFF'];
+  for(let i=0;i<n;i++){
+    const d = document.createElement('div');
+    d.className = 'cf-k';
+    d.style.left = Math.random()*100 + 'vw';
+    d.style.background = cols[i % cols.length];
+    d.style.setProperty('--d', (1.7 + Math.random()*1.5) + 's');
+    d.style.setProperty('--x', (Math.random()*220 - 110) + 'px');
+    d.style.setProperty('--r', (Math.random()*720 - 360) + 'deg');
+    d.style.animationDelay = (Math.random()*0.35) + 's';
+    layer.appendChild(d);
+    setTimeout(() => d.remove(), 3600);
+  }
+}
+
+function launchSunsetFinale(){
+  phase = 'finale';
+  placeBeacon();
+  skyColorTarget.setHex(0xC95B34);
+  fogTarget.setHex(0xB85234);
+  document.getElementById('flightHud').classList.remove('active');
+  document.getElementById('finaleDock').classList.add('open');
+  confetti(110);
+  sfx.fanfare();
+}
+
+document.getElementById('echoCheerBtn').addEventListener('click', () => {
+  sfx.echo();
+  confetti(95);
+  playVoice('final_yanki', 'Merhaba Uşak! Ulubey Kanyonu harika!');
+});
+
+document.getElementById('startBtn').addEventListener('click', () => {
+  getAC();
+  try{ const v = document.getElementById('introVideo'); if(v && !v.paused) v.pause(); }catch(e){}
+  gameStarted = true;
+  document.getElementById('coverScreen').classList.add('hidden');
+  document.getElementById('flightHud').classList.add('active');
+  startAmbient();
+  sfx.ring();
+  updateHUD('🎈 Balonu uçur ve parlayan 3D Cam Terasa git!', 'hud_teras');
+});
+
+document.getElementById('homeBtn').addEventListener('click', () => {
+  stopVoice();
+  closeActivityModal();
+  document.getElementById('finaleDock').classList.remove('open');
+  document.getElementById('flightHud').classList.remove('active');
+  document.getElementById('coverScreen').classList.remove('hidden');
+  gameStarted = false;
+});
+
+document.getElementById('replayBtn').addEventListener('click', () => {
+  document.getElementById('finaleDock').classList.remove('open');
+  document.getElementById('flightHud').classList.add('active');
+  phase = 'terrace';
+  pilot.x = 0; pilot.z = 32; ringsPassed = 0; autoFly = false; syncAutoFlyBtn();
+  ringMeshes.forEach(r => r.visible = false);
+  skyColorTarget.setHex(0x96D7F5); fogTarget.setHex(0xE8C8A9);
+  placeBeacon();
+  updateHUD('🎈 Balonu uçur ve parlayan 3D Cam Terasa git!', 'hud_teras');
+});
+
+window.addEventListener('load', initThreeCanyon);
+})();
+</script>
+</body>
+</html>
