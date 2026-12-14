@@ -1,0 +1,1516 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Atlı Cirit Kültürü — Uşak 3D Cirit Meydanı</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800;900&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+<style>
+:root{
+  /* BOZKIR MEYDANI, EĞER DERİSİ, BAYRAK KIRMIZISI & TURKUAZ — YÜKSEK KONTRASTLI PALET */
+  --arena-dark:#121E30;       /* Koyu gece laciverti */
+  --arena-mid:#1D314D;
+  --sand:#FAF4E8;
+  --sand-2:#EFE3CE;
+  --paper:#FFFFFF;
+  --ink:#121E30;              /* Açık zeminde >14:1 kontrast */
+  --ink-2:#2C3E57;            /* Gövde metni (>9.5:1 kontrast) */
+  --muted:#4F627A;
+  --crimson:#BD1E38;          /* Türk cirit bayrağı kırmızısı (beyaz yazıyla net) */
+  --crimson-dark:#8F1227;
+  --crimson-soft:#FDE4E8;
+  --teal:#0C6E63;             /* Bozkır turkuazı (beyaz yazıyla net) */
+  --teal-soft:#D7F5F0;
+  --leather:#8A4B16;          /* Koyu eyer derisi kahvesi */
+  --gold:#F7C234;             /* YALNIZCA koyu zemin üzerinde veya koyu #121E30 yazı ile */
+  --gold-soft:#FFF4CF;
+  --ok:#0E744B;
+  --ok-soft:#D6F6E9;
+  --err:#A61928;
+  --err-soft:#FDE3E6;
+  --line:#DBCBB2;
+  --shadow:0 20px 52px rgba(18,30,48,.38);
+  --font-display:'Syne', system-ui, sans-serif;
+  --font-body:'Outfit', system-ui, -apple-system, sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{
+  width:100%;height:100%;overflow:hidden;
+  background:var(--arena-dark);color:#FAF4E8;
+  font-family:var(--font-body);user-select:none;
+}
+button,a,input{font-family:inherit}
+button{cursor:pointer;border:none;background:none;color:inherit}
+button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+h1,h2,h3,h4,.fd{font-family:var(--font-display)}
+
+/* TAM EKRAN 3D ATLI CİRİT MEYDANI KANVASI */
+#ciritCanvas{
+  position:fixed;inset:0;width:100%;height:100%;display:block;z-index:1;
+  touch-action:none;
+}
+
+/* Sabit Sol Üst Logo — Tıklamayı engellemez */
+.fixed-logo-wrap{
+  position:fixed;top:12px;left:14px;z-index:260;pointer-events:none;display:flex;align-items:center;
+}
+.fixed-logo{
+  height:48px;width:auto;max-width:136px;object-fit:contain;
+  filter:drop-shadow(0 4px 12px rgba(0,0,0,.48));pointer-events:auto;
+}
+
+/* Sağ Üst Meydan Kontrol Barı (Tam Ekran + Ortam + Ses + Kapak) */
+.arena-tools{
+  position:fixed;top:12px;right:14px;z-index:250;
+  display:flex;align-items:center;gap:6px;padding:5px 8px;border-radius:999px;
+  background:rgba(18,30,48,.92);backdrop-filter:blur(12px);
+  border:2px solid var(--gold);box-shadow:0 8px 24px rgba(0,0,0,.36);
+}
+.at-btn{
+  padding:6px 12px;border-radius:999px;font-size:12.5px;font-weight:800;color:#FAF4E8;
+  display:inline-flex;align-items:center;gap:5px;transition:.16s;white-space:nowrap;
+}
+.at-btn:hover{background:rgba(247,194,52,.24);color:#fff}
+.at-btn.muted{background:rgba(189,30,56,.6);color:#FFD6DC}
+
+/* Seslendirme Düğmesi — Altın Mühür */
+.say-btn{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:42px;height:42px;min-width:42px;border-radius:50%;flex-shrink:0;
+  background:var(--gold);color:var(--ink);border:2.5px solid var(--ink);
+  box-shadow:0 4px 0 var(--ink);font-size:18px;transition:.14s;
+}
+.say-btn:hover{transform:scale(1.1);background:#FFD459}
+.say-btn:active{transform:translateY(2px);box-shadow:none}
+.say-btn.sm{width:34px;height:34px;min-width:34px;font-size:14px;border-width:2px;box-shadow:0 3px 0 var(--ink)}
+.say-btn.speaking{background:var(--crimson);color:#FFFFFF;animation:drumBeat .48s infinite alternate}
+@keyframes drumBeat{to{transform:scale(1.14)}}
+
+/* ==================== GİRİŞ KAPAĞI: KISA TANITIM VİDEOSU & MEYDAN AÇILIŞI ==================== */
+#coverScreen{
+  position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;padding:74px 16px 24px;
+  overflow-y:auto;
+  background:radial-gradient(circle at 22% 18%, rgba(189,30,56,.42), rgba(18,30,48,.86) 68%);
+  backdrop-filter:blur(5px);
+  transition:opacity .5s ease, visibility .5s ease;
+}
+#coverScreen.hidden{opacity:0;visibility:hidden;pointer-events:none}
+
+.cover-panel{
+  max-width:1080px;width:100%;
+  background:rgba(18,30,48,.9);border:2.5px solid var(--gold);border-radius:28px;
+  padding:clamp(18px,3.2vw,32px);box-shadow:var(--shadow);
+  display:grid;grid-template-columns:1.05fr .95fr;gap:24px;align-items:center;
+}
+.sport-pill{
+  display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;
+  background:var(--crimson);color:#FFFFFF;font-size:12.5px;font-weight:800;letter-spacing:.06em;
+}
+/* ÖZEL YAZI EFEKTİ: KİNETİK MEYDAN KABARTMA & ALTIN VURGU */
+.cirit-headline{
+  font-family:var(--font-display);font-weight:800;font-size:clamp(30px,4.5vw,50px);
+  line-height:1.04;color:#FFFFFF;margin:12px 0;letter-spacing:-.02em;
+  text-shadow:0 4px 0 #0A1320;
+}
+.cirit-headline span{
+  color:var(--gold);
+  display:inline-block;
+  border-bottom:4px solid var(--crimson);padding-bottom:2px;
+}
+.cover-lead{display:flex;align-items:flex-start;gap:12px;margin:12px 0 14px}
+.cover-lead p{font-size:16px;line-height:1.56;color:#EDF2F9;font-weight:600}
+
+.cirit-highlights{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:18px;
+}
+.ch-box{
+  background:rgba(255,255,255,.08);border:1.5px solid rgba(247,194,52,.35);
+  border-radius:14px;padding:9px 8px;text-align:center;
+}
+.ch-box strong{display:block;font-family:var(--font-display);font-size:14px;color:var(--gold);margin-top:3px}
+.ch-box small{font-size:11.5px;color:#CFDCEB;font-weight:600}
+
+.btn-ride{
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;width:100%;
+  padding:16px 26px;border-radius:999px;font-family:var(--font-display);font-size:20px;font-weight:800;
+  background:linear-gradient(135deg, var(--gold), #F59E0B);color:var(--ink);
+  border:3px solid #FFFFFF;box-shadow:0 10px 26px rgba(247,194,52,.36);
+  text-decoration:none;transition:.16s;
+}
+.btn-ride:hover{transform:translateY(-3px) scale(1.02);filter:brightness(1.06)}
+
+/* ÖZEL KONTROLLÜ ATLI CİRİT TANITIM VİDEOSU ÇERÇEVESİ */
+.video-arena-box{
+  background:#0C1522;border:3px solid var(--gold);border-radius:22px;overflow:hidden;
+  box-shadow:0 16px 38px rgba(0,0,0,.5);
+}
+.va-head{
+  display:flex;justify-content:space-between;align-items:center;padding:8px 14px;
+  background:#152338;color:var(--gold);font-size:12px;font-weight:800;letter-spacing:.05em;
+}
+.va-stage{position:relative;aspect-ratio:16/9;background:#080E17}
+.va-stage video{width:100%;height:100%;object-fit:cover;display:block}
+.va-big-play{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  background:rgba(18,30,48,.38);cursor:pointer;transition:opacity .25s;
+}
+.va-big-play.hidden{opacity:0;pointer-events:none}
+.va-play-disc{
+  width:74px;height:74px;border-radius:50%;background:var(--crimson);color:#fff;
+  border:3px solid var(--gold);box-shadow:0 10px 26px rgba(0,0,0,.5);
+  display:grid;place-items:center;font-size:30px;padding-left:5px;transition:transform .16s;
+}
+.va-play-disc:hover{transform:scale(1.1);background:#D92643}
+.va-fb{
+  position:absolute;inset:0;display:none;flex-direction:column;justify-content:space-between;
+  padding:14px;background:linear-gradient(145deg, #1D314D, #0C1522);color:#FAF4E8;
+}
+.va-fb.active{display:flex}
+.va-fb-pic{height:142px;border-radius:10px;overflow:hidden;border:2px solid var(--gold);margin:6px 0}
+.va-fb-pic img{width:100%;height:100%;object-fit:cover;display:block}
+.va-controls{
+  display:flex;align-items:center;gap:8px;padding:9px 12px;background:#111D2E;
+  border-top:1.5px solid rgba(247,194,52,.25);
+}
+.vc-btn{
+  width:36px;height:36px;min-width:36px;border-radius:9px;
+  background:rgba(255,255,255,.1);border:1.5px solid var(--gold);color:var(--gold);
+  font-size:15px;display:inline-grid;place-items:center;transition:.14s;
+}
+.vc-btn:hover{background:var(--crimson);color:#fff}
+.vc-seek{flex:1;accent-color:var(--gold);height:6px;cursor:pointer}
+.vc-time{font-size:12px;font-weight:800;color:#D0DDEB;min-width:74px;text-align:center}
+
+/* Öğrenci Onurlandırma Bannerı: Emre Tufan */
+.emre-banner{
+  margin-top:16px;max-width:1080px;width:100%;
+  display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;
+  padding:12px 22px;border-radius:999px;text-decoration:none;
+  background:rgba(18,30,48,.92);border:2.5px solid var(--gold);color:#FFFFFF;
+  font-family:var(--font-display);font-size:16px;font-weight:700;
+  box-shadow:0 10px 26px rgba(0,0,0,.4);transition:.16s;
+}
+.emre-banner:hover{transform:translateY(-2px);background:var(--crimson)}
+.eb-pill{background:var(--gold);color:var(--ink);font-family:var(--font-body);font-size:12px;font-weight:900;padding:4px 12px;border-radius:999px}
+
+/* ==================== CANLI 3D OYUN HUD ARAYÜZÜ ==================== */
+#arenaHud{position:fixed;inset:0;z-index:60;pointer-events:none;display:none}
+#arenaHud.active{display:block}
+
+/* Üst Yönerge ve Etap Şeridi */
+.top-hud-stack{
+  position:fixed;top:66px;left:50%;transform:translateX(-50%);
+  max-width:min(820px, 95vw);width:100%;pointer-events:auto;
+  display:flex;flex-direction:column;align-items:center;gap:8px;
+}
+.stage-badges-row{
+  display:flex;gap:6px;flex-wrap:wrap;justify-content:center;
+  background:rgba(18,30,48,.88);padding:5px 10px;border-radius:999px;
+  border:1.5px solid rgba(247,194,52,.45);
+}
+.st-chip{
+  padding:4px 11px;border-radius:999px;font-size:12px;font-weight:800;color:#B5C6DC;
+}
+.st-chip.now{background:var(--gold);color:var(--ink)}
+.st-chip.done{background:var(--ok);color:#FFFFFF}
+
+.yonerge-bar{
+  width:100%;background:rgba(18,30,48,.92);backdrop-filter:blur(10px);
+  border:2.5px solid var(--gold);border-radius:20px;padding:10px 16px;
+  box-shadow:0 12px 30px rgba(0,0,0,.42);
+  display:flex;align-items:center;gap:12px;
+}
+.y-tag{
+  padding:4px 10px;border-radius:8px;background:var(--crimson);color:#FFFFFF;
+  font-size:12px;font-weight:900;white-space:nowrap;letter-spacing:.04em;
+}
+.y-text{flex:1;font-size:clamp(14.5px,1.9vw,18px);font-weight:800;color:#FFFFFF;line-height:1.35}
+
+/* ALT ETKİLEŞİM KONSOLU (Her Etap İçin 3D Sahne Üstünde Temiz ve Ergonomik!) */
+.bottom-console{
+  position:fixed;left:50%;bottom:16px;transform:translateX(-50%);
+  max-width:min(820px, 95vw);width:100%;pointer-events:auto;
+  background:rgba(255,255,255,.95);color:var(--ink);
+  border:3px solid var(--ink);border-radius:24px;padding:14px 18px;
+  box-shadow:0 16px 40px rgba(0,0,0,.42);
+}
+.console-head{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;flex-wrap:wrap;
+}
+.console-tag{
+  font-family:var(--font-display);font-size:14.5px;font-weight:800;color:var(--crimson);
+}
+.console-prompt{
+  font-size:clamp(16px,2.1vw,19.5px);font-weight:800;color:var(--ink);line-height:1.35;margin-bottom:10px;
+}
+.choice-grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.choice-btn{
+  padding:12px 10px;border-radius:14px;background:var(--sand);border:2.5px solid var(--ink);
+  box-shadow:0 4px 0 var(--ink);font-size:16px;font-weight:800;color:var(--ink);
+  text-align:center;transition:.13s;
+}
+.choice-btn:hover:not(:disabled){background:var(--gold-soft);transform:translateY(-2px)}
+.choice-btn:active:not(:disabled){transform:translateY(3px);box-shadow:none}
+.choice-btn:disabled{opacity:.35;box-shadow:none;pointer-events:none}
+
+/* Etap 2: 3D Dörtnala Cirit Atışı Kontrol Çubuğu */
+.gallop-controls{
+  display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:10px;align-items:center;
+}
+.lane-move-btn{
+  padding:14px 10px;border-radius:16px;background:var(--arena-dark);color:#FFFFFF;
+  border:2.5px solid var(--ink);box-shadow:0 4px 0 #09101A;
+  font-family:var(--font-display);font-size:16px;font-weight:800;transition:.12s;
+}
+.lane-move-btn:hover{background:var(--teal)}
+.lane-move-btn:active{transform:translateY(3px);box-shadow:none}
+.throw-cirit-btn{
+  padding:15px 14px;border-radius:18px;
+  background:linear-gradient(135deg, var(--crimson), #DF2B47);color:#FFFFFF;
+  border:3px solid var(--ink);box-shadow:0 5px 0 var(--ink);
+  font-family:var(--font-display);font-size:19px;font-weight:800;transition:.12s;
+}
+.throw-cirit-btn:hover{filter:brightness(1.08);transform:translateY(-2px)}
+.throw-cirit-btn:active{transform:translateY(3px);box-shadow:none}
+
+/* Etap 4: Fotoğraflı Kültür & Yazım Kartı */
+.etap4-grid{
+  display:grid;grid-template-columns:.42fr 1.58fr;gap:14px;align-items:center;
+}
+.etap4-photo{
+  height:122px;border-radius:14px;overflow:hidden;border:2.5px solid var(--ink);
+  background:var(--arena-dark);
+}
+.etap4-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.mini-fb{
+  margin-top:10px;padding:9px 14px;border-radius:12px;font-size:14.5px;font-weight:800;
+  display:none;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  border:2px solid var(--ink);
+}
+.mini-fb.show{display:flex}
+.mini-fb.ok{background:var(--ok-soft);color:#084C31;border-color:var(--ok)}
+.mini-fb.err{background:var(--err-soft);color:#82101A;border-color:var(--err)}
+
+/* ==================== KAPANIŞ: 3D ZAFER TURU PANORAMA DOCK ==================== */
+#finaleOverlay{
+  position:fixed;inset:0;z-index:190;display:none;pointer-events:none;
+  flex-direction:column;justify-content:flex-end;align-items:center;padding:74px 16px 18px;
+}
+#finaleOverlay.open{display:flex;animation:popUp .5s ease}
+@keyframes popUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+
+.finale-dock{
+  pointer-events:auto;max-width:1020px;width:100%;
+  background:rgba(18,30,48,.9);backdrop-filter:blur(14px);
+  border:3px solid var(--gold);border-radius:26px;padding:20px 24px;
+  box-shadow:0 20px 54px rgba(0,0,0,.55);
+}
+.finale-photos-3{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0;
+}
+.fp3-card{
+  border-radius:14px;overflow:hidden;border:2px solid var(--gold);background:#fff;color:var(--ink);text-align:center;
+}
+.fp3-card img{width:100%;height:88px;object-fit:cover;display:block}
+.fp3-card strong{display:block;padding:5px;font-size:13px}
+
+/* Konfeti */
+#confetti-layer{position:fixed;inset:0;pointer-events:none;z-index:255;overflow:hidden}
+.cf-c{position:absolute;top:-18px;width:11px;height:16px;border-radius:3px;animation:cfFall var(--d) linear forwards}
+@keyframes cfFall{to{transform:translate(var(--x),108vh) rotate(var(--r));opacity:.85}}
+
+@media(max-width:880px){
+  .fixed-logo{height:38px}
+  .cover-panel,.etap4-grid{grid-template-columns:1fr}
+  .top-hud-stack{top:60px}
+  .y-tag,.stage-badges-row{display:none}
+  .etap4-photo{height:100px}
+}
+@media(max-width:580px){
+  .at-btn span.t-txt{display:none}
+  .cirit-highlights,.choice-grid-3,.finale-photos-3{grid-template-columns:1fr}
+  .gallop-controls{grid-template-columns:1fr 1.2fr 1fr;gap:6px}
+  .lane-move-btn{font-size:13.5px;padding:12px 6px}
+  .throw-cirit-btn{font-size:15px;padding:13px 6px}
+}
+</style>
+</head>
+<body>
+
+<canvas id="ciritCanvas" aria-label="Uşak Atlı Cirit 3D Arenası"></canvas>
+<div id="confetti-layer" aria-hidden="true"></div>
+
+<!-- Sabit Sol Üst Logo -->
+<div class="fixed-logo-wrap">
+  <img src="orjinal.svg" alt="Ülkem Yanımda Logo" class="fixed-logo" onerror="this.style.display='none'">
+</div>
+
+<!-- Sağ Üst Kontrol Barı (Tam Ekran + Ortam Davul + Ses + Kapak) -->
+<div class="arena-tools" role="toolbar" aria-label="Oyun Kontrolleri">
+  <button class="at-btn" id="fullBtn" title="Tam Ekran Aç / Kapat" aria-label="Tam Ekran">⛶ <span class="t-txt">Tam Ekran</span></button>
+  <button class="at-btn" id="ambBtn" title="Meydan Davul & Ritim Sesi" aria-label="Ortam Sesi">🥁 <span class="t-txt">Ortam</span></button>
+  <button class="at-btn" id="muteBtn" title="Tüm Sesleri Aç / Kapat" aria-label="Ses">🔊 <span class="t-txt">Ses</span></button>
+  <button class="at-btn" id="homeBtn" title="Kapak Ekranı" aria-label="Kapak">🐎 <span class="t-txt">Kapak</span></button>
+</div>
+
+<!-- ==================== GİRİŞ KAPAĞI: KISA TANITIM VİDEOSU & MEYDAN AÇILIŞI ==================== -->
+<section id="coverScreen">
+  <div class="cover-panel">
+    <div>
+      <span class="sport-pill">🐎 UŞAK 07 · ATA SPORU · 3D CİRİT MEYDANI</span>
+      <h1 class="cirit-headline">
+        Uşak <span>Atlı Cirit</span> Kültürü
+      </h1>
+
+      <div class="cover-lead">
+        <button class="say-btn" data-audio="giris_merhaba" data-text="Uşak Atlı Cirit Meydanına hoş geldin! Orta Asya'dan Anadolu'ya taşınan geleneksel atlı cirit sporu, Ege Bölgesinde en canlı şekilde Uşak'ta yaşatılmaktadır. Türkiye'de en fazla atlı cirit kulübünün bulunduğu Uşak'ta bu spor; cesaret, takım disiplini ve centilmenlik demektir. Önce kısa tanıtım videomuzu izle, sonra 3 boyutlu atınla sahaya çıkıp cirit at ve Türkçe dil bilgisi görevlerini tamamla!" aria-label="Girişi dinle">🔊</button>
+        <p>
+          Orta Asya’dan Anadolu’ya uzanan <strong>atlı cirit</strong>, Türkiye’de en fazla kulüple <strong>Uşak</strong>’ta yaşatılır. Önce videoyu izle, sonra <strong>3D atınla</strong> meydana çık!
+        </p>
+      </div>
+
+      <div class="cirit-highlights">
+        <div class="ch-box"><span>🐴</span><strong>1. Atını Hazırla</strong><small>3D Donat & Sıfatlar</small></div>
+        <div class="ch-box"><span>🎯</span><strong>2. 3D Cirit At</strong><small>Dörtnala & Fiiller</small></div>
+        <div class="ch-box"><span>🤝</span><strong>3. Bağışlama</strong><small>Zıt Anlam & Kültür</small></div>
+      </div>
+
+      <button class="btn-ride" id="startBtn">🐎 3D Cirit Meydanına Çık ▶</button>
+    </div>
+
+    <!-- ÖZEL KONTROLLÜ ATLI CİRİT TANITIM VİDEOSU EKRANI -->
+    <div class="video-arena-box" id="videoArenaBox">
+      <div class="va-head">
+        <span>🎬 UŞAK ATLI CİRİT TANITIM VİDEOSU</span>
+        <span>UŞAK</span>
+      </div>
+      <div class="va-stage">
+        <video id="ciritVideo" playsinline preload="metadata" poster="gorseller/7/usak-cirit-saha.jpg">
+          <source src="videolar/7/usak-atli-cirit.mp4" type="video/mp4">
+        </video>
+        <div class="va-big-play" id="vaBigPlay" role="button" tabindex="0" aria-label="Videoyu Başlat">
+          <div class="va-play-disc">▶</div>
+        </div>
+        <div class="va-fb" id="vaFb">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span style="font-size:12px;font-weight:800;color:var(--gold)">🎞️ ATLI CİRİT KÜLTÜR ALBÜMÜ</span>
+            <button class="say-btn sm" id="vaFbTts" aria-label="Slaytı dinle">🔊</button>
+          </div>
+          <div class="va-fb-pic" id="vaFbPic"></div>
+          <p id="vaFbTxt" style="font-size:13.5px;line-height:1.45;font-weight:600"></p>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px">
+            <button class="at-btn" id="vaPrev" style="border:1.5px solid var(--gold);padding:4px 10px">◀ Önceki</button>
+            <span id="vaNum" style="font-size:12px;font-weight:800;color:var(--gold)">1 / 3</span>
+            <button class="at-btn" id="vaNext" style="border:1.5px solid var(--gold);padding:4px 10px">Sonraki ▶</button>
+          </div>
+        </div>
+      </div>
+      <div class="va-controls" id="vaControls">
+        <button class="vc-btn" id="vPlayBtn" title="Başlat / Durdur" aria-label="Başlat veya Durdur">▶</button>
+        <input type="range" class="vc-seek" id="vSeek" min="0" max="100" value="0" aria-label="Video ilerleme">
+        <span class="vc-time" id="vTime">00:00 / 00:00</span>
+        <button class="vc-btn" id="vMuteBtn" title="Video Sesi" aria-label="Video Sesi">🔊</button>
+        <button class="vc-btn" id="vFsBtn" title="Video Tam Ekran" aria-label="Video Tam Ekran">⛶</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Öğrenci Onurlandırma Bannerı: Emre Tufan -->
+  <a class="emre-banner" href="https://drive.google.com/file/d/1LYDruLORQ8YkQbcuJnqdrn6owVutBuBZ/view?usp=drive_link" target="_blank" rel="noopener noreferrer">
+    <span class="eb-pill">⭐ ÖĞRENCİ ÇALIŞMASI</span>
+    <span>Emre Tufan'ın çalışmasının tamamına ulaşmak için tıklayınız.</span>
+    <span aria-hidden="true">↗</span>
+  </a>
+</section>
+
+<!-- ==================== CANLI 3D ARENA HUD ==================== -->
+<div id="arenaHud">
+  <div class="top-hud-stack">
+    <div class="stage-badges-row">
+      <span class="st-chip now" id="sb1">1. Sıfatlar (3D Donanım)</span>
+      <span class="st-chip" id="sb2">2. Fiiller (3D Cirit Atışı)</span>
+      <span class="st-chip" id="sb3">3. Zıt Anlam (Bağışlama)</span>
+      <span class="st-chip" id="sb4">4. Yazım & Kültür</span>
+    </div>
+
+    <div class="yonerge-bar">
+      <span class="y-tag">📣 YÖNERGE</span>
+      <span class="y-text" id="hudYText"></span>
+      <button class="say-btn sm" id="hudYTts" aria-label="Yönergeyi dinle">🔊</button>
+    </div>
+  </div>
+
+  <div class="bottom-console" id="bottomConsole"></div>
+</div>
+
+<!-- ==================== KAPANIŞ: 3D ZAFER TURU PANORAMİK DOCK ==================== -->
+<section id="finaleOverlay">
+  <div class="finale-dock">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap">
+      <div style="display:flex;align-items:center;gap:12px">
+        <button class="say-btn" data-audio="final_tebrik" data-text="Tebrikler Uşak Cirit Şampiyonu! Sıfatlarla 3 boyutlu atını donattın, dörtnala koşarken fiil hedeflerini ciritle tam on ikiden vurdun, zıt anlamlı kalkanlarla centilmence bağışlama yaptın ve yazım kurallarını tamamladın! Şimdi davul zurna eşliğinde zafer turunu kutlayabilirsin!" aria-label="Tebriği dinle">🔊</button>
+        <div>
+          <span class="sport-pill" style="padding:3px 10px;font-size:11.5px;background:var(--ok)">🏆 3D ZAFER TURU · CENTİLMENLİK KUPASI</span>
+          <h2 class="fd" style="font-size:clamp(24px,3.6vw,36px);color:var(--gold);margin-top:4px">Harikasın Uşak Cirit Şampiyonu!</h2>
+        </div>
+      </div>
+      <button class="at-btn" id="victoryLapBtn" style="border:2px solid var(--gold);background:var(--crimson);padding:9px 16px;font-size:14px">🥁 Davul-Zurna Zafer Turu!</button>
+    </div>
+
+    <div class="finale-photos-3">
+      <div class="fp3-card"><img src="gorseller/7/usak-cirit-saha.jpg" alt="Uşak Atlı Cirit Sahası" onerror="this.style.display='none'"><strong>Uşak Cirit Meydanı</strong></div>
+      <div class="fp3-card"><img src="gorseller/7/cirit-bagislama.jpg" alt="Atlı Cirit Bağışlama Centilmenliği" onerror="this.style.display='none'"><strong>Bağışlama Geleneği</strong></div>
+      <div class="fp3-card"><img src="gorseller/7/atli-cirit-kulup.jpg" alt="Uşak Atlı Cirit Kulüpleri" onerror="this.style.display='none'"><strong>Uşak Cirit Kulüpleri</strong></div>
+    </div>
+
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+      <a class="emre-banner" style="margin:0;width:auto;padding:9px 16px;font-size:14px" href="https://drive.google.com/file/d/1LYDruLORQ8YkQbcuJnqdrn6owVutBuBZ/view?usp=drive_link" target="_blank" rel="noopener noreferrer">
+        <span class="eb-pill">⭐ ÖĞRENCİ ÇALIŞMASI</span>
+        <span>Emre Tufan'ın çalışmasına git ↗</span>
+      </a>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <a class="btn-ride" href="https://memleketim.github.io/64/index.html" style="width:auto;padding:11px 22px;font-size:17px">🗺️ Uşak Haritasına Dön</a>
+        <button class="at-btn" id="replayBtn" style="border:2px solid #fff;padding:10px 18px">🔄 Yeniden Oyna</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+(() => {
+'use strict';
+
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i = a.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+/* =========================================================
+   1. HİBRİT SES MOTORU (MP3 -> AI TTS + DAVUL & CİRİT SFX)
+   ========================================================= */
+let muted = false, ambOn = true;
+let curVoice = null, activeSay = null, trVoice = null, ac = null;
+let curAmbAudio = null, synthDrumTimer = null;
+
+function initVoices(){
+  try{
+    const list = window.speechSynthesis ? speechSynthesis.getVoices() : [];
+    trVoice = list.find(v => /^tr/i.test(v.lang)) || null;
+  }catch(e){}
+}
+if('speechSynthesis' in window){ initVoices(); speechSynthesis.onvoiceschanged = initVoices; }
+
+function getAC(){
+  try{
+    if(!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+    if(ac.state === 'suspended') ac.resume();
+  }catch(e){}
+  return ac;
+}
+function playTone(f, d, dur, type='sine', vol=0.13, slide=null){
+  if(muted) return;
+  const ctx = getAC(); if(!ctx) return;
+  try{
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, ctx.currentTime + d);
+    if(slide) o.frequency.exponentialRampToValueAtTime(slide, ctx.currentTime + d + dur);
+    o.connect(g); g.connect(ctx.destination);
+    const t = ctx.currentTime + d;
+    g.gain.setValueAtTime(0.001, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.start(t); o.stop(t + dur + 0.04);
+  }catch(e){}
+}
+
+const sfx = {
+  drum(){ playTone(115, 0, .18, 'triangle', .2, 55); playTone(280, .02, .07, 'sine', .07); },
+  hoof(){ playTone(185, 0, .05, 'triangle', .07, 90); playTone(215, .07, .05, 'triangle', .06, 95); },
+  throwWhoosh(){ playTone(280, 0, .2, 'sawtooth', .06, 920); },
+  shieldHit(){ playTone(220, 0, .1, 'square', .1, 110); playTone(784, .05, .22, 'triangle', .13); },
+  equip(){ playTone(460, 0, .12, 'triangle', .11, 740); },
+  ok(){ [523,659,784,1046].forEach((f,i)=>playTone(f, i*.07, .24, 'triangle', .13)); },
+  err(){ playTone(250, 0, .14, 'triangle', .1); playTone(185, .1, .2, 'triangle', .09); },
+  fanfare(){
+    playTone(115, 0, .2, 'triangle', .18, 55);
+    [523,659,784,1046,1318,1568].forEach((f,i)=>playTone(f, .05 + i*.08, .42, 'triangle', .14));
+  }
+};
+
+function stopAmbient(){
+  if(curAmbAudio){ try{ curAmbAudio.pause(); }catch(e){} curAmbAudio = null; }
+  if(synthDrumTimer){ clearInterval(synthDrumTimer); synthDrumTimer = null; }
+}
+function startAmbient(){
+  stopAmbient();
+  if(muted || !ambOn) return;
+  try{
+    const a = new Audio('sesler/7/ortam_cirit_davul.mp3');
+    a.loop = true; a.volume = 0.24; curAmbAudio = a;
+    let fell = false;
+    const fb = () => {
+      if(fell) return; fell = true; curAmbAudio = null;
+      // Hafif geleneksel cirit davul ritmi yedeği (rahatsız etmeyen düşük ses)
+      let beat = 0;
+      synthDrumTimer = setInterval(() => {
+        if(muted || !ambOn || !gameStarted) return;
+        if(beat % 4 === 0) playTone(110, 0, .14, 'triangle', .055, 58);
+        else if(beat % 4 === 2) playTone(165, 0, .09, 'triangle', .035, 95);
+        beat++;
+      }, 420);
+    };
+    a.onerror = fb;
+    const p = a.play(); if(p && p.catch) p.catch(fb);
+  }catch(e){}
+}
+
+function stopVoice(){
+  if(curVoice){ try{ curVoice.pause(); curVoice.currentTime = 0; }catch(e){} curVoice = null; }
+  try{ if('speechSynthesis' in window) speechSynthesis.cancel(); }catch(e){}
+  if(activeSay){ activeSay.classList.remove('speaking'); activeSay = null; }
+}
+function speakAI(txt, btn){
+  if(muted || !txt) return;
+  try{
+    if('speechSynthesis' in window){
+      const u = new SpeechSynthesisUtterance(txt);
+      u.lang = 'tr-TR'; if(trVoice) u.voice = trVoice;
+      u.rate = 0.88; u.pitch = 1.05;
+      u.onend = u.onerror = () => { if(btn) btn.classList.remove('speaking'); };
+      if(btn){ btn.classList.add('speaking'); activeSay = btn; }
+      speechSynthesis.speak(u);
+    }
+  }catch(e){ if(btn) btn.classList.remove('speaking'); }
+}
+function playVoice(key, txt, btn=null){
+  stopVoice();
+  if(muted) return;
+  getAC();
+  if(!key){ speakAI(txt, btn); return; }
+  try{
+    const a = new Audio(`sesler/7/${key}.mp3`);
+    curVoice = a;
+    if(btn){ btn.classList.add('speaking'); activeSay = btn; }
+    let fbDone = false;
+    const fb = () => { if(fbDone) return; fbDone = true; curVoice = null; speakAI(txt, btn); };
+    a.onerror = fb;
+    a.onended = () => { if(btn) btn.classList.remove('speaking'); curVoice = null; };
+    const p = a.play(); if(p && p.catch) p.catch(fb);
+  }catch(e){ speakAI(txt, btn); }
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('.say-btn');
+  if(!b) return;
+  e.stopPropagation();
+  playVoice(b.dataset.audio || '', b.dataset.text || '', b);
+});
+
+const muteBtn = document.getElementById('muteBtn');
+muteBtn.addEventListener('click', () => {
+  muted = !muted;
+  if(muted){ stopVoice(); stopAmbient(); }
+  else if(gameStarted && ambOn) startAmbient();
+  muteBtn.classList.toggle('muted', muted);
+  muteBtn.innerHTML = muted ? '🔇 <span class="t-txt">Kapalı</span>' : '🔊 <span class="t-txt">Ses</span>';
+});
+const ambBtn = document.getElementById('ambBtn');
+ambBtn.addEventListener('click', () => {
+  ambOn = !ambOn;
+  if(!ambOn) stopAmbient(); else if(!muted && gameStarted) startAmbient();
+  ambBtn.classList.toggle('muted', !ambOn);
+  ambBtn.innerHTML = ambOn ? '🥁 <span class="t-txt">Ortam</span>' : '🥁 <span class="t-txt">Sessiz</span>';
+});
+const fullBtn = document.getElementById('fullBtn');
+const canFS = !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
+if(!canFS) fullBtn.style.display = 'none';
+fullBtn.addEventListener('click', () => {
+  sfx.drum();
+  try{
+    const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+    if(!fsEl){ (document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen)?.call(document.documentElement)?.catch?.(()=>{}); }
+    else { (document.exitFullscreen || document.webkitExitFullscreen)?.call(document)?.catch?.(()=>{}); }
+  }catch(e){}
+});
+document.addEventListener('fullscreenchange', () => {
+  fullBtn.innerHTML = document.fullscreenElement ? '🗗 <span class="t-txt">Çık</span>' : '⛶ <span class="t-txt">Tam Ekran</span>';
+});
+
+/* =========================================================
+   2. KAPAK ÖZEL KONTROLLÜ TANITIM VİDEOSU (+ YEDEK SLAYT)
+   ========================================================= */
+const VA_SLIDES = [
+  { img:'gorseller/7/usak-cirit-saha.jpg', txt:'Orta Asya’dan Anadolu’ya taşınan atlı cirit, Ege Bölgesi’nde en canlı biçimde Uşak’ta yaşatılır.' },
+  { img:'gorseller/7/atli-cirit-kulup.jpg', txt:'Uşak, Türkiye’de en fazla atlı cirit kulübüne sahip ildir; her hafta sonu meydanlarda müsabakalar yapılır.' },
+  { img:'gorseller/7/cirit-bagislama.jpg', txt:'Atlı ciritte köşeye sıkışan rakibe atış yapmayıp onu bağışlamak en yüksek centilmenlik puanını kazandırır.' }
+];
+let vaFbIdx = 0;
+
+(function initCoverVideo(){
+  const vid = document.getElementById('ciritVideo');
+  const bigPlay = document.getElementById('vaBigPlay');
+  const playBtn = document.getElementById('vPlayBtn');
+  const seek = document.getElementById('vSeek');
+  const timeEl = document.getElementById('vTime');
+  const vMute = document.getElementById('vMuteBtn');
+  const vFs = document.getElementById('vFsBtn');
+  const box = document.getElementById('videoArenaBox');
+  const fb = document.getElementById('vaFb');
+  const ctrls = document.getElementById('vaControls');
+
+  const fmt = s => isFinite(s) ? `${String(Math.floor(s/60)).padStart(2,'0')}:${String(Math.floor(s%60)).padStart(2,'0')}` : '00:00';
+  const toggle = () => { if(fb.classList.contains('active')) return; if(vid.paused) vid.play().catch(()=>{}); else vid.pause(); };
+
+  playBtn.addEventListener('click', toggle);
+  bigPlay.addEventListener('click', toggle);
+  vid.addEventListener('click', toggle);
+  vid.addEventListener('play', () => { playBtn.textContent='⏸'; bigPlay.classList.add('hidden'); });
+  vid.addEventListener('pause', () => { playBtn.textContent='▶'; bigPlay.classList.remove('hidden'); });
+  vid.addEventListener('timeupdate', () => {
+    if(vid.duration){ seek.value = (vid.currentTime/vid.duration)*100; timeEl.textContent = `${fmt(vid.currentTime)} / ${fmt(vid.duration)}`; }
+  });
+  seek.addEventListener('input', () => { if(vid.duration) vid.currentTime = (seek.value/100)*vid.duration; });
+  vMute.addEventListener('click', () => { vid.muted = !vid.muted; vMute.textContent = vid.muted ? '🔇' : '🔊'; });
+  vFs.addEventListener('click', () => {
+    try{
+      if(document.fullscreenElement) document.exitFullscreen?.();
+      else if(box.requestFullscreen) box.requestFullscreen().catch(()=>{});
+      else if(vid.webkitEnterFullscreen) vid.webkitEnterFullscreen();
+    }catch(e){}
+  });
+
+  const showFb = () => { vid.style.display='none'; bigPlay.classList.add('hidden'); ctrls.style.display='none'; fb.classList.add('active'); renderVaSlide(); };
+  vid.addEventListener('error', showFb, true);
+  const src = vid.querySelector('source'); if(src) src.addEventListener('error', showFb);
+  setTimeout(() => { if(vid.networkState === 3 || (vid.readyState === 0 && vid.error)) showFb(); }, 1100);
+})();
+
+function renderVaSlide(){
+  const sl = VA_SLIDES[vaFbIdx];
+  document.getElementById('vaFbPic').innerHTML = `
+    <img src="${sl.img}" alt="Uşak Atlı Cirit" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+    <div style="display:none;width:100%;height:100%;align-items:center;justify-content:center;background:#1D314D;font-size:44px">🐎</div>
+  `;
+  document.getElementById('vaFbTxt').textContent = sl.txt;
+  document.getElementById('vaNum').textContent = `${vaFbIdx+1} / ${VA_SLIDES.length}`;
+  const tb = document.getElementById('vaFbTts');
+  tb.dataset.audio = `kapak_slayt${vaFbIdx+1}`; tb.dataset.text = sl.txt;
+}
+document.getElementById('vaPrev').addEventListener('click', () => { sfx.drum(); vaFbIdx = (vaFbIdx - 1 + VA_SLIDES.length)%VA_SLIDES.length; renderVaSlide(); });
+document.getElementById('vaNext').addEventListener('click', () => { sfx.drum(); vaFbIdx = (vaFbIdx + 1)%VA_SLIDES.length; renderVaSlide(); });
+
+/* =========================================================
+   3. GERÇEK 3D ATLI CİRİT ARENASI (THREE.JS)
+   ========================================================= */
+let gameStarted = false;
+let stage = 1; // 1: Sıfatlarla 3D Donat | 2: 3D Cirit Atışı (Fiiller) | 3: 3D Bağışlama (Zıt Anlam) | 4: Yazım & Kültür | 5: Finale
+
+let scene, camera, renderer;
+let horseRiderGrp, legs3D = [], riderThrowArm;
+let eqSaddle, eqBridle, eqCape, eqCiritHand;
+let rivalHorseGrp;
+let fenceScrollGrp, dustPuffs = [];
+let targetGatesGrp, targetGateObjs = []; // Etap 2 için 3 kulvar 3D hedef kalkanı
+let flyingCirit3D, ciritFlight = null;
+let zShieldGrp, zShieldObjs = []; // Etap 3 için 3D tıklanabilir zıt anlam kalkanları
+
+const LANE_XS = [-3.8, 0, 3.8];
+let curLane = 1; // 0: Sol, 1: Orta, 2: Sağ
+let horseX = 0;
+
+function makeArenaSprite(txt, bgHex='#121E30', borderHex='#F7C234'){
+  const c = document.createElement('canvas');
+  c.width = 256; c.height = 88;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = bgHex; ctx.strokeStyle = borderHex; ctx.lineWidth = 8;
+  ctx.beginPath(); ctx.roundRect(8, 10, 240, 68, 20); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#FFFFFF'; ctx.font = '800 30px Outfit, sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(txt, 128, 44);
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map:new THREE.CanvasTexture(c), transparent:true }));
+  sp.scale.set(2.35, 0.8, 1);
+  return sp;
+}
+
+function build3DHorseAndRider(coatHex, riderShirtHex, showAllGear=false){
+  const grp = new THREE.Group();
+  const coatMat = new THREE.MeshStandardMaterial({ color:coatHex, roughness:0.65 });
+  const maneMat = new THREE.MeshStandardMaterial({ color:0x221610, roughness:0.9 });
+  const skinMat = new THREE.MeshStandardMaterial({ color:0xF4C59B, roughness:0.65 });
+  const shirtMat = new THREE.MeshStandardMaterial({ color:riderShirtHex, roughness:0.55 });
+  const goldMat = new THREE.MeshStandardMaterial({ color:0xF7C234, metalness:0.65, roughness:0.25 });
+  const woodMat = new THREE.MeshStandardMaterial({ color:0xD6A15C, roughness:0.75 });
+
+  // At Gövdesi, Boyun, Baş ve Kuyruk
+  const body = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.82, 2.05), coatMat);
+  body.position.set(0, 1.38, 0); grp.add(body);
+  const neck = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.92, 0.55), coatMat);
+  neck.rotation.x = 0.42; neck.position.set(0, 2.0, -0.95); grp.add(neck);
+  const head = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.42, 0.78), coatMat);
+  head.rotation.x = 0.25; head.position.set(0, 2.38, -1.32); grp.add(head);
+  const mane = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.86, 0.2), maneMat);
+  mane.rotation.x = 0.42; mane.position.set(0, 2.08, -0.72); grp.add(mane);
+  const tail = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.16, 0.95, 8), maneMat);
+  tail.rotation.x = -0.35; tail.position.set(0, 1.25, 1.15); grp.add(tail);
+
+  // 4 Hareketli Bacak
+  const legList = [];
+  const legPos = [[-0.3, -0.72],[0.3, -0.72],[-0.3, 0.72],[0.3, 0.72]];
+  legPos.forEach(([lx, lz]) => {
+    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.2, 1.05, 0.22), coatMat);
+    leg.position.set(lx, 0.54, lz);
+    grp.add(leg);
+    legList.push(leg);
+  });
+
+  // DONATILABİLİR 4 PARÇA (Etap 1'de sıfatları bildikçe teker teker takılır!)
+  const saddle = new THREE.Mesh(new THREE.BoxGeometry(1.02, 0.24, 0.82), new THREE.MeshStandardMaterial({ color:0xBD1E38, roughness:0.5 }));
+  saddle.position.set(0, 1.84, 0.05); saddle.visible = showAllGear; grp.add(saddle);
+
+  const bridle = new THREE.Mesh(new THREE.TorusGeometry(0.26, 0.04, 8, 16), goldMat);
+  bridle.position.set(0, 2.35, -1.35); bridle.visible = showAllGear; grp.add(bridle);
+
+  // Cirit Binicisi (Ciritçi)
+  const riderTorso = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.78, 0.4), shirtMat);
+  riderTorso.position.set(0, 2.32, 0.08); grp.add(riderTorso);
+  const riderHead = new THREE.Mesh(new THREE.SphereGeometry(0.26, 14, 14), skinMat);
+  riderHead.position.set(0, 2.94, 0.08); grp.add(riderHead);
+  const kalpak = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.29, 0.26, 14), maneMat);
+  kalpak.position.set(0, 3.16, 0.08); grp.add(kalpak);
+
+  const cape = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.72, 0.08), new THREE.MeshStandardMaterial({ color:0x0C6E63, roughness:0.6 }));
+  cape.rotation.x = 0.28; cape.position.set(0, 2.28, 0.38); cape.visible = showAllGear; grp.add(cape);
+
+  // Atış Kolu ve Elindeki Ahşap Cirit Değneği
+  const armGrp = new THREE.Group();
+  armGrp.position.set(0.42, 2.58, 0.04);
+  const armMesh = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.62, 0.18), shirtMat);
+  armMesh.position.y = -0.22; armGrp.add(armMesh);
+  const ciritStick = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 2.5, 8), woodMat);
+  ciritStick.rotation.x = Math.PI/2; ciritStick.position.set(0.06, -0.35, -0.45);
+  ciritStick.visible = showAllGear;
+  armGrp.add(ciritStick);
+  grp.add(armGrp);
+
+  return { grp, legList, saddle, bridle, cape, ciritStick, armGrp };
+}
+
+function initThreeArena(){
+  if(!window.THREE) return;
+  const canvas = document.getElementById('ciritCanvas');
+  renderer = new THREE.WebGLRenderer({ canvas, antialias:true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+
+  scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x89CCF0);
+  scene.fog = new THREE.FogExp2(0xE8D6BC, 0.014);
+
+  camera = new THREE.PerspectiveCamera(50, window.innerWidth/window.innerHeight, 0.1, 140);
+
+  scene.add(new THREE.AmbientLight(0xfff5e0, 0.8));
+  const sun = new THREE.DirectionalLight(0xffe6a8, 1.3);
+  sun.position.set(16, 28, 14);
+  scene.add(sun);
+
+  // Uşak Cirit Meydanı Kumlu Zemini & 3 Kulvar Çizgisi
+  const arenaFloor = new THREE.Mesh(
+    new THREE.PlaneGeometry(90, 140),
+    new THREE.MeshStandardMaterial({ color:0xDFC298, roughness:0.94 })
+  );
+  arenaFloor.rotation.x = -Math.PI/2;
+  scene.add(arenaFloor);
+
+  // Çim kenar bantları & uzak tepeler
+  const grassMat = new THREE.MeshStandardMaterial({ color:0x4E8255, roughness:0.9 });
+  [-1, 1].forEach(side => {
+    const gStrip = new THREE.Mesh(new THREE.PlaneGeometry(34, 140), grassMat);
+    gStrip.rotation.x = -Math.PI/2; gStrip.position.set(side*26, 0.02, 0);
+    scene.add(gStrip);
+  });
+
+  // Beyaz Tebeşir Kulvar Çizgileri
+  const chalkMat = new THREE.MeshBasicMaterial({ color:0xFFFFFF, transparent:true, opacity:0.6 });
+  [-1.9, 1.9, -5.7, 5.7].forEach(lx => {
+    const ln = new THREE.Mesh(new THREE.PlaneGeometry(0.14, 110), chalkMat);
+    ln.rotation.x = -Math.PI/2; ln.position.set(lx, 0.03, -10);
+    scene.add(ln);
+  });
+
+  // Hareketli Ahşap Çitler & Kırmızı-Turkuaz Cirit Bayrakları (Dörtnala hız hissi verir!)
+  fenceScrollGrp = new THREE.Group();
+  const woodMat = new THREE.MeshStandardMaterial({ color:0x7B4822, roughness:0.85 });
+  const redMat = new THREE.MeshStandardMaterial({ color:0xBD1E38, roughness:0.5 });
+  const tealMat = new THREE.MeshStandardMaterial({ color:0x0C6E63, roughness:0.5 });
+  for(let z = 24; z >= -52; z -= 6){
+    [-1, 1].forEach(side => {
+      const post = new THREE.Mesh(new THREE.BoxGeometry(0.28, 1.7, 0.28), woodMat);
+      post.position.set(side*7.8, 0.85, z); fenceScrollGrp.add(post);
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.22, 6), woodMat);
+      rail.position.set(side*7.8, 1.25, z + 3); fenceScrollGrp.add(rail);
+      const flag = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.65, 1.1), (Math.abs(z)%12===0)?redMat:tealMat);
+      flag.position.set(side*7.8, 2.1, z); fenceScrollGrp.add(flag);
+    });
+  }
+  scene.add(fenceScrollGrp);
+
+  // OYUNCU 3D AT VE CİRİTÇİ
+  const hero = build3DHorseAndRider(0x8C471E, 0xBD1E38, false);
+  horseRiderGrp = hero.grp;
+  legs3D = hero.legList;
+  eqSaddle = hero.saddle;
+  eqBridle = hero.bridle;
+  eqCape = hero.cape;
+  eqCiritHand = hero.ciritStick;
+  riderThrowArm = hero.armGrp;
+  horseRiderGrp.position.set(0, 0, 4);
+  scene.add(horseRiderGrp);
+
+  // RAKİP / DOST CİRİTÇİ (Etap 3 Bağışlama sahnesinde görünür!)
+  const rival = build3DHorseAndRider(0xE8DFD1, 0x0C6E63, true);
+  rivalHorseGrp = rival.grp;
+  rivalHorseGrp.position.set(0, 0, -9);
+  rivalHorseGrp.rotation.y = Math.PI;
+  rivalHorseGrp.visible = false;
+  scene.add(rivalHorseGrp);
+
+  // Uçan 3D Cirit Değneği (Atış animasyonu için)
+  flyingCirit3D = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.05, 0.05, 2.7, 10),
+    new THREE.MeshStandardMaterial({ color:0xF7C234, emissive:0x9A6200, emissiveIntensity:0.35 })
+  );
+  flyingCirit3D.rotation.x = Math.PI/2;
+  flyingCirit3D.visible = false;
+  scene.add(flyingCirit3D);
+
+  // Altın Kum Tozu Parçacıkları
+  const dMat = new THREE.MeshBasicMaterial({ color:0xEFE3CE, transparent:true, opacity:0.65 });
+  for(let i=0;i<14;i++){
+    const d = new THREE.Mesh(new THREE.SphereGeometry(0.24, 6, 6), dMat);
+    d.visible = false;
+    d.userData = { life:0, vy:0, vz:0 };
+    scene.add(d); dustPuffs.push(d);
+  }
+
+  // Etap 2: 3 Kulvar Hedef Kalkanları Grubu
+  targetGatesGrp = new THREE.Group();
+  targetGatesGrp.visible = false;
+  scene.add(targetGatesGrp);
+
+  // Etap 3: Zıt Anlam 3D Yüzen Kalkanlar Grubu
+  zShieldGrp = new THREE.Group();
+  zShieldGrp.visible = false;
+  scene.add(zShieldGrp);
+
+  // 3D RAYCASTER TIKLAMA (Etap 2 hedeflerine & Etap 3 kalkanlarına doğrudan dokunulabilir!)
+  const ray = new THREE.Raycaster();
+  const ptr = new THREE.Vector2();
+  canvas.addEventListener('pointerdown', e => {
+    if(!gameStarted) return;
+    const r = canvas.getBoundingClientRect();
+    ptr.x = ((e.clientX - r.left)/r.width)*2 - 1;
+    ptr.y = -((e.clientY - r.top)/r.height)*2 + 1;
+    ray.setFromCamera(ptr, camera);
+
+    if(stage === 2 && !ciritFlight){
+      const list = [];
+      targetGateObjs.forEach(g => list.push(...g.children));
+      const hits = ray.intersectObjects(list, false);
+      if(hits.length > 0){
+        const ln = hits[0].object.userData.lane;
+        if(ln !== undefined){ curLane = ln; throwCiritAtCurrentLane(); }
+      }
+    } else if(stage === 3){
+      const list = [];
+      zShieldObjs.forEach(g => { if(!g.userData.done) list.push(...g.children); });
+      const hits = ray.intersectObjects(list, false);
+      if(hits.length > 0){
+        const zid = hits[0].object.userData.zid;
+        if(zid !== undefined) pickZitShield(zid);
+      }
+    }
+  });
+
+  // Klavye Kontrolleri (Etap 2'de sol/sağ/boşluk)
+  window.addEventListener('keydown', e => {
+    if(!gameStarted || stage !== 2) return;
+    if(e.key === 'ArrowLeft' || e.key.toLowerCase() === 'a'){ moveLane(-1); }
+    if(e.key === 'ArrowRight' || e.key.toLowerCase() === 'd'){ moveLane(1); }
+    if(e.code === 'Space'){ e.preventDefault(); throwCiritAtCurrentLane(); }
+  });
+
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth/window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  animateArena();
+}
+
+function moveLane(dir){
+  if(stage !== 2 || ciritFlight) return;
+  curLane = Math.max(0, Math.min(2, curLane + dir));
+  sfx.hoof();
+}
+
+function animateArena(){
+  requestAnimationFrame(animateArena);
+  const t = Date.now() * 0.001;
+
+  // Dörtnala bacak animasyonu (Etap 2 ve Final zafer turunda hızlı, diğerlerinde sakin adımlama!)
+  const galloping = (stage === 2 || stage === 5);
+  const spd = galloping ? 11 : 2.5;
+  legs3D.forEach((leg, i) => {
+    const ph = i < 2 ? 0 : Math.PI;
+    const amp = galloping ? 0.65 : 0.08;
+    leg.rotation.x = Math.sin(t * spd + ph + (i%2)*0.4) * amp;
+  });
+
+  if(stage === 2){
+    // Çitler geriye akar -> gerçek dörtnala koşu hissi!
+    fenceScrollGrp.position.z = (fenceScrollGrp.position.z + 0.34) % 12;
+    horseX += (LANE_XS[curLane] - horseX) * 0.18;
+    horseRiderGrp.position.set(horseX, Math.abs(Math.sin(t*11))*0.16, 4);
+    horseRiderGrp.rotation.y = (horseX - LANE_XS[curLane]) * 0.08;
+
+    // Toz parçacığı üret
+    if(Math.random() < 0.25){
+      const d = dustPuffs.find(x => x.userData.life <= 0);
+      if(d){
+        d.visible = true; d.userData.life = 1;
+        d.position.set(horseX + (Math.random()-0.5)*0.6, 0.2, 5.2);
+        d.userData.vy = 0.04; d.userData.vz = 0.16;
+      }
+    }
+  } else if(stage === 5){
+    // Finalde 3D dairesel zafer turu!
+    fenceScrollGrp.position.z = 0;
+    const ang = t * 0.65;
+    const rx = Math.cos(ang) * 5.2, rz = -4 + Math.sin(ang) * 5.2;
+    horseRiderGrp.position.set(rx, Math.abs(Math.sin(t*11))*0.15, rz);
+    horseRiderGrp.rotation.y = -ang;
+  } else {
+    fenceScrollGrp.position.z = 0;
+    horseRiderGrp.position.set(0, Math.sin(t*2)*0.04, 4);
+    horseRiderGrp.rotation.y = (stage === 1) ? Math.sin(t*0.7)*0.55 : 0;
+  }
+
+  // Toz parçacıklarını güncelle
+  dustPuffs.forEach(d => {
+    if(d.userData.life > 0){
+      d.position.y += d.userData.vy;
+      d.position.z += d.userData.vz;
+      d.userData.life -= 0.04;
+      d.scale.setScalar(1.6 - d.userData.life);
+    } else d.visible = false;
+  });
+
+  // Etap 2 Uçan Cirit Fiziği
+  if(ciritFlight){
+    ciritFlight.t = Math.min(1, ciritFlight.t + 0.065);
+    const k = ciritFlight.t;
+    const cx = ciritFlight.sx + (ciritFlight.tx - ciritFlight.sx)*k;
+    const cy = ciritFlight.sy + (ciritFlight.ty - ciritFlight.sy)*k + Math.sin(k*Math.PI)*2.4;
+    const cz = ciritFlight.sz + (ciritFlight.tz - ciritFlight.sz)*k;
+    flyingCirit3D.position.set(cx, cy, cz);
+    riderThrowArm.rotation.x = -Math.sin(k*Math.PI)*1.4;
+
+    if(k >= 1){
+      flyingCirit3D.visible = false;
+      riderThrowArm.rotation.x = 0;
+      const doneFlight = ciritFlight;
+      ciritFlight = null;
+      resolveCiritThrow(doneFlight.lane);
+    }
+  }
+
+  // Etap 3 Zıt Anlam Kalkanları Animasyonu
+  if(stage === 3){
+    zShieldObjs.forEach(g => {
+      const u = g.userData;
+      g.position.y = u.by + Math.sin(t*2.4 + u.ph)*0.16;
+      g.position.x = u.bx;
+      u.shieldMesh.rotation.y += 0.02;
+      if(u.shakeT > 0){
+        u.shakeT = Math.max(0, u.shakeT - 0.05);
+        g.position.x += Math.sin(u.shakeT*30)*0.26;
+      }
+    });
+  }
+
+  // Dinamik Kamera Açısı (Her Etapta En İyi Kadraj!)
+  if(!gameStarted){
+    camera.position.set(Math.sin(t*0.2)*9, 5.4, 14);
+    camera.lookAt(0, 1.8, -2);
+  } else if(stage === 1){
+    camera.position.lerp(new THREE.Vector3(3.8, 3.3, 9.6), 0.08);
+    camera.lookAt(0, 1.9, 3.6);
+  } else if(stage === 2){
+    camera.position.lerp(new THREE.Vector3(horseX*0.45, 5.2, 12.2), 0.12);
+    camera.lookAt(horseX*0.35, 2.3, -12);
+  } else if(stage === 3){
+    camera.position.lerp(new THREE.Vector3(0, 4.4, 11.4), 0.08);
+    camera.lookAt(0, 2.4, -3.5);
+  } else if(stage === 4){
+    camera.position.lerp(new THREE.Vector3(Math.sin(t*0.25)*7, 4.8, 12.5), 0.05);
+    camera.lookAt(0, 2.0, 2);
+  } else if(stage === 5){
+    camera.position.lerp(new THREE.Vector3(Math.sin(t*0.18)*12, 7.6, 12), 0.04);
+    camera.lookAt(0, 1.8, -4);
+  }
+
+  renderer.render(scene, camera);
+}
+
+/* =========================================================
+   4. ETAP YÖNETİMİ & TÜRKÇE DİL BİLGİSİ GÖREVLERİ
+   ========================================================= */
+function updateStageHUD(stageNum, guideText, guideAudio){
+  stage = stageNum;
+  document.getElementById('hudYText').textContent = guideText;
+  const tb = document.getElementById('hudYTts');
+  tb.dataset.audio = guideAudio || ''; tb.dataset.text = guideText;
+
+  [1,2,3,4].forEach(i => {
+    const el = document.getElementById(`sb${i}`);
+    el.className = 'st-chip ' + (i < stageNum ? 'done' : (i === stageNum ? 'now' : ''));
+  });
+
+  if(targetGatesGrp) targetGatesGrp.visible = (stageNum === 2);
+  if(zShieldGrp) zShieldGrp.visible = (stageNum === 3);
+  if(rivalHorseGrp) rivalHorseGrp.visible = (stageNum === 3);
+}
+
+function showConsoleFB(type, html, audioKey='', txt=''){
+  const el = document.getElementById('miniFb');
+  if(!el) return;
+  el.className = `mini-fb show ${type}`;
+  el.innerHTML = `<span>${html}</span>`;
+  if(txt) playVoice(audioKey, txt);
+}
+
+/* --- ETAP 1: 3D ATINI HAZIRLA (TÜRKÇE DİL BİLGİSİ: SIFATLAR / ÖN ADLAR) --- */
+const E1_ITEMS = [
+  {
+    equip:'saddle', label:'Kırmızı Eyer',
+    q:'“Binici ___ eyerle atına oturdu.” Boşluğa hangi NİTELEME SIFATI (nasıl?) gelir?',
+    correct:'sağlam', opts:['sağlam', 'koştu', 'burada'], audio:'e1_s1'
+  },
+  {
+    equip:'bridle', label:'Altın Dizgin',
+    q:'“Uşak meydanında ___ atlar dörtnala koşar.” Atın özelliğini anlatan SIFAT hangisidir?',
+    correct:'hızlı', opts:['meydan', 'hızlı', 'attı'], audio:'e1_s2'
+  },
+  {
+    equip:'cape', label:'Turkuaz Pelerin',
+    q:'“___ sporcular rakiplerine daima saygılı davranır.” İsmi niteleyen SIFAT hangisidir?',
+    correct:'Centilmen', opts:['Centilmen', 'Alkışladı', 'Yarın'], audio:'e1_s3'
+  },
+  {
+    equip:'cirit', label:'Ahşap Cirit',
+    q:'“Sporcular ellerinde ___ cirit taşır.” Ciritin maddesini belirten SIFAT hangisidir?',
+    correct:'tahta', opts:['koşmak', 'Uşak', 'tahta'], audio:'e1_s4'
+  }
+];
+let e1Idx = 0, e1Busy = false;
+
+function startEtap1(){
+  updateStageHUD(1, '3D atını sahaya hazırlıyoruz! İsimlerin nasıl olduğunu anlatan doğru SIFATI seç!', 'e1_yonerge');
+  loadEtap1Q();
+}
+
+function loadEtap1Q(){
+  e1Busy = false;
+  const item = E1_ITEMS[e1Idx];
+  const opts = shuffle(item.opts);
+  document.getElementById('bottomConsole').innerHTML = `
+    <div class="console-head">
+      <span class="console-tag">🐴 1. ETAP · SIFATLAR (${e1Idx+1} / 4) — Kazanılacak: ${item.label}</span>
+      <button class="say-btn sm" data-audio="${item.audio}" data-text="${item.q.replace('___','boşluk')}" aria-label="Soruyu dinle">🔊</button>
+    </div>
+    <p class="console-prompt">${item.q}</p>
+    <div class="choice-grid-3">
+      ${opts.map(o => `<button class="choice-btn" data-o="${o}">✨ ${o}</button>`).join('')}
+    </div>
+    <div class="mini-fb" id="miniFb"></div>
+  `;
+
+  document.querySelectorAll('#bottomConsole .choice-btn').forEach(btn => btn.addEventListener('click', () => {
+    if(e1Busy) return;
+    if(btn.dataset.o === item.correct){
+      e1Busy = true;
+      sfx.equip(); setTimeout(() => sfx.ok(), 110);
+      if(item.equip === 'saddle') eqSaddle.visible = true;
+      if(item.equip === 'bridle') eqBridle.visible = true;
+      if(item.equip === 'cape') eqCape.visible = true;
+      if(item.equip === 'cirit') eqCiritHand.visible = true;
+
+      e1Idx++;
+      if(e1Idx >= E1_ITEMS.length){
+        confetti(65);
+        showConsoleFB('ok',
+          '🐴 3D Atın ve ciritin tamamen hazır! Şimdi dörtnala 3D cirit atışına geçiyoruz!',
+          'e1_tamam', 'Harika! Dört sıfatı da bilerek üç boyutlu atını ve ahşap ciritini hazırladın. Şimdi dörtnala cirit atışına çıkıyoruz!');
+        setTimeout(() => startEtap2(), 2200);
+      } else {
+        showConsoleFB('ok', `✅ Doğru sıfat: <b>${item.correct}</b>! ${item.label} 3D atına takıldı!`, '', `Doğru! ${item.correct}.`);
+        setTimeout(() => loadEtap1Q(), 1500);
+      }
+    } else {
+      sfx.err();
+      showConsoleFB('err', '💡 İpucu: Sıfat, bir ismin NASIL olduğunu anlatır! Tekrar dene!', 'tekrar_dene', 'Tekrar dene!');
+    }
+  }));
+}
+
+/* --- ETAP 2: 3D DÖRTNALA CİRİT ATIŞI (TÜRKÇE DİL BİLGİSİ: FİİLLER / EYLEMLER) --- */
+const E2_ROUNDS = [
+  { prompt:'İş, oluş veya hareket bildiren FİİLİ (eylemi) vur!', words:['KOŞMAK', 'EYER', 'BULUT'], correct:'KOŞMAK', audio:'e2_f1' },
+  { prompt:'Bir hareketi anlatan FİİL (eylem) hedefine cirit at!', words:['TOPRAK', 'ATMAK', 'TAHTA'], correct:'ATMAK', audio:'e2_f2' },
+  { prompt:'Havada ciriti tutma hareketini anlatan FİİLİ vur!', words:['BAYRAK', 'ÇİMEN', 'YAKALAMAK'], correct:'YAKALAMAK', audio:'e2_f3' },
+  { prompt:'Centilmen sporcuyu kutlama eylemini anlatan FİİLİ vur!', words:['ALKIŞLAMAK', 'KALKAN', 'SÜTUN'], correct:'ALKIŞLAMAK', audio:'e2_f4' }
+];
+let e2Idx = 0, e2CurWords = [];
+
+function startEtap2(){
+  e2Idx = 0; curLane = 1;
+  updateStageHUD(2, '3D atınla SOL / SAĞ kulvara geç! FİİL (iş-hareket) yazan hedefe CİRİT AT!', 'e2_yonerge');
+  loadEtap2Round();
+}
+
+function build3DTargetGates(words){
+  while(targetGatesGrp.children.length) targetGatesGrp.remove(targetGatesGrp.children[0]);
+  targetGateObjs = [];
+
+  words.forEach((w, laneIdx) => {
+    const grp = new THREE.Group();
+    const ringMat = new THREE.MeshStandardMaterial({ color:0xBD1E38, emissive:0x5A0A18, roughness:0.4 });
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(1.35, 0.16, 10, 28), ringMat);
+    ring.userData = { lane:laneIdx }; grp.add(ring);
+
+    const disc = new THREE.Mesh(
+      new THREE.CircleGeometry(1.22, 24),
+      new THREE.MeshStandardMaterial({ color:0x121E30, transparent:true, opacity:0.65, side:THREE.DoubleSide })
+    );
+    disc.userData = { lane:laneIdx }; grp.add(disc);
+
+    const lbl = makeArenaSprite(w, '#121E30', '#F7C234');
+    lbl.position.y = 0.05; lbl.position.z = 0.25;
+    lbl.userData = { lane:laneIdx }; grp.add(lbl);
+
+    grp.position.set(LANE_XS[laneIdx], 2.5, -13.5);
+    grp.userData = { lane:laneIdx, ringMat };
+    targetGatesGrp.add(grp);
+    targetGateObjs.push(grp);
+  });
+}
+
+function loadEtap2Round(){
+  const r = E2_ROUNDS[e2Idx];
+  e2CurWords = shuffle(r.words);
+  build3DTargetGates(e2CurWords);
+
+  document.getElementById('bottomConsole').innerHTML = `
+    <div class="console-head">
+      <span class="console-tag">🎯 2. ETAP · 3D CİRİT ATIŞI — FİİLLER (${e2Idx+1} / 4)</span>
+      <button class="say-btn sm" data-audio="${r.audio}" data-text="${r.prompt}" aria-label="Görevi dinle">🔊</button>
+    </div>
+    <p class="console-prompt">${r.prompt} <small style="color:var(--muted)">(İpucu: Sonuna -mak / -mek gelir!)</small></p>
+    <div class="gallop-controls">
+      <button class="lane-move-btn" id="laneLeftBtn">⬅️ SOL</button>
+      <button class="throw-cirit-btn" id="throwCiritBtn">🎯 CİRİT AT!</button>
+      <button class="lane-move-btn" id="laneRightBtn">SAĞ ➡️</button>
+    </div>
+    <div class="mini-fb" id="miniFb"></div>
+  `;
+
+  document.getElementById('laneLeftBtn').addEventListener('click', () => moveLane(-1));
+  document.getElementById('laneRightBtn').addEventListener('click', () => moveLane(1));
+  document.getElementById('throwCiritBtn').addEventListener('click', throwCiritAtCurrentLane);
+}
+
+function throwCiritAtCurrentLane(){
+  if(stage !== 2 || ciritFlight) return;
+  sfx.throwWhoosh();
+  flyingCirit3D.visible = true;
+  ciritFlight = {
+    lane:curLane,
+    sx:horseX + 0.4, sy:2.4, sz:3.2,
+    tx:LANE_XS[curLane], ty:2.5, tz:-13.2,
+    t:0
+  };
+}
+
+function resolveCiritThrow(lane){
+  const r = E2_ROUNDS[e2Idx];
+  const hitWord = e2CurWords[lane];
+  const gateObj = targetGateObjs[lane];
+
+  if(hitWord === r.correct){
+    sfx.shieldHit(); setTimeout(() => sfx.ok(), 110);
+    if(gateObj) gateObj.userData.ringMat.color.setHex(0x10B981);
+    e2Idx++;
+    if(e2Idx >= E2_ROUNDS.length){
+      confetti(75);
+      showConsoleFB('ok',
+        '🎯 TAM İSABET! 4 fiil hedefini de dörtnala vurdun! Şimdi 3D Bağışlama sahnesine geçiyoruz!',
+        'e2_tamam', 'Tam isabet! Koşmak, atmak, yakalamak ve alkışlamak fiillerini ciritinle vurdun. Şimdi centilmenlik ve bağışlama etabına geçiyoruz!');
+      setTimeout(() => startEtap3(), 2200);
+    } else {
+      showConsoleFB('ok', `🎯 Tam on ikiden! <b>${hitWord}</b> bir fiildir! Yeni hedefler geliyor...`, '', `Tam isabet! ${hitWord}!`);
+      setTimeout(() => loadEtap2Round(), 1450);
+    }
+  } else {
+    sfx.err();
+    showConsoleFB('err', `🎯 "${hitWord}" bir isimdir, hareket bildirmez! -mak / -mek alan FİİL kulvarına geçip at!`, 'tekrar_dene', `${hitWord} fiil değil, hareket bildiren kelimeyi vur!`);
+  }
+}
+
+/* --- ETAP 3: 3D HAVADA YAKALAMA & BAĞIŞLAMA (TÜRKÇE DİL BİLGİSİ: ZIT ANLAM) --- */
+const E3_TASKS = [
+  { id:0, word:'YAVAŞ', prompt:'“Hızlı” sözcüğünün ZIT ANLAMLISI hangi 3D kalkanda?', audio:'e3_z1' },
+  { id:1, word:'GERİ', prompt:'“İleri” sözcüğünün ZIT ANLAMLISI hangi 3D kalkanda?', audio:'e3_z2' },
+  { id:2, word:'DOST', prompt:'“Düşman” sözcüğünün ZIT ANLAMLISI hangi 3D kalkanda?', audio:'e3_z3' },
+  { id:3, word:'CESUR', prompt:'“Korkak” sözcüğünün ZIT ANLAMLISI hangi 3D kalkanda?', audio:'e3_z4' }
+];
+const Z_SHIELDS_DEF = [
+  { id:0, word:'YAVAŞ', bx:-4.2, by:4.0 },
+  { id:1, word:'GERİ', bx:-1.4, by:4.5 },
+  { id:2, word:'DOST', bx:1.4, by:4.5 },
+  { id:3, word:'CESUR', bx:4.2, by:4.0 }
+];
+let e3Idx = 0, zDoneSet = new Set();
+
+function startEtap3(){
+  e3Idx = 0; zDoneSet.clear();
+  updateStageHUD(3, 'Atlı ciritte rakibi bağışlamak en büyük centilmenliktir! 3D kalkanlardan ZIT ANLAMLI kelimeye dokun!', 'e3_yonerge');
+  build3DZitShields();
+  renderEtap3Console();
+}
+
+function build3DZitShields(){
+  while(zShieldGrp.children.length) zShieldGrp.remove(zShieldGrp.children[0]);
+  zShieldObjs = [];
+  Z_SHIELDS_DEF.forEach((z, i) => {
+    const grp = new THREE.Group();
+    const mat = new THREE.MeshStandardMaterial({ color:0xF7C234, emissive:0x7A4B00, emissiveIntensity:0.3, metalness:0.6, roughness:0.3 });
+    const sh = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.65, 0.14, 24), mat);
+    sh.rotation.x = Math.PI/2; sh.userData = { zid:z.id };
+    grp.add(sh);
+
+    const lbl = makeArenaSprite(z.word, '#121E30', '#F7C234');
+    lbl.position.y = 0.92; lbl.userData = { zid:z.id };
+    grp.add(lbl);
+
+    grp.position.set(z.bx, z.by, -2.5);
+    grp.userData = { zid:z.id, bx:z.bx, by:z.by, ph:i*1.2, done:false, shakeT:0, mat, shieldMesh:sh };
+    zShieldGrp.add(grp);
+    zShieldObjs.push(grp);
+  });
+}
+
+function renderEtap3Console(){
+  if(e3Idx >= E3_TASKS.length) return;
+  const t = E3_TASKS[e3Idx];
+  document.getElementById('bottomConsole').innerHTML = `
+    <div class="console-head">
+      <span class="console-tag">🤝 3. ETAP · BAĞIŞLAMA & ZIT ANLAM (${e3Idx+1} / 4)</span>
+      <button class="say-btn sm" data-audio="${t.audio}" data-text="${t.prompt}" aria-label="Soruyu dinle">🔊</button>
+    </div>
+    <p class="console-prompt">${t.prompt} <small style="color:var(--muted)">(Üstteki 3D kalkana veya alttaki düğmeye dokun!)</small></p>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">
+      ${Z_SHIELDS_DEF.map(z => `<button class="choice-btn" data-zid="${z.id}" ${zDoneSet.has(z.id)?'disabled':''}>🛡️ ${z.word}</button>`).join('')}
+    </div>
+    <div class="mini-fb" id="miniFb"></div>
+  `;
+  document.querySelectorAll('#bottomConsole .choice-btn').forEach(btn => btn.addEventListener('click', () => pickZitShield(+btn.dataset.zid)));
+}
+
+function pickZitShield(zid){
+  if(stage !== 3 || e3Idx >= E3_TASKS.length || zDoneSet.has(zid)) return;
+  const target = E3_TASKS[e3Idx];
+  const obj = zShieldObjs.find(o => o.userData.zid === zid);
+
+  if(zid === target.id){
+    sfx.shieldHit(); setTimeout(() => sfx.ok(), 100);
+    zDoneSet.add(zid);
+    if(obj){
+      obj.userData.done = true;
+      obj.userData.mat.color.setHex(0x10B981);
+    }
+    e3Idx++;
+    if(e3Idx >= E3_TASKS.length){
+      confetti(75);
+      showConsoleFB('ok',
+        '🤝 Centilmence Bağışlama tamamlandı! Zıt anlamlı 4 kalkanı da bildin! Son etaba geçiyoruz!',
+        'e3_tamam', 'Harika centilmen sporcu! Yavaş, geri, dost ve cesur zıt anlamlı kalkanlarının hepsini bildin. Şimdi son etaba geçiyoruz!');
+      setTimeout(() => startEtap4(), 2100);
+    } else {
+      renderEtap3Console();
+      showConsoleFB('ok', `🛡️ Doğru zıt anlam: <b>${target.word}</b>! Rakibini centilmence bağışladın!`, '', `Doğru! ${target.word}!`);
+    }
+  } else {
+    sfx.err();
+    if(obj) obj.userData.shakeT = 1;
+    showConsoleFB('err', '🛡️ Aradığımız kelimenin tam tersini (zıt anlamlısını) seç!', 'tekrar_dene', 'Tekrar dene!');
+  }
+}
+
+/* --- ETAP 4: UŞAK CİRİT KÜLTÜRÜ & YAZIM KURALLARI (BÜYÜK HARF & NOKTALAMA) --- */
+const E4_QS = [
+  {
+    img:'gorseller/7/atli-cirit-kulup.jpg',
+    q:'Özel yer adları büyük harfle başlar. Hangisi DOĞRU yazılmıştır?',
+    correct:"Uşak'ta en fazla atlı cirit kulübü vardır.",
+    opts:["Uşak'ta en fazla atlı cirit kulübü vardır.", "uşakta en fazla atlı cirit kulübü vardır.", "Uşak'da en fazla atlı cirit kulübü vardır."],
+    audio:'e4_q1'
+  },
+  {
+    img:'gorseller/7/usak-cirit-saha.jpg',
+    q:'Atlı cirit sporu hangi coğrafyadan Anadolu’ya taşınan köklü bir ata sporudur?',
+    correct:'Orta Asya',
+    opts:['Orta Asya', 'Antarktika', 'Avustralya'],
+    audio:'e4_q2'
+  },
+  {
+    img:'gorseller/7/cirit-bagislama.jpg',
+    q:'“Yaşasın centilmence yarışan ciritçiler___” Heyecan bildiren cümlenin sonuna hangi işaret gelir?',
+    correct:'Ünlem (!)',
+    opts:['Soru İşareti (?)', 'Ünlem (!)', 'Virgül (,)'],
+    audio:'e4_q3'
+  }
+];
+let e4Idx = 0, e4Busy = false;
+
+function startEtap4(){
+  e4Idx = 0;
+  updateStageHUD(4, 'Son etap! Uşak atlı cirit kültürü ve Türkçe yazım kurallarıyla şampiyonluğa ulaş!', 'e4_yonerge');
+  loadEtap4Q();
+}
+
+function loadEtap4Q(){
+  e4Busy = false;
+  const q = E4_QS[e4Idx];
+  const opts = shuffle(q.opts);
+  document.getElementById('bottomConsole').innerHTML = `
+    <div class="etap4-grid">
+      <div class="etap4-photo">
+        <img src="${q.img}" alt="Uşak Atlı Cirit" onerror="this.style.display='none';this.parentElement.innerHTML='<div style=\\'display:grid;place-items:center;height:100%;font-size:44px\\'>🐎</div>'">
+      </div>
+      <div>
+        <div class="console-head">
+          <span class="console-tag">📜 4. ETAP · YAZIM & CİRİT KÜLTÜRÜ (${e4Idx+1} / 3)</span>
+          <button class="say-btn sm" data-audio="${q.audio}" data-text="${q.q.replace('___','')}" aria-label="Soruyu dinle">🔊</button>
+        </div>
+        <p class="console-prompt">${q.q}</p>
+        <div class="choice-grid-3">
+          ${opts.map(o => `<button class="choice-btn" style="font-size:14px" data-o="${o}">${o}</button>`).join('')}
+        </div>
+      </div>
+    </div>
+    <div class="mini-fb" id="miniFb"></div>
+  `;
+
+  document.querySelectorAll('#bottomConsole .choice-btn').forEach(btn => btn.addEventListener('click', () => {
+    if(e4Busy) return;
+    if(btn.dataset.o === q.correct){
+      e4Busy = true;
+      sfx.ok();
+      e4Idx++;
+      if(e4Idx >= E4_QS.length){
+        confetti(110); sfx.fanfare();
+        showConsoleFB('ok',
+          '🏆 ŞAMPİYON! Tüm etapları başarıyla bitirdin — 3D Zafer Turu başlıyor!',
+          'e4_tamam', 'Tebrikler şampiyon! Yazım kurallarını ve Uşak atlı cirit kültürünü kusursuz tamamladın. Üç boyutlu zafer turu başlıyor!');
+        setTimeout(() => launchVictoryFinale(), 2000);
+      } else {
+        showConsoleFB('ok', `✅ Doğru! <b>${q.correct}</b>! Sıradaki soru geliyor...`, '', 'Aferin! Doğru cevap!');
+        setTimeout(() => loadEtap4Q(), 1500);
+      }
+    } else {
+      sfx.err();
+      showConsoleFB('err', '📜 İpucu: Özel adlar büyük harfle başlar, sert ünsüzden sonra "t" gelir, heyecan cümlesi "!" ile biter!', 'tekrar_dene', 'Tekrar dene!');
+    }
+  }));
+}
+
+/* =========================================================
+   5. KAPANIŞ: 3D ZAFER TURU, KONFETİ & YENİDEN OYNA
+   ========================================================= */
+function confetti(n=75){
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const layer = document.getElementById('confetti-layer');
+  const cols = ['#BD1E38','#F7C234','#0C6E63','#FFFFFF','#1D314D'];
+  for(let i=0;i<n;i++){
+    const d = document.createElement('div');
+    d.className = 'cf-c';
+    d.style.left = Math.random()*100 + 'vw';
+    d.style.background = cols[i % cols.length];
+    d.style.setProperty('--d', (1.7 + Math.random()*1.5) + 's');
+    d.style.setProperty('--x', (Math.random()*220 - 110) + 'px');
+    d.style.setProperty('--r', (Math.random()*720 - 360) + 'deg');
+    d.style.animationDelay = (Math.random()*0.35) + 's';
+    layer.appendChild(d);
+    setTimeout(() => d.remove(), 3600);
+  }
+}
+
+function launchVictoryFinale(){
+  stage = 5;
+  if(targetGatesGrp) targetGatesGrp.visible = false;
+  if(zShieldGrp) zShieldGrp.visible = false;
+  if(rivalHorseGrp) rivalHorseGrp.visible = false;
+  document.getElementById('arenaHud').classList.remove('active');
+  document.getElementById('finaleOverlay').classList.add('open');
+  confetti(115);
+  sfx.fanfare();
+}
+
+document.getElementById('victoryLapBtn').addEventListener('click', () => {
+  sfx.drum(); setTimeout(() => sfx.fanfare(), 160);
+  confetti(125);
+  playVoice('final_zafer', 'Yaşasın Uşak Atlı Cirit Şampiyonu! Davul zurna eşliğinde zafer turu kutlu olsun!');
+});
+
+document.getElementById('startBtn').addEventListener('click', () => {
+  getAC();
+  try{ const v = document.getElementById('ciritVideo'); if(v && !v.paused) v.pause(); }catch(e){}
+  gameStarted = true;
+  document.getElementById('coverScreen').classList.add('hidden');
+  document.getElementById('arenaHud').classList.add('active');
+  startAmbient();
+  sfx.drum();
+  startEtap1();
+});
+
+document.getElementById('homeBtn').addEventListener('click', () => {
+  stopVoice();
+  document.getElementById('finaleOverlay').classList.remove('open');
+  document.getElementById('arenaHud').classList.remove('active');
+  document.getElementById('coverScreen').classList.remove('hidden');
+  gameStarted = false;
+});
+
+document.getElementById('replayBtn').addEventListener('click', () => {
+  sfx.drum();
+  document.getElementById('finaleOverlay').classList.remove('open');
+  document.getElementById('arenaHud').classList.add('active');
+  e1Idx = 0; e2Idx = 0; e3Idx = 0; e4Idx = 0; curLane = 1; horseX = 0;
+  eqSaddle.visible = false; eqBridle.visible = false; eqCape.visible = false; eqCiritHand.visible = false;
+  startEtap1();
+});
+
+window.addEventListener('load', initThreeArena);
+})();
+</script>
+</body>
+</html>
